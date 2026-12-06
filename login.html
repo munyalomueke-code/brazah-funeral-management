@@ -1,68 +1,81 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Admin Login</title>
+<title>BRAZAH Funeral Management - Login</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:linear-gradient(135deg,#102b50,#174b7a);
- min-height:100vh;
- display:flex;
- justify-content:center;
- align-items:center;
- padding:20px;
+* {
+  box-sizing: border-box;
 }
 
-.login-box{
- background:white;
- width:100%;
- max-width:400px;
- padding:30px;
- border-radius:14px;
- box-shadow:0 8px 25px #0003;
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #102b50, #174b7a);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
 
-h2{text-align:center;color:#102b50}
-p{text-align:center;color:#667}
-
-label{
- display:block;
- margin-top:16px;
- font-weight:bold;
+.login-box {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px #0003;
 }
 
-input{
- width:100%;
- padding:13px;
- margin-top:7px;
- border:1px solid #ccd3df;
- border-radius:7px;
+h2 {
+  text-align: center;
+  color: #102b50;
 }
 
-button{
- width:100%;
- padding:14px;
- margin-top:22px;
- background:#d69b28;
- border:0;
- border-radius:7px;
- font-weight:bold;
- cursor:pointer;
+p {
+  text-align: center;
+  color: #667;
 }
 
-#message{
- margin-top:15px;
- text-align:center;
- font-size:14px;
- overflow-wrap:anywhere;
+label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #ccd3df;
+  border-radius: 7px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 22px;
+  background: #d69b28;
+  border: 0;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#message {
+  margin-top: 15px;
+  text-align: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 </style>
 </head>
@@ -71,22 +84,22 @@ button{
 
 <div class="login-box">
 
-<h2>BRAZAH FUNERAL MANAGEMENT</h2>
-<p>Super Admin Secure Login</p>
+  <h2>BRAZAH FUNERAL MANAGEMENT</h2>
+  <p>Super Admin Secure Login</p>
 
-<form id="loginForm">
+  <form id="loginForm">
 
-<label>Email Address</label>
-<input type="email" id="email" required>
+    <label>Email Address</label>
+    <input type="email" id="email" required>
 
-<label>Password</label>
-<input type="password" id="password" required>
+    <label>Password</label>
+    <input type="password" id="password" required>
 
-<button type="submit" id="loginBtn">LOGIN</button>
+    <button type="submit" id="loginBtn">LOGIN</button>
 
-<div id="message"></div>
+    <div id="message"></div>
 
-</form>
+  </form>
 </div>
 
 <script type="module">
@@ -94,15 +107,15 @@ button{
 import { auth, db } from "./firebase-config.js";
 
 import {
- signInWithEmailAndPassword,
- signOut,
- setPersistence,
- browserLocalPersistence
+  signInWithEmailAndPassword,
+  signOut,
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
- doc,
- getDoc
+  doc,
+  getDocFromServer
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
@@ -111,53 +124,59 @@ const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (e) => {
 
- e.preventDefault();
+  e.preventDefault();
 
- message.textContent = "Please wait...";
- button.disabled = true;
+  message.textContent = "Please wait...";
+  button.disabled = true;
 
- try {
+  try {
 
-  await setPersistence(auth,browserLocalPersistence);
+    await setPersistence(auth, browserLocalPersistence);
 
-  const result = await signInWithEmailAndPassword(
-   auth,
-   document.getElementById("email").value.trim(),
-   document.getElementById("password").value
-  );
+    const result = await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value.trim(),
+      document.getElementById("password").value
+    );
 
-  const userRef = doc(db,"Users",result.user.uid);
-  const userSnap = await getDoc(userRef);
+    const userRef = doc(db, "Users", result.user.uid);
 
-  if(!userSnap.exists()){
-   await signOut(auth);
-   throw new Error("Profile not found. UID: " + result.user.uid);
+    const userSnap = await getDocFromServer(userRef);
+
+    if (!userSnap.exists()) {
+      await signOut(auth);
+      throw new Error(
+        "Profile not found. UID: " + result.user.uid
+      );
+    }
+
+    const profile = userSnap.data();
+
+    if (profile.role !== "superAdmin") {
+      await signOut(auth);
+      throw new Error(
+        "Role mismatch: " + String(profile.role)
+      );
+    }
+
+    if (profile.active !== true) {
+      await signOut(auth);
+      throw new Error("Account inactive");
+    }
+
+    message.textContent = "Login successful. Opening dashboard...";
+
+    window.location.replace("dashboard.html");
+
+  } catch (error) {
+
+    message.textContent =
+      (error.code ? error.code + ": " : "") +
+      error.message;
+
+    button.disabled = false;
+
   }
-
-  const profile = userSnap.data();
-
-  if(profile.role !== "superAdmin"){
-   await signOut(auth);
-   throw new Error("Role mismatch: " + String(profile.role));
-  }
-
-  if(profile.active !== true){
-   await signOut(auth);
-   throw new Error("Account inactive");
-  }
-
-  window.location.replace("dashboard.html");
-
- } catch(error) {
-
-  message.textContent =
-   error.code
-   ? error.code + ": " + error.message
-   : error.message;
-
-  button.disabled = false;
-
- }
 
 });
 
