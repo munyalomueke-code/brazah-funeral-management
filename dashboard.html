@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAZAH Super Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f4f9;color:#17243a}
+header{background:#102b50;color:white;padding:20px}
+header h2{margin:0}
+header p{margin-bottom:0;color:#c7dcf5}
+.container{padding:20px;max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+button{border:0;padding:11px 17px;border-radius:6px;cursor:pointer}
+.logout{background:#d69b28;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:25px}
+.card{background:white;padding:22px;border-radius:10px;box-shadow:0 2px 8px #00000010}
+.card h3{color:#174b7a;margin-top:0}
+.number{font-size:28px;font-weight:bold}
+.section{background:white;padding:20px;border-radius:10px;margin-top:25px}
+.muted{color:#667}
+</style>
+</head>
+<body>
+
+<header>
+<h2>BRAZAH FUNERAL MANAGEMENT</h2>
+<p>Super Administrator Control Panel</p>
+</header>
+
+<div class="container">
+<div class="top">
+<div>
+<h2>Super Admin Dashboard</h2>
+<p class="muted" id="adminEmail">Loading account...</p>
+</div>
+<button class="logout" id="logoutBtn">LOG OUT</button>
+</div>
+
+<div class="cards">
+<div class="card">
+<h3>Organizations</h3>
+<div class="number" id="orgCount">0</div>
+<p class="muted">Registered organizations</p>
+</div>
+<div class="card">
+<h3>Members</h3>
+<div class="number" id="memberCount">0</div>
+<p class="muted">Total registered members</p>
+</div>
+<div class="card">
+<h3>Funeral Records</h3>
+<div class="number" id="funeralCount">0</div>
+<p class="muted">Recorded funerals</p>
+</div>
+<div class="card">
+<h3>Subscriptions</h3>
+<div class="number" id="subscriptionCount">0</div>
+<p class="muted">Subscription records</p>
+</div>
+</div>
+
+<div class="section">
+<h3>Platform Management</h3>
+<p>Organization registration and approval</p>
+<p>Member records and contributions</p>
+<p>Funeral arrangements and expenses</p>
+<p>Subscription and payment management</p>
+<p>Financial reports</p>
+</div>
+
+<div class="section">
+<h3>System Status</h3>
+<p id="status">Connecting to Firebase...</p>
+</div>
+</div>
+
+<script type="module">
+import { auth, db } from "./firebase-config.js";
+import { onAuthStateChanged, signOut }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { doc, getDoc, collection, getCountFromServer }
+from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const status = document.getElementById("status");
+
+async function countRecords(name, elementId) {
+ try {
+  const result = await getCountFromServer(collection(db,name));
+  document.getElementById(elementId).textContent =
+   result.data().count;
+ } catch(error) {
+  document.getElementById(elementId).textContent = "—";
+  console.error(name,error);
+ }
+}
+
+onAuthStateChanged(auth, async (user) => {
+ if (!user) {
+  window.location.href = "login.html";
+  return;
+ }
+
+ try {
+  const userSnap = await getDoc(doc(db,"users",user.uid));
+
+  if (!userSnap.exists() ||
+      userSnap.data().role !== "superAdmin" ||
+      userSnap.data().active !== true) {
+   await signOut(auth);
+   window.location.href = "login.html";
+   return;
+  }
+
+  document.getElementById("adminEmail").textContent = user.email;
+  status.textContent = "Firebase connected successfully.";
+
+  await Promise.all([
+   countRecords("organizations","orgCount"),
+   countRecords("members","memberCount"),
+   countRecords("funerals","funeralCount"),
+   countRecords("subscriptions","subscriptionCount")
+  ]);
+
+ } catch(error) {
+  status.textContent = "Could not load dashboard: " + error.message;
+ }
+});
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+ await signOut(auth);
+ window.location.href = "login.html";
+});
+</script>
+</body>
+</html>
