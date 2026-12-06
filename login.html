@@ -1,9 +1,17 @@
 
 import { auth, db } from "./firebase-config.js";
-import { signInWithEmailAndPassword, signOut }
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { doc, getDoc }
-from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+import {
+  signInWithEmailAndPassword,
+  signOut,
+  setPersistence,
+  browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
@@ -11,10 +19,13 @@ const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
+
   message.textContent = "Please wait...";
   button.disabled = true;
 
   try {
+    await setPersistence(auth, browserLocalPersistence);
+
     const result = await signInWithEmailAndPassword(
       auth,
       document.getElementById("email").value.trim(),
@@ -26,7 +37,7 @@ form.addEventListener("submit", async (e) => {
 
     if (!userSnap.exists()) {
       await signOut(auth);
-      throw new Error("Profile not found. Login UID: " + result.user.uid);
+      throw new Error("Profile not found. UID: " + result.user.uid);
     }
 
     const profile = userSnap.data();
@@ -38,13 +49,16 @@ form.addEventListener("submit", async (e) => {
 
     if (profile.active !== true) {
       await signOut(auth);
-      throw new Error("Active mismatch: " + String(profile.active));
+      throw new Error("Account inactive");
     }
 
-    window.location.href = "dashboard.html";
+    window.location.replace("dashboard.html");
 
   } catch (error) {
-    message.textContent = error.message;
+    message.textContent = error.code
+      ? error.code + ": " + error.message
+      : error.message;
+
     button.disabled = false;
   }
 });
