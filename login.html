@@ -88,7 +88,7 @@ form.addEventListener("submit", async (e) => {
    document.getElementById("password").value
   );
 
-  const userRef = doc(db, "users", result.user.uid);
+  const userRef = doc(db, "Users", result.user.uid)
   const userSnap = await getDoc(userRef);
 
   if (!userSnap.exists() ||
