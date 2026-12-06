@@ -104,7 +104,7 @@ onAuthStateChanged(auth, async (user) => {
  }
 
  try {
-  const userSnap = await getDoc(doc(db,"users",user.uid));
+  const userSnap = await getDoc(doc(db,"Users",user.uid))
 
   if (!userSnap.exists() ||
       userSnap.data().role !== "superAdmin" ||
