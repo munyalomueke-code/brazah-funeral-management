@@ -91,12 +91,22 @@ form.addEventListener("submit", async (e) => {
   const userRef = doc(db, "Users", result.user.uid)
   const userSnap = await getDoc(userRef);
 
-  if (!userSnap.exists() ||
-      userSnap.data().role !== "superAdmin" ||
-      userSnap.data().active !== true) {
-    await signOut(auth);
-    throw new Error("You are not authorized as Super Admin.");
-  }
+  if (!userSnap.exists()) {
+  await signOut(auth);
+  throw new Error("Profile not found in Users collection.");
+}
+
+const profile = userSnap.data();
+
+if (profile.role !== "superAdmin") {
+  await signOut(auth);
+  throw new Error("Role mismatch: " + String(profile.role));
+}
+
+if (profile.active !== true) {
+  await signOut(auth);
+  throw new Error("Active mismatch: " + String(profile.active));
+}
 
   window.location.href = "dashboard.html";
 
