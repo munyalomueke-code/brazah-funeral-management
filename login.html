@@ -113,11 +113,13 @@ form.addEventListener("submit", async (e) => {
       collection(db, "Users")
     );
 
-    console.log("USERS COUNT:", usersSnapshot.size);
-    console.log(
-      "USERS DOCUMENT IDS:",
-      usersSnapshot.docs.map(item => item.id)
-    );
+    const ids = usersSnapshot.docs.map(item => item.id);
+
+message.textContent =
+  "PROJECT: " + db.app.options.projectId +
+  "\nUID: " + result.user.uid +
+  "\nUSERS COUNT: " + usersSnapshot.size +
+  "\nUSERS IDS: " + ids.join(", ");
 
     const userRef = doc(db, "Users", result.user.uid);
     const userSnap = await getDocFromServer(userRef);
