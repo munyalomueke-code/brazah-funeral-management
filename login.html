@@ -4,10 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRAZAH Funeral Management - Login</title>
-
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -18,7 +16,6 @@ body {
   align-items: center;
   padding: 20px;
 }
-
 .login-box {
   background: white;
   width: 100%;
@@ -27,16 +24,13 @@ body {
   border-radius: 14px;
   box-shadow: 0 8px 25px #0003;
 }
-
 h2 { text-align: center; color: #102b50; }
 p { text-align: center; color: #667; }
-
 label {
   display: block;
   margin-top: 16px;
   font-weight: bold;
 }
-
 input {
   width: 100%;
   padding: 13px;
@@ -44,7 +38,6 @@ input {
   border: 1px solid #ccd3df;
   border-radius: 7px;
 }
-
 button {
   width: 100%;
   padding: 14px;
@@ -55,9 +48,7 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-
-button:disabled { opacity: 0.6; cursor: wait; }
-
+button:disabled { opacity: 0.6; }
 #message {
   margin-top: 15px;
   text-align: center;
@@ -66,19 +57,15 @@ button:disabled { opacity: 0.6; cursor: wait; }
 }
 </style>
 </head>
-
 <body>
 <div class="login-box">
   <h2>BRAZAH FUNERAL MANAGEMENT</h2>
   <p>Super Admin Secure Login</p>
-
   <form id="loginForm">
     <label>Email Address</label>
     <input type="email" id="email" required>
-
     <label>Password</label>
     <input type="password" id="password" required>
-
     <button type="submit" id="loginBtn">LOGIN</button>
     <div id="message"></div>
   </form>
@@ -95,7 +82,9 @@ import {
 
 import {
   doc,
-  getDocFromServer
+  getDocFromServer,
+  collection,
+  getDocs
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const form = document.getElementById("loginForm");
@@ -104,7 +93,6 @@ const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-
   message.textContent = "Please wait...";
   button.disabled = true;
 
@@ -117,17 +105,24 @@ form.addEventListener("submit", async (e) => {
       document.getElementById("password").value
     );
 
-    const userRef = doc(db, "Users", result.user.uid);
-
-    // FIREBASE DIAGNOSTIC TEST
     console.log("PROJECT:", db.app.options.projectId);
     console.log("UID:", result.user.uid);
-    console.log("PATH:", userRef.path);
 
+    // TEST COLLECTION
+    const usersSnapshot = await getDocs(
+      collection(db, "Users")
+    );
+
+    console.log("USERS COUNT:", usersSnapshot.size);
+    console.log(
+      "USERS DOCUMENT IDS:",
+      usersSnapshot.docs.map(item => item.id)
+    );
+
+    const userRef = doc(db, "Users", result.user.uid);
     const userSnap = await getDocFromServer(userRef);
 
     console.log("DOCUMENT EXISTS:", userSnap.exists());
-    console.log("DOCUMENT DATA:", userSnap.data());
 
     if (!userSnap.exists()) {
       throw new Error(
@@ -138,7 +133,7 @@ form.addEventListener("submit", async (e) => {
     const profile = userSnap.data();
 
     if (profile.role !== "superAdmin") {
-      throw new Error("ROLE MISMATCH. Found: " + String(profile.role));
+      throw new Error("ROLE MISMATCH: " + profile.role);
     }
 
     if (profile.active !== true) {
@@ -150,10 +145,8 @@ form.addEventListener("submit", async (e) => {
 
   } catch (error) {
     console.error("LOGIN ERROR:", error);
-
     message.textContent =
       (error.code ? error.code + ": " : "") + error.message;
-
     button.disabled = false;
   }
 });
