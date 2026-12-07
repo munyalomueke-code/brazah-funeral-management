@@ -24,7 +24,7 @@
 
     .container {
       width: 100%;
-      max-width: 430px;
+      max-width: 450px;
       background: white;
       padding: 30px 24px;
       border-radius: 14px;
@@ -35,7 +35,7 @@
       text-align: center;
       color: #102b50;
       margin-bottom: 5px;
-      font-size: 25px;
+      font-size: 26px;
     }
 
     .subtitle {
@@ -83,7 +83,7 @@
       background: #f1f4f8;
       color: #222;
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.7;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
@@ -102,11 +102,15 @@
   <div class="container">
 
     <h1>BRAZAH</h1>
-    <div class="subtitle">Funeral Management System</div>
+
+    <div class="subtitle">
+      Funeral Management System
+    </div>
 
     <form id="loginForm">
 
       <label for="email">Email Address</label>
+
       <input
         type="email"
         id="email"
@@ -116,6 +120,7 @@
       >
 
       <label for="password">Password</label>
+
       <input
         type="password"
         id="password"
@@ -130,7 +135,9 @@
 
     </form>
 
-    <div id="message">Enter your login details.</div>
+    <div id="message">
+      Enter your login details.
+    </div>
 
     <div class="footer">
       BRAZAH FUNERAL MANAGEMENT
@@ -138,7 +145,10 @@
 
   </div>
 
+
   <script type="module">
+
+    // FIREBASE IMPORTS
 
     import {
       initializeApp
@@ -176,12 +186,18 @@
     // INITIALIZE FIREBASE
 
     const app = initializeApp(firebaseConfig);
+
     const auth = getAuth(app);
+
     const db = getFirestore(app);
 
 
+    // HTML ELEMENTS
+
     const form = document.getElementById("loginForm");
+
     const message = document.getElementById("message");
+
     const loginButton = document.getElementById("loginButton");
 
 
@@ -190,25 +206,33 @@
     }
 
 
-    // LOGIN
+    // LOGIN PROCESS
 
     form.addEventListener("submit", async function(event) {
 
       event.preventDefault();
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
 
       loginButton.disabled = true;
+
       loginButton.textContent = "PLEASE WAIT...";
 
       showMessage("Connecting to Firebase...");
 
+
       try {
 
-        // SAVE LOGIN SESSION
+        // SET SESSION PERSISTENCE
 
-        await setPersistence(auth, browserLocalPersistence);
+        await setPersistence(
+          auth,
+          browserLocalPersistence
+        );
 
 
         // AUTHENTICATION
@@ -224,12 +248,55 @@
         let report = "";
 
         report += "LOGIN SUCCESSFUL\n";
-        report += "PROJECT: " + app.options.projectId + "\n";
+
+        report += "PROJECT: "
+          + app.options.projectId + "\n";
+
         report += "DATABASE: (default)\n";
+
         report += "UID: " + uid + "\n\n";
 
 
-        // TEST COLLECTION
+        // STEP 1: DIRECT TEST DOCUMENT
+
+        try {
+
+          const testRef = doc(
+            db,
+            "Test",
+            "test001"
+          );
+
+          const testSnapshot =
+            await getDocFromServer(testRef);
+
+          report += "DIRECT TEST EXISTS: "
+            + testSnapshot.exists() + "\n";
+
+          if (testSnapshot.exists()) {
+
+            report += "TEST DATA: "
+              + JSON.stringify(
+                testSnapshot.data()
+              ) + "\n\n";
+
+          } else {
+
+            report += "TEST DOCUMENT NOT FOUND\n\n";
+
+          }
+
+        } catch (error) {
+
+          report += "DIRECT TEST ERROR: "
+            + error.code + "\n";
+
+          report += error.message + "\n\n";
+
+        }
+
+
+        // STEP 2: TEST COLLECTION QUERY
 
         try {
 
@@ -241,18 +308,23 @@
             item => item.id
           );
 
-          report += "TEST COUNT: " + testSnapshot.size + "\n";
-          report += "TEST IDS: " + testIds.join(", ") + "\n\n";
+          report += "TEST COUNT: "
+            + testSnapshot.size + "\n";
+
+          report += "TEST IDS: "
+            + testIds.join(", ") + "\n\n";
 
         } catch (error) {
 
-          report += "TEST ERROR: " + error.code + "\n";
+          report += "TEST QUERY ERROR: "
+            + error.code + "\n";
+
           report += error.message + "\n\n";
 
         }
 
 
-        // USERS COLLECTION
+        // STEP 3: USERS COLLECTION QUERY
 
         try {
 
@@ -264,38 +336,53 @@
             item => item.id
           );
 
-          report += "USERS COUNT: " + usersSnapshot.size + "\n";
-          report += "USERS IDS: " + userIds.join(", ") + "\n\n";
+          report += "USERS COUNT: "
+            + usersSnapshot.size + "\n";
+
+          report += "USERS IDS: "
+            + userIds.join(", ") + "\n\n";
 
         } catch (error) {
 
-          report += "USERS QUERY ERROR: " + error.code + "\n";
+          report += "USERS QUERY ERROR: "
+            + error.code + "\n";
+
           report += error.message + "\n\n";
 
         }
 
 
-        // CHECK EXACT USER PROFILE
+        // STEP 4: SUPER ADMIN PROFILE
 
         try {
 
-          const profileRef = doc(db, "Users", uid);
-
-          const profileSnapshot = await getDocFromServer(
-            profileRef
+          const profileRef = doc(
+            db,
+            "Users",
+            uid
           );
 
-          report += "DOCUMENT EXISTS: " +
-            profileSnapshot.exists() + "\n";
+          const profileSnapshot =
+            await getDocFromServer(profileRef);
+
+
+          report += "DOCUMENT EXISTS: "
+            + profileSnapshot.exists() + "\n";
+
 
           if (profileSnapshot.exists()) {
 
             const profile = profileSnapshot.data();
 
-            report += "ROLE: " + profile.role + "\n";
-            report += "ACTIVE: " + profile.active + "\n";
-            report += "ORGANIZATION ID: " +
-              profile.organizationId + "\n";
+            report += "ROLE: "
+              + profile.role + "\n";
+
+            report += "ACTIVE: "
+              + profile.active + "\n";
+
+            report += "ORGANIZATION ID: "
+              + profile.organizationId + "\n";
+
 
             if (
               profile.role === "superAdmin" &&
@@ -303,35 +390,42 @@
             ) {
 
               report += "\nSUPER ADMIN VERIFIED\n";
+
               report += "Opening dashboard...";
 
               showMessage(report);
 
-              window.location.href = "dashboard.html";
+              window.location.href =
+                "dashboard.html";
 
               return;
 
             } else {
 
-              report += "\nACCESS DENIED: Incorrect role or inactive account.";
+              report +=
+                "\nACCESS DENIED: Incorrect role or inactive account.";
 
             }
 
           } else {
 
-            report += "\nDOCUMENT MISSING: Users/" + uid;
+            report +=
+              "\nDOCUMENT MISSING: Users/" + uid;
 
           }
 
         } catch (error) {
 
-          report += "\nPROFILE ERROR: " + error.code + "\n";
+          report += "\nPROFILE ERROR: "
+            + error.code + "\n";
+
           report += error.message;
 
         }
 
 
         showMessage(report);
+
 
       } catch (error) {
 
@@ -344,6 +438,7 @@
       } finally {
 
         loginButton.disabled = false;
+
         loginButton.textContent = "LOGIN";
 
       }
