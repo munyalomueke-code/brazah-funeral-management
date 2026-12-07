@@ -153,8 +153,12 @@ form.addEventListener("submit", async (e) => {
     const ids = usersSnapshot.docs.map(item => item.id);
 
     message.textContent =
-      "PROJECT: " + db.app.options.projectId +
-      "\nUID: " + uid +
+      message.textContent =
+  "PROJECT: " + db.app.options.projectId +
+  "\nDATABASE: " + db._databaseId.database +
+  "\nUID: " + uid +
+  "\nUSERS COUNT: " + usersSnapshot.size +
+  "\nUSERS IDS: " + ids.join(", ");
       "\nUSERS COUNT: " + usersSnapshot.size +
       "\nUSERS IDS: " + ids.join(", ");
 
