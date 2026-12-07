@@ -28,15 +28,8 @@ body {
   box-shadow: 0 8px 25px #0003;
 }
 
-h2 {
-  text-align: center;
-  color: #102b50;
-}
-
-p {
-  text-align: center;
-  color: #667;
-}
+h2 { text-align: center; color: #102b50; }
+p { text-align: center; color: #667; }
 
 label {
   display: block;
@@ -63,9 +56,7 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.6;
-}
+button:disabled { opacity: 0.6; }
 
 #message {
   margin-top: 15px;
@@ -78,14 +69,11 @@ button:disabled {
 </head>
 
 <body>
-
 <div class="login-box">
-
 <h2>BRAZAH FUNERAL MANAGEMENT</h2>
 <p>Super Admin Secure Login</p>
 
 <form id="loginForm">
-
 <label>Email Address</label>
 <input type="email" id="email" required>
 
@@ -93,9 +81,7 @@ button:disabled {
 <input type="password" id="password" required>
 
 <button type="submit" id="loginBtn">LOGIN</button>
-
 <div id="message"></div>
-
 </form>
 </div>
 
@@ -121,14 +107,12 @@ const message = document.getElementById("message");
 const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (e) => {
-
   e.preventDefault();
 
   message.textContent = "Connecting to Firebase...";
   button.disabled = true;
 
   try {
-
     await setPersistence(auth, browserLocalPersistence);
 
     const result = await signInWithEmailAndPassword(
@@ -139,13 +123,6 @@ form.addEventListener("submit", async (e) => {
 
     const uid = result.user.uid;
 
-    message.textContent =
-      "LOGIN SUCCESSFUL\n" +
-      "PROJECT: " + db.app.options.projectId +
-"\nDATABASE: " + db._databaseId.database +
-      "\nUID: " + uid +
-      "\nChecking Users collection...";
-
     const usersSnapshot = await getDocs(
       collection(db, "Users")
     );
@@ -153,26 +130,20 @@ form.addEventListener("submit", async (e) => {
     const ids = usersSnapshot.docs.map(item => item.id);
 
     message.textContent =
-      message.textContent =
-  "PROJECT: " + db.app.options.projectId +
-  "\nDATABASE: " + db._databaseId.database +
-  "\nUID: " + uid +
-  "\nUSERS COUNT: " + usersSnapshot.size +
-  "\nUSERS IDS: " + ids.join(", ");
+      "PROJECT: " + db.app.options.projectId +
+      "\nDATABASE: " + db._databaseId.database +
+      "\nUID: " + uid +
       "\nUSERS COUNT: " + usersSnapshot.size +
       "\nUSERS IDS: " + ids.join(", ");
 
     const userRef = doc(db, "Users", uid);
-
     const userSnap = await getDocFromServer(userRef);
 
     message.textContent +=
       "\nDOCUMENT EXISTS: " + userSnap.exists();
 
     if (!userSnap.exists()) {
-      throw new Error(
-        "DOCUMENT MISSING: Users/" + uid
-      );
+      throw new Error("DOCUMENT MISSING: Users/" + uid);
     }
 
     const profile = userSnap.data();
@@ -195,7 +166,6 @@ form.addEventListener("submit", async (e) => {
     window.location.replace("dashboard.html");
 
   } catch (error) {
-
     console.error("LOGIN ERROR:", error);
 
     message.textContent +=
@@ -205,10 +175,8 @@ form.addEventListener("submit", async (e) => {
 
     button.disabled = false;
   }
-
 });
 
 </script>
-
 </body>
 </html>
