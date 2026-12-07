@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRAZAH Funeral Management - Login</title>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -16,6 +18,7 @@ body {
   align-items: center;
   padding: 20px;
 }
+
 .login-box {
   background: white;
   width: 100%;
@@ -24,13 +27,23 @@ body {
   border-radius: 14px;
   box-shadow: 0 8px 25px #0003;
 }
-h2 { text-align: center; color: #102b50; }
-p { text-align: center; color: #667; }
+
+h2 {
+  text-align: center;
+  color: #102b50;
+}
+
+p {
+  text-align: center;
+  color: #667;
+}
+
 label {
   display: block;
   margin-top: 16px;
   font-weight: bold;
 }
+
 input {
   width: 100%;
   padding: 13px;
@@ -38,6 +51,7 @@ input {
   border: 1px solid #ccd3df;
   border-radius: 7px;
 }
+
 button {
   width: 100%;
   padding: 14px;
@@ -48,30 +62,45 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-button:disabled { opacity: 0.6; }
+
+button:disabled {
+  opacity: 0.6;
+}
+
 #message {
   margin-top: 15px;
-  text-align: center;
-  font-size: 14px;
+  font-size: 13px;
   overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: #102b50;
 }
 </style>
 </head>
+
 <body>
+
 <div class="login-box">
-  <h2>BRAZAH FUNERAL MANAGEMENT</h2>
-  <p>Super Admin Secure Login</p>
-  <form id="loginForm">
-    <label>Email Address</label>
-    <input type="email" id="email" required>
-    <label>Password</label>
-    <input type="password" id="password" required>
-    <button type="submit" id="loginBtn">LOGIN</button>
-    <div id="message"></div>
-  </form>
+
+<h2>BRAZAH FUNERAL MANAGEMENT</h2>
+<p>Super Admin Secure Login</p>
+
+<form id="loginForm">
+
+<label>Email Address</label>
+<input type="email" id="email" required>
+
+<label>Password</label>
+<input type="password" id="password" required>
+
+<button type="submit" id="loginBtn">LOGIN</button>
+
+<div id="message"></div>
+
+</form>
 </div>
 
 <script type="module">
+
 import { auth, db } from "./firebase-config.js";
 
 import {
@@ -92,11 +121,14 @@ const message = document.getElementById("message");
 const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (e) => {
+
   e.preventDefault();
-  message.textContent = "Please wait...";
+
+  message.textContent = "Connecting to Firebase...";
   button.disabled = true;
 
   try {
+
     await setPersistence(auth, browserLocalPersistence);
 
     const result = await signInWithEmailAndPassword(
@@ -105,53 +137,73 @@ form.addEventListener("submit", async (e) => {
       document.getElementById("password").value
     );
 
-    console.log("PROJECT:", db.app.options.projectId);
-    console.log("UID:", result.user.uid);
+    const uid = result.user.uid;
 
-    // TEST COLLECTION
+    message.textContent =
+      "LOGIN SUCCESSFUL\n" +
+      "PROJECT: " + db.app.options.projectId +
+      "\nUID: " + uid +
+      "\nChecking Users collection...";
+
     const usersSnapshot = await getDocs(
       collection(db, "Users")
     );
 
     const ids = usersSnapshot.docs.map(item => item.id);
 
-message.textContent =
-  "PROJECT: " + db.app.options.projectId +
-  "\nUID: " + result.user.uid +
-  "\nUSERS COUNT: " + usersSnapshot.size +
-  "\nUSERS IDS: " + ids.join(", ");
+    message.textContent =
+      "PROJECT: " + db.app.options.projectId +
+      "\nUID: " + uid +
+      "\nUSERS COUNT: " + usersSnapshot.size +
+      "\nUSERS IDS: " + ids.join(", ");
 
-    const userRef = doc(db, "Users", result.user.uid);
+    const userRef = doc(db, "Users", uid);
+
     const userSnap = await getDocFromServer(userRef);
 
-    console.log("DOCUMENT EXISTS:", userSnap.exists());
+    message.textContent +=
+      "\nDOCUMENT EXISTS: " + userSnap.exists();
 
     if (!userSnap.exists()) {
       throw new Error(
-        "DOCUMENT DOES NOT EXIST at Users/" + result.user.uid
+        "DOCUMENT MISSING: Users/" + uid
       );
     }
 
     const profile = userSnap.data();
 
+    message.textContent +=
+      "\nROLE: " + profile.role +
+      "\nACTIVE: " + profile.active;
+
     if (profile.role !== "superAdmin") {
-      throw new Error("ROLE MISMATCH: " + profile.role);
+      throw new Error("ROLE MISMATCH");
     }
 
     if (profile.active !== true) {
       throw new Error("ACCOUNT INACTIVE");
     }
 
-    message.textContent = "Login successful. Opening dashboard...";
+    message.textContent =
+      "LOGIN SUCCESSFUL. Opening dashboard...";
+
     window.location.replace("dashboard.html");
 
   } catch (error) {
+
     console.error("LOGIN ERROR:", error);
-    message.textContent =
-      (error.code ? error.code + ": " : "") + error.message;
+
+    message.textContent +=
+      "\n\nERROR: " +
+      (error.code ? error.code + ": " : "") +
+      error.message;
+
     button.disabled = false;
   }
+
 });
+
 </script>
+
 </body>
 </html>
