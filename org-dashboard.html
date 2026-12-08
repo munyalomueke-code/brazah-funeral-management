@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRAZAH Organization Dashboard</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f1f4f8;color:#24344d}
@@ -13,27 +12,26 @@ header{background:#102b50;color:white;padding:20px}
 header h2{margin:0}
 header p{margin-bottom:0}
 .container{max-width:1100px;margin:auto;padding:20px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
 .card,.panel{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
-.card h3{font-size:15px;color:#607080}
-.card strong{font-size:28px;color:#102b50}
-input,textarea,button{
+.card h3{font-size:14px;color:#607080}
+.card strong{font-size:25px;color:#102b50}
+input,textarea,button,select{
 width:100%;padding:12px;margin:7px 0;
 border-radius:6px;font-size:15px
 }
-input,textarea{border:1px solid #ccd3dc}
-textarea{min-height:90px;resize:vertical}
+input,textarea,select{border:1px solid #ccd3dc;background:white}
+textarea{min-height:80px;resize:vertical}
 button{background:#102b50;color:white;border:0;cursor:pointer}
 button:disabled{opacity:.6}
-.member,.funeral{padding:14px;border-bottom:1px solid #ddd}
-.small{font-size:13px;color:#667}
-#message,#funeralMessage{font-size:14px}
+.member,.funeral,.contribution{padding:14px;border-bottom:1px solid #ddd}
+.small{font-size:13px;color:#667;line-height:1.7}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .top button{width:auto;padding:10px 18px}
 .section-title{color:#102b50}
+label{display:block;margin-top:8px;font-size:14px}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -48,91 +46,103 @@ button:disabled{opacity:.6}
 
 <div class="container">
 
-  <div class="cards">
-    <div class="card">
-      <h3>Total Members</h3>
-      <strong id="memberCount">0</strong>
-    </div>
+<div class="cards">
+  <div class="card"><h3>Total Members</h3><strong id="memberCount">0</strong></div>
+  <div class="card"><h3>Funeral Records</h3><strong id="funeralCount">0</strong></div>
+  <div class="card"><h3>Contributions</h3><strong id="contributionCount">0</strong></div>
+  <div class="card"><h3>Total Collected</h3><strong id="totalCollected">KSh 0</strong></div>
+  <div class="card"><h3>Expenses</h3><strong id="expenseCount">0</strong></div>
+</div>
 
-    <div class="card">
-      <h3>Funeral Records</h3>
-      <strong id="funeralCount">0</strong>
-    </div>
+<!-- MEMBER REGISTRATION -->
+<div class="panel">
+<h3 class="section-title">Register New Member</h3>
+<form id="memberForm">
+<input id="memberName" placeholder="Full Name" required>
+<input id="memberPhone" placeholder="Phone Number" required>
+<input id="memberNumber" placeholder="Membership Number">
+<input id="memberLocation" placeholder="Location">
+<button id="saveBtn" type="submit">Save Member</button>
+</form>
+<p id="message"></p>
+</div>
 
-    <div class="card">
-      <h3>Contributions</h3>
-      <strong id="contributionCount">0</strong>
-    </div>
+<!-- MEMBERS -->
+<div class="panel">
+<h3 class="section-title">Members List</h3>
+<div id="membersList">Loading members...</div>
+</div>
 
-    <div class="card">
-      <h3>Expenses</h3>
-      <strong id="expenseCount">0</strong>
-    </div>
-  </div>
+<!-- FUNERAL REGISTRATION -->
+<div class="panel">
+<h3 class="section-title">Register New Funeral</h3>
+<form id="funeralForm">
+<input id="deceasedName" placeholder="Full Name of Deceased" required>
+<input id="reportedBy" placeholder="Reported By / Next of Kin" required>
+<input id="reporterPhone" placeholder="Contact Phone Number" required>
+<label>Date of Death</label>
+<input id="deathDate" type="date" required>
+<label>Burial Date</label>
+<input id="burialDate" type="date" required>
+<input id="burialLocation" placeholder="Burial Location" required>
+<textarea id="funeralDetails" placeholder="Additional Information"></textarea>
+<button id="funeralSaveBtn" type="submit">Save Funeral Record</button>
+</form>
+<p id="funeralMessage"></p>
+</div>
 
-  <!-- MEMBER REGISTRATION -->
-  <div class="panel">
-    <h3 class="section-title">Register New Member</h3>
+<!-- FUNERAL RECORDS -->
+<div class="panel">
+<h3 class="section-title">Funeral Records</h3>
+<div id="funeralList">Loading funeral records...</div>
+</div>
 
-    <form id="memberForm">
-      <input id="memberName" placeholder="Full Name" required>
-      <input id="memberPhone" placeholder="Phone Number" required>
-      <input id="memberNumber" placeholder="Membership Number">
-      <input id="memberLocation" placeholder="Location">
+<!-- CONTRIBUTION REGISTRATION -->
+<div class="panel">
+<h3 class="section-title">Record Funeral Contribution</h3>
 
-      <button id="saveBtn" type="submit">Save Member</button>
-    </form>
+<form id="contributionForm">
 
-    <p id="message"></p>
-  </div>
+<label>Select Funeral</label>
+<select id="contributionFuneral" required>
+<option value="">Loading funerals...</option>
+</select>
 
-  <!-- MEMBERS LIST -->
-  <div class="panel">
-    <h3 class="section-title">Members List</h3>
-    <div id="membersList">Loading members...</div>
-  </div>
+<label>Select Contributing Member</label>
+<select id="contributionMember" required>
+<option value="">Loading members...</option>
+</select>
 
-  <!-- FUNERAL REGISTRATION -->
-  <div class="panel">
-    <h3 class="section-title">Register New Funeral</h3>
+<label>Contribution Amount (KSh)</label>
+<input id="contributionAmount" type="number" min="1" step="0.01" placeholder="Enter amount" required>
 
-    <form id="funeralForm">
+<label>Payment Date</label>
+<input id="paymentDate" type="date" required>
 
-      <input id="deceasedName"
-        placeholder="Full Name of Deceased" required>
+<label>Payment Method</label>
+<select id="paymentMethod" required>
+<option value="">Select payment method</option>
+<option value="Cash">Cash</option>
+<option value="M-Pesa">M-Pesa</option>
+<option value="Bank">Bank</option>
+<option value="Other">Other</option>
+</select>
 
-      <input id="reportedBy"
-        placeholder="Reported By / Next of Kin" required>
+<input id="paymentReference" placeholder="M-Pesa Code / Receipt Number (optional)">
 
-      <input id="reporterPhone"
-        placeholder="Contact Phone Number" required>
+<textarea id="contributionNotes" placeholder="Additional notes (optional)"></textarea>
 
-      <label>Date of Death</label>
-      <input id="deathDate" type="date" required>
+<button id="contributionSaveBtn" type="submit">Save Contribution</button>
+</form>
 
-      <label>Burial Date</label>
-      <input id="burialDate" type="date" required>
+<p id="contributionMessage"></p>
+</div>
 
-      <input id="burialLocation"
-        placeholder="Burial Location" required>
-
-      <textarea id="funeralDetails"
-        placeholder="Additional Information"></textarea>
-
-      <button id="funeralSaveBtn" type="submit">
-        Save Funeral Record
-      </button>
-
-    </form>
-
-    <p id="funeralMessage"></p>
-  </div>
-
-  <!-- FUNERAL RECORDS -->
-  <div class="panel">
-    <h3 class="section-title">Funeral Records</h3>
-    <div id="funeralList">Loading funeral records...</div>
-  </div>
+<!-- CONTRIBUTION RECORDS -->
+<div class="panel">
+<h3 class="section-title">Contribution Records</h3>
+<div id="contributionList">Loading contributions...</div>
+</div>
 
 </div>
 
@@ -153,17 +163,23 @@ import {
 const orgName=document.getElementById("orgName");
 const membersList=document.getElementById("membersList");
 const funeralList=document.getElementById("funeralList");
+const contributionList=document.getElementById("contributionList");
 
 const message=document.getElementById("message");
 const funeralMessage=document.getElementById("funeralMessage");
+const contributionMessage=document.getElementById("contributionMessage");
 
 const memberForm=document.getElementById("memberForm");
 const funeralForm=document.getElementById("funeralForm");
+const contributionForm=document.getElementById("contributionForm");
 
 const saveBtn=document.getElementById("saveBtn");
 const funeralSaveBtn=document.getElementById("funeralSaveBtn");
+const contributionSaveBtn=document.getElementById("contributionSaveBtn");
 
 let organizationId=null;
+let memberCache=[];
+let funeralCache=[];
 
 document.getElementById("logoutBtn").onclick=async()=>{
   await signOut(auth);
@@ -179,9 +195,7 @@ onAuthStateChanged(auth,async(user)=>{
 
   try{
 
-    const profileSnap=await getDoc(
-      doc(db,"Users",user.uid)
-    );
+    const profileSnap=await getDoc(doc(db,"Users",user.uid));
 
     if(!profileSnap.exists()){
       throw new Error("User profile not found.");
@@ -189,11 +203,9 @@ onAuthStateChanged(auth,async(user)=>{
 
     const profile=profileSnap.data();
 
-    if(
-      profile.role!=="orgAdmin" ||
-      profile.active!==true ||
-      !profile.organizationId
-    ){
+    if(profile.role!=="orgAdmin" ||
+       profile.active!==true ||
+       !profile.organizationId){
       throw new Error("Access denied.");
     }
 
@@ -203,10 +215,7 @@ onAuthStateChanged(auth,async(user)=>{
       doc(db,"organizations",organizationId)
     );
 
-    if(
-      !orgSnap.exists() ||
-      orgSnap.data().status!=="approved"
-    ){
+    if(!orgSnap.exists() || orgSnap.data().status!=="approved"){
       throw new Error("Organization is not approved.");
     }
 
@@ -236,6 +245,21 @@ async function getOrgRecords(collectionName){
 
 }
 
+function formatMoney(amount){
+  return "KSh "+Number(amount || 0).toLocaleString("en-KE",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function addText(parent,tag,text,className=""){
+  const element=document.createElement(tag);
+  element.textContent=text;
+  if(className) element.className=className;
+  parent.appendChild(element);
+  return element;
+}
+
 async function loadDashboard(){
 
   const [members,funerals,contributions,expenses]=
@@ -246,86 +270,126 @@ async function loadDashboard(){
       getOrgRecords("expenses")
     ]);
 
+  memberCache=members.docs.map(d=>({id:d.id,...d.data()}));
+  funeralCache=funerals.docs.map(d=>({id:d.id,...d.data()}));
+
   document.getElementById("memberCount").textContent=members.size;
   document.getElementById("funeralCount").textContent=funerals.size;
   document.getElementById("contributionCount").textContent=contributions.size;
   document.getElementById("expenseCount").textContent=expenses.size;
 
-  // MEMBERS LIST
+  let total=0;
+  contributions.forEach(d=>{
+    total+=Number(d.data().amount || 0);
+  });
 
+  document.getElementById("totalCollected").textContent=formatMoney(total);
+
+  // MEMBERS LIST
   membersList.innerHTML="";
 
   if(members.empty){
     membersList.textContent="No members registered yet.";
   }else{
-
-    members.forEach((memberDoc)=>{
-
+    members.forEach(memberDoc=>{
       const m=memberDoc.data();
-
       const div=document.createElement("div");
       div.className="member";
-
-      const name=document.createElement("strong");
-      name.textContent=m.name || "Unnamed member";
-
-      const details=document.createElement("div");
-      details.className="small";
-
-      details.textContent=
+      addText(div,"strong",m.name || "Unnamed member");
+      addText(div,"div",
         "Phone: "+(m.phone || "-")+
         " | Number: "+(m.memberNumber || "-")+
-        " | Location: "+(m.location || "-");
-
-      div.append(name,details);
+        " | Location: "+(m.location || "-"),
+        "small");
       membersList.appendChild(div);
-
     });
-
   }
 
   // FUNERAL LIST
-
   funeralList.innerHTML="";
 
   if(funerals.empty){
-
     funeralList.textContent="No funeral records registered yet.";
-
   }else{
-
-    funerals.forEach((funeralDoc)=>{
-
+    funerals.forEach(funeralDoc=>{
       const f=funeralDoc.data();
-
       const div=document.createElement("div");
       div.className="funeral";
-
-      const name=document.createElement("strong");
-      name.textContent=f.deceasedName || "Unknown deceased";
-
-      const details=document.createElement("div");
-      details.className="small";
-
-      details.textContent=
+      addText(div,"strong",f.deceasedName || "Unknown deceased");
+      addText(div,"div",
         "Reported by: "+(f.reportedBy || "-")+
         " | Phone: "+(f.reporterPhone || "-")+
         " | Date of death: "+(f.deathDate || "-")+
         " | Burial date: "+(f.burialDate || "-")+
         " | Location: "+(f.burialLocation || "-")+
-        " | Details: "+(f.details || "-");
-
-      div.append(name,details);
+        " | Details: "+(f.details || "-"),
+        "small");
       funeralList.appendChild(div);
-
     });
+  }
 
+  // UPDATE DROPDOWNS
+  updateContributionDropdowns();
+
+  // CONTRIBUTION LIST
+  contributionList.innerHTML="";
+
+  if(contributions.empty){
+    contributionList.textContent="No contributions recorded yet.";
+  }else{
+    contributions.forEach(contributionDoc=>{
+      const c=contributionDoc.data();
+      const div=document.createElement("div");
+      div.className="contribution";
+
+      addText(div,"strong",c.memberName || "Unknown member");
+      addText(div,"div",
+        "Funeral: "+(c.deceasedName || c.funeralName || "-")+
+        " | Amount: "+formatMoney(c.amount)+
+        " | Date: "+(c.paymentDate || "-")+
+        " | Method: "+(c.paymentMethod || "-")+
+        " | Reference: "+(c.paymentReference || "-"),
+        "small");
+
+      contributionList.appendChild(div);
+    });
+  }
+
+}
+
+function updateContributionDropdowns(){
+
+  const funeralSelect=document.getElementById("contributionFuneral");
+  const memberSelect=document.getElementById("contributionMember");
+
+  funeralSelect.innerHTML='<option value="">Select funeral</option>';
+  memberSelect.innerHTML='<option value="">Select member</option>';
+
+  funeralCache.forEach(f=>{
+    const option=document.createElement("option");
+    option.value=f.id;
+    option.textContent=f.deceasedName || "Unknown deceased";
+    funeralSelect.appendChild(option);
+  });
+
+  memberCache.forEach(m=>{
+    const option=document.createElement("option");
+    option.value=m.id;
+    option.textContent=m.name || "Unnamed member";
+    memberSelect.appendChild(option);
+  });
+
+  if(funeralCache.length===0){
+    funeralSelect.innerHTML='<option value="">Register a funeral first</option>';
+  }
+
+  if(memberCache.length===0){
+    memberSelect.innerHTML='<option value="">Register a member first</option>';
   }
 
 }
 
 // SAVE MEMBER
-
 memberForm.addEventListener("submit",async(e)=>{
 
   e.preventDefault();
@@ -342,21 +406,17 @@ memberForm.addEventListener("submit",async(e)=>{
   try{
 
     await addDoc(collection(db,"members"),{
-
-      organizationId:organizationId,
+      organizationId,
       name:document.getElementById("memberName").value.trim(),
       phone:document.getElementById("memberPhone").value.trim(),
       memberNumber:document.getElementById("memberNumber").value.trim(),
       location:document.getElementById("memberLocation").value.trim(),
       createdAt:serverTimestamp()
-
     });
 
     memberForm.reset();
-
     message.style.color="green";
     message.textContent="Member registered successfully.";
-
     await loadDashboard();
 
   }catch(error){
@@ -375,7 +435,6 @@ memberForm.addEventListener("submit",async(e)=>{
 });
 
 // SAVE FUNERAL
-
 funeralForm.addEventListener("submit",async(e)=>{
 
   e.preventDefault();
@@ -390,8 +449,7 @@ funeralForm.addEventListener("submit",async(e)=>{
 
   if(burialDate < deathDate){
     funeralMessage.style.color="red";
-    funeralMessage.textContent=
-      "Burial date cannot be earlier than date of death.";
+    funeralMessage.textContent="Burial date cannot be earlier than date of death.";
     return;
   }
 
@@ -402,38 +460,21 @@ funeralForm.addEventListener("submit",async(e)=>{
   try{
 
     await addDoc(collection(db,"funerals"),{
-
-      organizationId:organizationId,
-
-      deceasedName:
-        document.getElementById("deceasedName").value.trim(),
-
-      reportedBy:
-        document.getElementById("reportedBy").value.trim(),
-
-      reporterPhone:
-        document.getElementById("reporterPhone").value.trim(),
-
-      deathDate:deathDate,
-      burialDate:burialDate,
-
-      burialLocation:
-        document.getElementById("burialLocation").value.trim(),
-
-      details:
-        document.getElementById("funeralDetails").value.trim(),
-
+      organizationId,
+      deceasedName:document.getElementById("deceasedName").value.trim(),
+      reportedBy:document.getElementById("reportedBy").value.trim(),
+      reporterPhone:document.getElementById("reporterPhone").value.trim(),
+      deathDate,
+      burialDate,
+      burialLocation:document.getElementById("burialLocation").value.trim(),
+      details:document.getElementById("funeralDetails").value.trim(),
       status:"registered",
       createdAt:serverTimestamp()
-
     });
 
     funeralForm.reset();
-
     funeralMessage.style.color="green";
-    funeralMessage.textContent=
-      "Funeral record registered successfully.";
-
+    funeralMessage.textContent="Funeral record registered successfully.";
     await loadDashboard();
 
   }catch(error){
@@ -451,7 +492,86 @@ funeralForm.addEventListener("submit",async(e)=>{
 
 });
 
-</script>
+// SAVE CONTRIBUTION
+contributionForm.addEventListener("submit",async(e)=>{
 
+  e.preventDefault();
+
+  if(!organizationId){
+    contributionMessage.textContent="Organization not loaded.";
+    return;
+  }
+
+  const funeralId=document.getElementById("contributionFuneral").value;
+  const memberId=document.getElementById("contributionMember").value;
+  const amount=Number(document.getElementById("contributionAmount").value);
+  const paymentDate=document.getElementById("paymentDate").value;
+  const paymentMethod=document.getElementById("paymentMethod").value;
+
+  if(!funeralId || !memberId){
+    contributionMessage.style.color="red";
+    contributionMessage.textContent="Select a funeral and a member.";
+    return;
+  }
+
+  if(!Number.isFinite(amount) || amount<=0){
+    contributionMessage.style.color="red";
+    contributionMessage.textContent="Enter a valid amount greater than zero.";
+    return;
+  }
+
+  const selectedFuneral=funeralCache.find(f=>f.id===funeralId);
+  const selectedMember=memberCache.find(m=>m.id===memberId);
+
+  if(!selectedFuneral || !selectedMember){
+    contributionMessage.style.color="red";
+    contributionMessage.textContent="Selected record could not be found. Refresh and try again.";
+    return;
+  }
+
+  contributionSaveBtn.disabled=true;
+  contributionSaveBtn.textContent="Saving...";
+  contributionMessage.textContent="";
+
+  try{
+
+    await addDoc(collection(db,"contributions"),{
+
+      organizationId,
+      funeralId,
+      deceasedName:selectedFuneral.deceasedName || "",
+      memberId,
+      memberName:selectedMember.name || "",
+      amount,
+      paymentDate,
+      paymentMethod,
+      paymentReference:document.getElementById("paymentReference").value.trim(),
+      notes:document.getElementById("contributionNotes").value.trim(),
+      createdAt:serverTimestamp()
+
+    });
+
+    contributionForm.reset();
+    contributionMessage.style.color="green";
+    contributionMessage.textContent="Contribution recorded successfully.";
+
+    await loadDashboard();
+
+  }catch(error){
+
+    console.error(error);
+    contributionMessage.style.color="red";
+    contributionMessage.textContent="Error: "+error.message;
+
+  }finally{
+
+    contributionSaveBtn.disabled=false;
+    contributionSaveBtn.textContent="Save Contribution";
+
+  }
+
+});
+
+</script>
 </body>
 </html>
