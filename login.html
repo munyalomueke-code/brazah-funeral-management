@@ -4,46 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Diagnostic Login</title>
+<title>BRAZAH Firebase Diagnostic</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
-margin:0;min-height:100vh;padding:20px;
-display:flex;align-items:center;justify-content:center;
-font-family:Arial;background:linear-gradient(135deg,#102b50,#174b7a)
+margin:0;
+min-height:100vh;
+padding:20px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,#102b50,#174b7a);
 }
+
 .container{
-width:100%;max-width:450px;background:white;
-padding:25px;border-radius:14px
+width:100%;
+max-width:460px;
+background:white;
+padding:25px;
+border-radius:14px;
+box-shadow:0 8px 30px rgba(0,0,0,.25);
 }
-h2{text-align:center;color:#102b50}
+
+h2{
+text-align:center;
+color:#102b50;
+}
+
+.subtitle{
+text-align:center;
+color:#666;
+}
+
 input,button{
-width:100%;padding:13px;margin:9px 0;
-border:1px solid #ccc;border-radius:7px;font-size:16px
+width:100%;
+padding:13px;
+margin:9px 0;
+border:1px solid #ccc;
+border-radius:7px;
+font-size:16px;
 }
-button{background:#174b7a;color:white;font-weight:bold}
+
+button{
+background:#174b7a;
+color:white;
+font-weight:bold;
+border:none;
+cursor:pointer;
+}
+
+button:disabled{
+background:#888;
+}
+
 #message{
-background:#f1f4f8;padding:12px;margin-top:15px;
-border-radius:7px;white-space:pre-wrap;
-overflow-wrap:anywhere;font-size:13px;line-height:1.7
+background:#f1f4f8;
+padding:12px;
+margin-top:15px;
+border-radius:7px;
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font-size:13px;
+line-height:1.7;
 }
 </style>
 </head>
+
 <body>
+
 <div class="container">
+
 <h2>BRAZAH</h2>
-<p style="text-align:center">Firebase Diagnostic Login</p>
+
+<div class="subtitle">
+Firebase Diagnostic Login
+</div>
 
 <form id="loginForm">
-<input type="email" id="email" placeholder="Email Address" required>
-<input type="password" id="password" placeholder="Password" required>
-<button id="loginButton">LOGIN & TEST</button>
+
+<input
+type="email"
+id="email"
+placeholder="Email Address"
+autocomplete="username"
+required
+>
+
+<input
+type="password"
+id="password"
+placeholder="Password"
+autocomplete="current-password"
+required
+>
+
+<button type="submit" id="loginButton">
+LOGIN & TEST
+</button>
+
 </form>
 
-<div id="message">Enter your login details.</div>
+<div id="message">
+Enter your login details.
+</div>
+
 </div>
 
 <script type="module">
+
 import {auth,db} from "./firebase-config.js";
 
 import {
@@ -57,89 +128,182 @@ doc,
 getDocFromServer
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const form=document.getElementById("loginForm");
-const message=document.getElementById("message");
-const button=document.getElementById("loginButton");
 
-const ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+const ADMIN_UID = "HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
+
 
 function show(text){
-message.textContent=text;
+message.textContent = text;
 }
 
-form.addEventListener("submit",async(event)=>{
-event.preventDefault();
-button.disabled=true;
-button.textContent="TESTING...";
 
-let report="BRAZAH FIREBASE DIAGNOSTIC\n\n";
+form.addEventListener("submit", async function(event){
+
+event.preventDefault();
+
+button.disabled = true;
+button.textContent = "TESTING...";
+
+let report = "BRAZAH FIREBASE DIAGNOSTIC\n\n";
 
 try{
-await setPersistence(auth,browserLocalPersistence);
 
-const result=await signInWithEmailAndPassword(
+// STEP 1: LOGIN
+
+await setPersistence(
+auth,
+browserLocalPersistence
+);
+
+const result = await signInWithEmailAndPassword(
 auth,
 document.getElementById("email").value.trim(),
 document.getElementById("password").value
 );
 
-const uid=result.user.uid;
+const uid = result.user.uid;
 
-report+="LOGIN: SUCCESS\n";
-report+="PROJECT: "+db.app.options.projectId+"\n";
-report+="UID: "+uid+"\n";
-report+="ADMIN UID MATCH: "+(uid===ADMIN_UID)+"\n\n";
 
-if(uid!==ADMIN_UID){
-show(report+"STOP: This is not the Super Admin account.");
+// STEP 2: PROJECT INFORMATION
+
+report += "LOGIN: SUCCESS\n";
+
+report += "PROJECT: "
++ db.app.options.projectId + "\n";
+
+report += "APP ID: "
++ db.app.options.appId + "\n";
+
+report += "DATABASE ID: "
++ db._databaseId.database + "\n";
+
+report += "UID: " + uid + "\n";
+
+report += "ADMIN UID MATCH: "
++ (uid === ADMIN_UID) + "\n\n";
+
+
+if(uid !== ADMIN_UID){
+
+show(
+report +
+"ACCESS DENIED: Wrong Super Admin account."
+);
+
 return;
+
 }
 
-const parentRef=doc(db,"Users",uid);
-const childRef=doc(db,"Users",uid,"Test","test001");
 
-report+="TEST 1: PARENT DOCUMENT\n";
+// STEP 3: PARENT DOCUMENT
 
-try{
-const parent=await getDocFromServer(parentRef);
-report+="PARENT EXISTS: "+parent.exists()+"\n";
-if(parent.exists()){
-const data=parent.data();
-report+="ROLE: "+String(data.role)+"\n";
-report+="ACTIVE: "+String(data.active)+"\n";
-}
-}catch(error){
-report+="PARENT ERROR: "+error.code+"\n";
-report+="DETAIL: "+error.message+"\n";
-}
-
-report+="\nTEST 2: NESTED TEST DOCUMENT\n";
+report += "TEST 1: PARENT DOCUMENT\n";
 
 try{
-const child=await getDocFromServer(childRef);
-report+="TEST DOCUMENT EXISTS: "+child.exists()+"\n";
-if(child.exists()){
-report+="TEST NAME: "+String(child.data().name)+"\n";
+
+const parentRef = doc(
+db,
+"Users",
+uid
+);
+
+const parentSnapshot =
+await getDocFromServer(parentRef);
+
+report += "PARENT EXISTS: "
++ parentSnapshot.exists() + "\n";
+
+if(parentSnapshot.exists()){
+
+const profile = parentSnapshot.data();
+
+report += "ROLE: "
++ String(profile.role) + "\n";
+
+report += "ACTIVE: "
++ String(profile.active) + "\n";
+
+report += "ORGANIZATION ID: "
++ String(profile.organizationId) + "\n";
+
 }
+
 }catch(error){
-report+="TEST ERROR: "+error.code+"\n";
-report+="DETAIL: "+error.message+"\n";
+
+report += "PARENT ERROR: "
++ error.code + "\n";
+
+report += "DETAIL: "
++ error.message + "\n";
+
 }
+
+
+// STEP 4: NESTED DOCUMENT
+
+report += "\nTEST 2: NESTED TEST DOCUMENT\n";
+
+try{
+
+const childRef = doc(
+db,
+"Users",
+uid,
+"Test",
+"test001"
+);
+
+const childSnapshot =
+await getDocFromServer(childRef);
+
+report += "TEST DOCUMENT EXISTS: "
++ childSnapshot.exists() + "\n";
+
+if(childSnapshot.exists()){
+
+report += "TEST NAME: "
++ String(childSnapshot.data().name) + "\n";
+
+}
+
+}catch(error){
+
+report += "TEST ERROR: "
++ error.code + "\n";
+
+report += "DETAIL: "
++ error.message + "\n";
+
+}
+
+
+// STEP 5: DISPLAY RESULTS
 
 show(report);
 
 }catch(error){
+
 show(
-report+
-"\nLOGIN/CONNECTION ERROR\n"+
-"CODE: "+error.code+"\n"+
-"MESSAGE: "+error.message
+report +
+"\nLOGIN/CONNECTION ERROR\n" +
+"ERROR CODE: " + error.code + "\n" +
+"MESSAGE: " + error.message
 );
+
 }finally{
-button.disabled=false;
-button.textContent="LOGIN & TEST";
+
+button.disabled = false;
+button.textContent = "LOGIN & TEST";
+
 }
+
 });
+
 </script>
+
 </body>
 </html>
