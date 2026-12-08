@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAZAH Organization Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f4f8;color:#24344d}
+header{background:#102b50;color:white;padding:20px}
+header h2{margin:0}
+header p{margin-bottom:0}
+.container{max-width:1100px;margin:auto;padding:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.card,.panel{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
+.card h3{font-size:15px;color:#607080}
+.card strong{font-size:28px;color:#102b50}
+input,button{width:100%;padding:12px;margin:7px 0;border-radius:6px;font-size:15px}
+input{border:1px solid #ccd3dc}
+button{background:#102b50;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.6}
+.member{padding:12px;border-bottom:1px solid #ddd}
+.small{font-size:13px;color:#667}
+#message{color:#a00020}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top button{width:auto;padding:10px 18px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+  <div>
+    <h2>BRAZAH FUNERAL MANAGEMENT</h2>
+    <p id="orgName">Loading organization...</p>
+  </div>
+  <button id="logoutBtn">Logout</button>
+</div>
+</header>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card">
+      <h3>Total Members</h3>
+      <strong id="memberCount">0</strong>
+    </div>
+    <div class="card">
+      <h3>Funeral Records</h3>
+      <strong id="funeralCount">0</strong>
+    </div>
+    <div class="card">
+      <h3>Contributions</h3>
+      <strong id="contributionCount">0</strong>
+    </div>
+    <div class="card">
+      <h3>Expenses</h3>
+      <strong id="expenseCount">0</strong>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Register New Member</h3>
+    <form id="memberForm">
+      <input id="memberName" placeholder="Full Name" required>
+      <input id="memberPhone" placeholder="Phone Number" required>
+      <input id="memberNumber" placeholder="Membership Number">
+      <input id="memberLocation" placeholder="Location">
+      <button id="saveBtn" type="submit">Save Member</button>
+    </form>
+    <p id="message"></p>
+  </div>
+
+  <div class="panel">
+    <h3>Members List</h3>
+    <div id="membersList">Loading members...</div>
+  </div>
+
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+  doc,getDoc,collection,query,where,getDocs,
+  addDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const orgName=document.getElementById("orgName");
+const membersList=document.getElementById("membersList");
+const message=document.getElementById("message");
+const memberForm=document.getElementById("memberForm");
+const saveBtn=document.getElementById("saveBtn");
+
+let organizationId=null;
+
+document.getElementById("logoutBtn").onclick=async()=>{
+  await signOut(auth);
+  window.location.href="org-login.html";
+};
+
+onAuthStateChanged(auth,async(user)=>{
+  if(!user){
+    window.location.href="org-login.html";
+    return;
+  }
+
+  try{
+    const profileSnap=await getDoc(doc(db,"Users",user.uid));
+
+    if(!profileSnap.exists()){
+      throw new Error("User profile not found.");
+    }
+
+    const profile=profileSnap.data();
+
+    if(profile.role!=="orgAdmin" ||
+       profile.active!==true ||
+       !profile.organizationId){
+      throw new Error("Access denied.");
+    }
+
+    organizationId=profile.organizationId;
+
+    const orgSnap=await getDoc(
+      doc(db,"organizations",organizationId)
+    );
+
+    if(!orgSnap.exists() ||
+       orgSnap.data().status!=="approved"){
+      throw new Error("Organization is not approved.");
+    }
+
+    orgName.textContent=orgSnap.data().name;
+
+    await loadDashboard();
+
+  }catch(error){
+    console.error(error);
+    message.textContent=error.message;
+    membersList.textContent="Unable to load dashboard.";
+  }
+});
+
+async function getOrgRecords(collectionName){
+  const q=query(
+    collection(db,collectionName),
+    where("organizationId","==",organizationId)
+  );
+  const result=await getDocs(q);
+  return result;
+}
+
+async function loadDashboard(){
+  const [members,funerals,contributions,expenses]=
+    await Promise.all([
+      getOrgRecords("members"),
+      getOrgRecords("funerals"),
+      getOrgRecords("contributions"),
+      getOrgRecords("expenses")
+    ]);
+
+  document.getElementById("memberCount").textContent=members.size;
+  document.getElementById("funeralCount").textContent=funerals.size;
+  document.getElementById("contributionCount").textContent=contributions.size;
+  document.getElementById("expenseCount").textContent=expenses.size;
+
+  membersList.innerHTML="";
+
+  if(members.empty){
+    membersList.textContent="No members registered yet.";
+    return;
+  }
+
+  members.forEach((memberDoc)=>{
+    const m=memberDoc.data();
+    const div=document.createElement("div");
+    div.className="member";
+
+    const name=document.createElement("strong");
+    name.textContent=m.name || "Unnamed member";
+
+    const details=document.createElement("div");
+    details.className="small";
+    details.textContent=
+      "Phone: "+(m.phone || "-")+
+      " | Number: "+(m.memberNumber || "-")+
+      " | Location: "+(m.location || "-");
+
+    div.append(name,details);
+    membersList.appendChild(div);
+  });
+}
+
+memberForm.addEventListener("submit",async(e)=>{
+  e.preventDefault();
+
+  if(!organizationId){
+    message.textContent="Organization not loaded.";
+    return;
+  }
+
+  saveBtn.disabled=true;
+  saveBtn.textContent="Saving...";
+  message.textContent="";
+
+  try{
+    await addDoc(collection(db,"members"),{
+      organizationId:organizationId,
+      name:document.getElementById("memberName").value.trim(),
+      phone:document.getElementById("memberPhone").value.trim(),
+      memberNumber:document.getElementById("memberNumber").value.trim(),
+      location:document.getElementById("memberLocation").value.trim(),
+      createdAt:serverTimestamp()
+    });
+
+    memberForm.reset();
+    message.style.color="green";
+    message.textContent="Member registered successfully.";
+
+    await loadDashboard();
+
+  }catch(error){
+    console.error(error);
+    message.style.color="red";
+    message.textContent="Error: "+error.message;
+  }finally{
+    saveBtn.disabled=false;
+    saveBtn.textContent="Save Member";
+  }
+});
+</script>
+
+</body>
+</html>
