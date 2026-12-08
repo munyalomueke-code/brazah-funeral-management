@@ -35,7 +35,6 @@
       text-align: center;
       color: #102b50;
       margin-bottom: 5px;
-      font-size: 26px;
     }
 
     .subtitle {
@@ -48,7 +47,6 @@
       display: block;
       margin: 14px 0 6px;
       font-weight: bold;
-      color: #333;
     }
 
     input {
@@ -102,15 +100,11 @@
   <div class="container">
 
     <h1>BRAZAH</h1>
-
-    <div class="subtitle">
-      Funeral Management System
-    </div>
+    <div class="subtitle">Funeral Management System</div>
 
     <form id="loginForm">
 
       <label for="email">Email Address</label>
-
       <input
         type="email"
         id="email"
@@ -120,7 +114,6 @@
       >
 
       <label for="password">Password</label>
-
       <input
         type="password"
         id="password"
@@ -145,10 +138,7 @@
 
   </div>
 
-
   <script type="module">
-
-    // FIREBASE IMPORTS
 
     import {
       initializeApp
@@ -186,18 +176,11 @@
     // INITIALIZE FIREBASE
 
     const app = initializeApp(firebaseConfig);
-
     const auth = getAuth(app);
-
     const db = getFirestore(app);
 
-
-    // HTML ELEMENTS
-
     const form = document.getElementById("loginForm");
-
     const message = document.getElementById("message");
-
     const loginButton = document.getElementById("loginButton");
 
 
@@ -206,7 +189,7 @@
     }
 
 
-    // LOGIN PROCESS
+    // LOGIN
 
     form.addEventListener("submit", async function(event) {
 
@@ -219,23 +202,16 @@
         document.getElementById("password").value;
 
       loginButton.disabled = true;
-
       loginButton.textContent = "PLEASE WAIT...";
 
       showMessage("Connecting to Firebase...");
 
-
       try {
-
-        // SET SESSION PERSISTENCE
 
         await setPersistence(
           auth,
           browserLocalPersistence
         );
-
-
-        // AUTHENTICATION
 
         const result = await signInWithEmailAndPassword(
           auth,
@@ -248,21 +224,19 @@
         let report = "";
 
         report += "LOGIN SUCCESSFUL\n";
-
-        report += "PROJECT: "
-          + app.options.projectId + "\n";
-
+        report += "PROJECT: " + app.options.projectId + "\n";
         report += "DATABASE: (default)\n";
-
         report += "UID: " + uid + "\n\n";
 
 
-        // STEP 1: DIRECT TEST DOCUMENT
+        // STEP 1: READ NESTED TEST DOCUMENT
 
         try {
 
           const testRef = doc(
             db,
+            "Users",
+            uid,
             "Test",
             "test001"
           );
@@ -270,25 +244,23 @@
           const testSnapshot =
             await getDocFromServer(testRef);
 
-          report += "DIRECT TEST EXISTS: "
+          report += "NESTED TEST EXISTS: "
             + testSnapshot.exists() + "\n";
 
           if (testSnapshot.exists()) {
 
-            report += "TEST DATA: "
-              + JSON.stringify(
-                testSnapshot.data()
-              ) + "\n\n";
+            report += "NESTED TEST DATA: "
+              + JSON.stringify(testSnapshot.data()) + "\n\n";
 
           } else {
 
-            report += "TEST DOCUMENT NOT FOUND\n\n";
+            report += "NESTED TEST NOT FOUND\n\n";
 
           }
 
         } catch (error) {
 
-          report += "DIRECT TEST ERROR: "
+          report += "NESTED TEST ERROR: "
             + error.code + "\n";
 
           report += error.message + "\n\n";
@@ -296,35 +268,7 @@
         }
 
 
-        // STEP 2: TEST COLLECTION QUERY
-
-        try {
-
-          const testSnapshot = await getDocs(
-            collection(db, "Test")
-          );
-
-          const testIds = testSnapshot.docs.map(
-            item => item.id
-          );
-
-          report += "TEST COUNT: "
-            + testSnapshot.size + "\n";
-
-          report += "TEST IDS: "
-            + testIds.join(", ") + "\n\n";
-
-        } catch (error) {
-
-          report += "TEST QUERY ERROR: "
-            + error.code + "\n";
-
-          report += error.message + "\n\n";
-
-        }
-
-
-        // STEP 3: USERS COLLECTION QUERY
+        // STEP 2: READ USERS COLLECTION
 
         try {
 
@@ -352,7 +296,7 @@
         }
 
 
-        // STEP 4: SUPER ADMIN PROFILE
+        // STEP 3: READ SUPER ADMIN PROFILE
 
         try {
 
@@ -365,24 +309,18 @@
           const profileSnapshot =
             await getDocFromServer(profileRef);
 
-
-          report += "DOCUMENT EXISTS: "
+          report += "PROFILE EXISTS: "
             + profileSnapshot.exists() + "\n";
-
 
           if (profileSnapshot.exists()) {
 
             const profile = profileSnapshot.data();
 
-            report += "ROLE: "
-              + profile.role + "\n";
-
-            report += "ACTIVE: "
-              + profile.active + "\n";
+            report += "ROLE: " + profile.role + "\n";
+            report += "ACTIVE: " + profile.active + "\n";
 
             report += "ORGANIZATION ID: "
               + profile.organizationId + "\n";
-
 
             if (
               profile.role === "superAdmin" &&
@@ -390,27 +328,23 @@
             ) {
 
               report += "\nSUPER ADMIN VERIFIED\n";
-
               report += "Opening dashboard...";
 
               showMessage(report);
 
-              window.location.href =
-                "dashboard.html";
+              window.location.href = "dashboard.html";
 
               return;
 
             } else {
 
-              report +=
-                "\nACCESS DENIED: Incorrect role or inactive account.";
+              report += "\nACCESS DENIED: Incorrect role or inactive account.";
 
             }
 
           } else {
 
-            report +=
-              "\nDOCUMENT MISSING: Users/" + uid;
+            report += "\nPROFILE DOCUMENT MISSING";
 
           }
 
@@ -423,9 +357,7 @@
 
         }
 
-
         showMessage(report);
-
 
       } catch (error) {
 
@@ -438,7 +370,6 @@
       } finally {
 
         loginButton.disabled = false;
-
         loginButton.textContent = "LOGIN";
 
       }
