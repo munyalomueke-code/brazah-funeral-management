@@ -4,71 +4,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Firebase Diagnostic</title>
+
+<title>BRAZAH Funeral Management - Login</title>
 
 <style>
-*{box-sizing:border-box}
-
-body{
-margin:0;
-min-height:100vh;
-padding:20px;
-display:flex;
-align-items:center;
-justify-content:center;
-font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#102b50,#174b7a);
+* {
+  box-sizing: border-box;
 }
 
-.container{
-width:100%;
-max-width:460px;
-background:white;
-padding:25px;
-border-radius:14px;
-box-shadow:0 8px 30px rgba(0,0,0,.25);
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #102b50, #174b7a);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
 }
 
-h2{
-text-align:center;
-color:#102b50;
+.container {
+  width: 100%;
+  max-width: 450px;
+  background: white;
+  padding: 30px 24px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
 }
 
-.subtitle{
-text-align:center;
-color:#666;
+h1 {
+  text-align: center;
+  color: #102b50;
+  margin-bottom: 5px;
 }
 
-input,button{
-width:100%;
-padding:13px;
-margin:9px 0;
-border:1px solid #ccc;
-border-radius:7px;
-font-size:16px;
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 25px;
 }
 
-button{
-background:#174b7a;
-color:white;
-font-weight:bold;
-border:none;
-cursor:pointer;
+label {
+  display: block;
+  margin: 14px 0 6px;
+  font-weight: bold;
 }
 
-button:disabled{
-background:#888;
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
 }
 
-#message{
-background:#f1f4f8;
-padding:12px;
-margin-top:15px;
-border-radius:7px;
-white-space:pre-wrap;
-overflow-wrap:anywhere;
-font-size:13px;
-line-height:1.7;
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 7px;
+  background: #174b7a;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #888;
+}
+
+#message {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 7px;
+  background: #f1f4f8;
+  color: #222;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 20px;
+  color: #777;
+  font-size: 12px;
 }
 </style>
 </head>
@@ -77,229 +100,247 @@ line-height:1.7;
 
 <div class="container">
 
-<h2>BRAZAH</h2>
+  <h1>BRAZAH</h1>
 
-<div class="subtitle">
-Firebase Diagnostic Login
-</div>
+  <div class="subtitle">
+    Funeral Management System
+  </div>
 
-<form id="loginForm">
+  <form id="loginForm">
 
-<input
-type="email"
-id="email"
-placeholder="Email Address"
-autocomplete="username"
-required
->
+    <label for="email">Email Address</label>
 
-<input
-type="password"
-id="password"
-placeholder="Password"
-autocomplete="current-password"
-required
->
+    <input
+      type="email"
+      id="email"
+      required
+      autocomplete="username"
+      placeholder="Enter your email"
+    >
 
-<button type="submit" id="loginButton">
-LOGIN & TEST
-</button>
+    <label for="password">Password</label>
 
-</form>
+    <input
+      type="password"
+      id="password"
+      required
+      autocomplete="current-password"
+      placeholder="Enter your password"
+    >
 
-<div id="message">
-Enter your login details.
-</div>
+    <button type="submit" id="loginButton">
+      LOGIN
+    </button>
+
+  </form>
+
+  <div id="message">
+    Enter your login details.
+  </div>
+
+  <div class="footer">
+    BRAZAH FUNERAL MANAGEMENT
+  </div>
 
 </div>
 
 <script type="module">
 
-import {auth,db} from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 
 import {
-signInWithEmailAndPassword,
-setPersistence,
-browserLocalPersistence
+  signInWithEmailAndPassword,
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-doc,
-getDocFromServer
+  doc,
+  getDocFromServer,
+  setDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
-const ADMIN_UID = "HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+// SUPER ADMIN UID
+
+const SUPER_ADMIN_UID =
+  "HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+
+
+// HTML ELEMENTS
 
 const form = document.getElementById("loginForm");
+
 const message = document.getElementById("message");
-const button = document.getElementById("loginButton");
+
+const loginButton = document.getElementById("loginButton");
 
 
-function show(text){
-message.textContent = text;
+function showMessage(text) {
+  message.textContent = text;
 }
 
 
-form.addEventListener("submit", async function(event){
+// LOGIN PROCESS
 
-event.preventDefault();
+form.addEventListener("submit", async function(event) {
 
-button.disabled = true;
-button.textContent = "TESTING...";
+  event.preventDefault();
 
-let report = "BRAZAH FIREBASE DIAGNOSTIC\n\n";
+  loginButton.disabled = true;
 
-try{
+  loginButton.textContent = "PLEASE WAIT...";
 
-// STEP 1: LOGIN
+  showMessage("Connecting to BRAZAH...");
 
-await setPersistence(
-auth,
-browserLocalPersistence
-);
+  try {
 
-const result = await signInWithEmailAndPassword(
-auth,
-document.getElementById("email").value.trim(),
-document.getElementById("password").value
-);
+    // STEP 1: SET LOGIN PERSISTENCE
 
-const uid = result.user.uid;
+    await setPersistence(
+      auth,
+      browserLocalPersistence
+    );
 
 
-// STEP 2: PROJECT INFORMATION
+    // STEP 2: FIREBASE AUTHENTICATION
 
-report += "LOGIN: SUCCESS\n";
+    const result = await signInWithEmailAndPassword(
+      auth,
+      document.getElementById("email").value.trim(),
+      document.getElementById("password").value
+    );
 
-report += "PROJECT: "
-+ db.app.options.projectId + "\n";
+    const user = result.user;
 
-report += "APP ID: "
-+ db.app.options.appId + "\n";
-
-report += "DATABASE ID: "
-+ db._databaseId.database + "\n";
-
-report += "UID: " + uid + "\n";
-
-report += "ADMIN UID MATCH: "
-+ (uid === ADMIN_UID) + "\n\n";
+    const uid = user.uid;
 
 
-if(uid !== ADMIN_UID){
+    // STEP 3: VERIFY SUPER ADMIN UID
 
-show(
-report +
-"ACCESS DENIED: Wrong Super Admin account."
-);
+    if (uid !== SUPER_ADMIN_UID) {
 
-return;
+      throw new Error(
+        "ACCESS DENIED: This account is not the registered Super Admin."
+      );
 
-}
-
-
-// STEP 3: PARENT DOCUMENT
-
-report += "TEST 1: PARENT DOCUMENT\n";
-
-try{
-
-const parentRef = doc(
-db,
-"Users",
-uid
-);
-
-const parentSnapshot =
-await getDocFromServer(parentRef);
-
-report += "PARENT EXISTS: "
-+ parentSnapshot.exists() + "\n";
-
-if(parentSnapshot.exists()){
-
-const profile = parentSnapshot.data();
-
-report += "ROLE: "
-+ String(profile.role) + "\n";
-
-report += "ACTIVE: "
-+ String(profile.active) + "\n";
-
-report += "ORGANIZATION ID: "
-+ String(profile.organizationId) + "\n";
-
-}
-
-}catch(error){
-
-report += "PARENT ERROR: "
-+ error.code + "\n";
-
-report += "DETAIL: "
-+ error.message + "\n";
-
-}
+    }
 
 
-// STEP 4: NESTED DOCUMENT
-
-report += "\nTEST 2: NESTED TEST DOCUMENT\n";
-
-try{
-
-const childRef = doc(
-db,
-"Users",
-uid,
-"Test",
-"test001"
-);
-
-const childSnapshot =
-await getDocFromServer(childRef);
-
-report += "TEST DOCUMENT EXISTS: "
-+ childSnapshot.exists() + "\n";
-
-if(childSnapshot.exists()){
-
-report += "TEST NAME: "
-+ String(childSnapshot.data().name) + "\n";
-
-}
-
-}catch(error){
-
-report += "TEST ERROR: "
-+ error.code + "\n";
-
-report += "DETAIL: "
-+ error.message + "\n";
-
-}
+    showMessage(
+      "LOGIN SUCCESSFUL\n" +
+      "Verifying Super Admin profile..."
+    );
 
 
-// STEP 5: DISPLAY RESULTS
+    // STEP 4: PROFILE DOCUMENT REFERENCE
 
-show(report);
+    const profileRef = doc(
+      db,
+      "Users",
+      uid
+    );
 
-}catch(error){
 
-show(
-report +
-"\nLOGIN/CONNECTION ERROR\n" +
-"ERROR CODE: " + error.code + "\n" +
-"MESSAGE: " + error.message
-);
+    // STEP 5: CHECK WHETHER PROFILE EXISTS
 
-}finally{
+    let profileSnapshot =
+      await getDocFromServer(profileRef);
 
-button.disabled = false;
-button.textContent = "LOGIN & TEST";
 
-}
+    // STEP 6: CREATE PROFILE ONLY IF MISSING
+
+    if (!profileSnapshot.exists()) {
+
+      showMessage(
+        "Super Admin profile not found.\n" +
+        "Creating your initial profile..."
+      );
+
+      await setDoc(profileRef, {
+
+        role: "superAdmin",
+
+        active: true,
+
+        organizationId: null,
+
+        email: user.email,
+
+        createdAt: new Date().toISOString()
+
+      });
+
+
+      // VERIFY CREATED PROFILE
+
+      profileSnapshot =
+        await getDocFromServer(profileRef);
+
+    }
+
+
+    // STEP 7: CONFIRM PROFILE EXISTS
+
+    if (!profileSnapshot.exists()) {
+
+      throw new Error(
+        "PROFILE CREATION FAILED. Firestore did not return the profile."
+      );
+
+    }
+
+
+    // STEP 8: CHECK ROLE AND ACCOUNT STATUS
+
+    const profile = profileSnapshot.data();
+
+
+    if (profile.role !== "superAdmin") {
+
+      throw new Error(
+        "ACCESS DENIED: Incorrect Super Admin role."
+      );
+
+    }
+
+
+    if (profile.active !== true) {
+
+      throw new Error(
+        "ACCOUNT INACTIVE: Contact the system administrator."
+      );
+
+    }
+
+
+    // STEP 9: OPEN DASHBOARD
+
+    showMessage(
+      "SUPER ADMIN VERIFIED\n" +
+      "Opening BRAZAH Dashboard..."
+    );
+
+    window.location.replace("dashboard.html");
+
+
+  } catch (error) {
+
+    console.error("BRAZAH LOGIN ERROR:", error);
+
+    showMessage(
+      "LOGIN FAILED\n\n" +
+      "ERROR CODE: " + (error.code || "Unknown") +
+      "\nMESSAGE: " + error.message
+    );
+
+  } finally {
+
+    loginButton.disabled = false;
+
+    loginButton.textContent = "LOGIN";
+
+  }
 
 });
 
