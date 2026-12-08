@@ -4,11 +4,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Organization Dashboard</title>
+<title>BRAZAH Funeral Management</title>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f1f4f8;color:#24344d}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#24344d}
 header{background:#102b50;color:white;padding:20px}
 header h2{margin:0}
 header p{margin-bottom:0}
@@ -16,11 +16,8 @@ header p{margin-bottom:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
 .card,.panel{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0001}
 .card h3{font-size:14px;color:#607080}
-.card strong{font-size:22px;color:#102b50}
-input,textarea,button,select{
-width:100%;padding:12px;margin:7px 0;
-border-radius:6px;font-size:15px
-}
+.card strong{font-size:21px;color:#102b50}
+input,textarea,button,select{width:100%;padding:12px;margin:7px 0;border-radius:6px;font-size:15px}
 input,textarea,select{border:1px solid #ccd3dc;background:white}
 textarea{min-height:80px;resize:vertical}
 button{background:#102b50;color:white;border:0;cursor:pointer}
@@ -32,6 +29,12 @@ button:disabled{opacity:.6}
 .section-title{color:#102b50}
 label{display:block;margin-top:8px;font-size:14px}
 .balance{color:#087b45!important}
+.finance-card{background:#f7f9fc;padding:15px;border-radius:8px;margin:12px 0;border:1px solid #e0e5ec}
+.finance-card h3{margin-top:0;color:#102b50}
+.finance-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e4e8ed}
+.finance-row strong{overflow-wrap:anywhere;text-align:right}
+.positive{color:green}
+.negative{color:#c62828}
 </style>
 </head>
 
@@ -49,13 +52,14 @@ label{display:block;margin-top:8px;font-size:14px}
 
 <div class="container">
 
+<!-- DASHBOARD SUMMARY -->
 <div class="cards">
   <div class="card"><h3>Total Members</h3><strong id="memberCount">0</strong></div>
   <div class="card"><h3>Funeral Records</h3><strong id="funeralCount">0</strong></div>
-  <div class="card"><h3>Contributions</h3><strong id="contributionCount">0</strong></div>
+  <div class="card"><h3>Contribution Records</h3><strong id="contributionCount">0</strong></div>
   <div class="card"><h3>Total Collected</h3><strong id="totalCollected">KSh 0</strong></div>
   <div class="card"><h3>Total Expenses</h3><strong id="totalExpenses">KSh 0</strong></div>
-  <div class="card"><h3>Available Balance</h3><strong class="balance" id="availableBalance">KSh 0</strong></div>
+  <div class="card"><h3>Organization Balance</h3><strong class="balance" id="availableBalance">KSh 0</strong></div>
 </div>
 
 <!-- MEMBER REGISTRATION -->
@@ -101,10 +105,16 @@ label{display:block;margin-top:8px;font-size:14px}
 <div id="funeralList">Loading funeral records...</div>
 </div>
 
+<!-- FINANCIAL SUMMARY PER FUNERAL -->
+<div class="panel">
+<h3 class="section-title">Funeral Financial Summary</h3>
+<p class="small">Collections, expenses and balance are calculated separately for each funeral.</p>
+<div id="funeralFinanceList">Loading financial summary...</div>
+</div>
+
 <!-- CONTRIBUTION REGISTRATION -->
 <div class="panel">
 <h3 class="section-title">Record Funeral Contribution</h3>
-
 <form id="contributionForm">
 
 <label>Select Funeral</label>
@@ -137,7 +147,6 @@ label{display:block;margin-top:8px;font-size:14px}
 
 <button id="contributionSaveBtn" type="submit">Save Contribution</button>
 </form>
-
 <p id="contributionMessage"></p>
 </div>
 
@@ -172,7 +181,7 @@ label{display:block;margin-top:8px;font-size:14px}
 </select>
 
 <label>Amount (KSh)</label>
-<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount" required>
+<input id="expenseAmount" type="number" min="0.01" step="0.01" required>
 
 <label>Expense Date</label>
 <input id="expenseDate" type="date" required>
@@ -189,7 +198,6 @@ label{display:block;margin-top:8px;font-size:14px}
 </select>
 
 <input id="expenseReference" placeholder="Receipt / Transaction Reference (optional)">
-
 <textarea id="expenseNotes" placeholder="Description / Additional notes"></textarea>
 
 <button id="expenseSaveBtn" type="submit">Save Expense</button>
@@ -227,6 +235,7 @@ const membersList=$("membersList");
 const funeralList=$("funeralList");
 const contributionList=$("contributionList");
 const expenseList=$("expenseList");
+const funeralFinanceList=$("funeralFinanceList");
 
 const message=$("message");
 const funeralMessage=$("funeralMessage");
@@ -295,6 +304,7 @@ onAuthStateChanged(auth,async(user)=>{
     message.textContent=error.message;
     membersList.textContent="Unable to load dashboard.";
     funeralList.textContent="Unable to load funeral records.";
+    funeralFinanceList.textContent="Unable to load financial summary.";
 
   }
 
@@ -454,6 +464,9 @@ async function loadDashboard(){
       expenseList.appendChild(div);
     });
   }
+
+  // FINANCIAL SUMMARY PER FUNERAL
+  renderFuneralFinance(contributions,expenses);
 }
 
 function updateDropdowns(){
@@ -495,6 +508,90 @@ function updateDropdowns(){
   if(memberCache.length===0){
     memberSelect.innerHTML='<option value="">Register a member first</option>';
   }
+}
+
+// FINANCIAL SUMMARY FOR EACH FUNERAL
+function renderFuneralFinance(contributions,expenses){
+
+  funeralFinanceList.innerHTML="";
+
+  if(funeralCache.length===0){
+    funeralFinanceList.textContent="No funeral records available.";
+    return;
+  }
+
+  funeralCache.forEach(funeral=>{
+
+    let collected=0;
+    let spent=0;
+    let contributionCount=0;
+    let expenseCount=0;
+
+    contributions.forEach(d=>{
+      const c=d.data();
+
+      if(c.funeralId===funeral.id){
+        collected+=Number(c.amount || 0);
+        contributionCount++;
+      }
+    });
+
+    expenses.forEach(d=>{
+      const x=d.data();
+
+      if(x.funeralId===funeral.id){
+        spent+=Number(x.amount || 0);
+        expenseCount++;
+      }
+    });
+
+    const balance=collected-spent;
+
+    const card=document.createElement("div");
+    card.className="finance-card";
+
+    addText(card,"h3",funeral.deceasedName || "Unknown deceased");
+
+    addText(card,"div",
+      "Burial Date: "+(funeral.burialDate || "-"),
+      "small");
+
+    const row1=document.createElement("div");
+    row1.className="finance-row";
+    addText(row1,"span","Total Collections");
+    addText(row1,"strong",formatMoney(collected));
+    card.appendChild(row1);
+
+    const row2=document.createElement("div");
+    row2.className="finance-row";
+    addText(row2,"span","Total Expenses");
+    addText(row2,"strong",formatMoney(spent));
+    card.appendChild(row2);
+
+    const row3=document.createElement("div");
+    row3.className="finance-row";
+    addText(row3,"span","Number of Contributions");
+    addText(row3,"strong",String(contributionCount));
+    card.appendChild(row3);
+
+    const row4=document.createElement("div");
+    row4.className="finance-row";
+    addText(row4,"span","Number of Expenses");
+    addText(row4,"strong",String(expenseCount));
+    card.appendChild(row4);
+
+    const balanceText=addText(
+      card,
+      "h3",
+      "Balance: "+formatMoney(balance)
+    );
+
+    balanceText.className=balance<0?"negative":"positive";
+
+    funeralFinanceList.appendChild(card);
+
+  });
+
 }
 
 // SAVE MEMBER
@@ -715,7 +812,6 @@ expenseForm.addEventListener("submit",async(e)=>{
   try{
 
     await addDoc(collection(db,"expenses"),{
-
       organizationId,
       funeralId,
       deceasedName:selectedFuneral.deceasedName || "",
@@ -727,11 +823,9 @@ expenseForm.addEventListener("submit",async(e)=>{
       paymentReference:$("expenseReference").value.trim(),
       notes:$("expenseNotes").value.trim(),
       createdAt:serverTimestamp()
-
     });
 
     expenseForm.reset();
-
     expenseMessage.style.color="green";
     expenseMessage.textContent="Expense recorded successfully.";
 
