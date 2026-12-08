@@ -1,343 +1,145 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>BRAZAH Funeral Management - Login</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #102b50, #174b7a);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 450px;
-      background: white;
-      padding: 30px 24px;
-      border-radius: 14px;
-      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
-    }
-
-    h1 {
-      text-align: center;
-      color: #102b50;
-      margin-bottom: 5px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #666;
-      margin-bottom: 25px;
-    }
-
-    label {
-      display: block;
-      margin: 14px 0 6px;
-      font-weight: bold;
-    }
-
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #ccc;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 20px;
-      border: none;
-      border-radius: 7px;
-      background: #174b7a;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    button:disabled {
-      background: #888;
-    }
-
-    #message {
-      margin-top: 20px;
-      padding: 12px;
-      border-radius: 7px;
-      background: #f1f4f8;
-      color: #222;
-      font-size: 13px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .footer {
-      text-align: center;
-      margin-top: 20px;
-      color: #777;
-      font-size: 12px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAZAH Diagnostic Login</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;min-height:100vh;padding:20px;
+display:flex;align-items:center;justify-content:center;
+font-family:Arial;background:linear-gradient(135deg,#102b50,#174b7a)
+}
+.container{
+width:100%;max-width:450px;background:white;
+padding:25px;border-radius:14px
+}
+h2{text-align:center;color:#102b50}
+input,button{
+width:100%;padding:13px;margin:9px 0;
+border:1px solid #ccc;border-radius:7px;font-size:16px
+}
+button{background:#174b7a;color:white;font-weight:bold}
+#message{
+background:#f1f4f8;padding:12px;margin-top:15px;
+border-radius:7px;white-space:pre-wrap;
+overflow-wrap:anywhere;font-size:13px;line-height:1.7
+}
+</style>
 </head>
-
 <body>
-
-  <div class="container">
-
-    <h1>BRAZAH</h1>
-
-    <div class="subtitle">
-      Funeral Management System
-    </div>
-
-    <form id="loginForm">
-
-      <label for="email">Email Address</label>
-
-      <input
-        type="email"
-        id="email"
-        required
-        autocomplete="username"
-        placeholder="Enter your email"
-      >
-
-      <label for="password">Password</label>
-
-      <input
-        type="password"
-        id="password"
-        required
-        autocomplete="current-password"
-        placeholder="Enter your password"
-      >
-
-      <button type="submit" id="loginButton">
-        LOGIN
-      </button>
-
-    </form>
-
-    <div id="message">
-      Enter your login details.
-    </div>
-
-    <div class="footer">
-      BRAZAH FUNERAL MANAGEMENT
-    </div>
-
-  </div>
-
-
-  <script type="module">
-
-    // USE THE SHARED FIREBASE CONFIGURATION
-
-    import { auth, db } from "./firebase-config.js";
-
-    import {
-      signInWithEmailAndPassword,
-      setPersistence,
-      browserLocalPersistence
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-
-    import {
-      doc,
-      getDocFromServer
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
-
-    // HTML ELEMENTS
-
-    const form = document.getElementById("loginForm");
-
-    const message = document.getElementById("message");
-
-    const loginButton = document.getElementById("loginButton");
-
-
-    function showMessage(text) {
-      message.textContent = text;
-    }
-
-
-    // LOGIN PROCESS
-
-    form.addEventListener("submit", async function(event) {
-
-      event.preventDefault();
-
-      const email =
-        document.getElementById("email").value.trim();
-
-      const password =
-        document.getElementById("password").value;
-
-      loginButton.disabled = true;
-
-      loginButton.textContent = "PLEASE WAIT...";
-
-      showMessage("Connecting to BRAZAH Firebase...");
-
-
-      try {
-
-        // STEP 1: AUTHENTICATION
-
-        await setPersistence(
-          auth,
-          browserLocalPersistence
-        );
-
-        const result = await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
-
-        const uid = result.user.uid;
-
-
-        let report = "";
-
-        report += "LOGIN SUCCESSFUL\n";
-
-        report += "PROJECT: "
-          + db.app.options.projectId + "\n";
-
-        report += "DATABASE: (default)\n";
-
-        report += "UID: " + uid + "\n\n";
-
-
-        // STEP 2: VERIFY EXPECTED SUPER ADMIN
-
-        if (uid !== "HRFLm3waJtc3FZ8EFwe5rREgw5g1") {
-
-          showMessage(
-            report +
-            "ACCESS DENIED: This account is not the registered Super Admin."
-          );
-
-          return;
-
-        }
-
-
-        // STEP 3: READ SUPER ADMIN PROFILE
-
-        showMessage(
-          report + "Checking Super Admin profile..."
-        );
-
-
-        const profileRef = doc(
-          db,
-          "Users",
-          uid
-        );
-
-        const profileSnapshot =
-          await getDocFromServer(profileRef);
-
-
-        report += "PROFILE EXISTS: "
-          + profileSnapshot.exists() + "\n";
-
-
-        if (!profileSnapshot.exists()) {
-
-          report +=
-            "\nPROFILE DOCUMENT NOT FOUND.\n";
-
-          report +=
-            "Expected path: Users/" + uid + "\n";
-
-          report +=
-            "Check the Firestore database and project.";
-
-          showMessage(report);
-
-          return;
-
-        }
-
-
-        // STEP 4: VERIFY PROFILE DATA
-
-        const profile = profileSnapshot.data();
-
-        report += "ROLE: "
-          + profile.role + "\n";
-
-        report += "ACTIVE: "
-          + profile.active + "\n";
-
-        report += "ORGANIZATION ID: "
-          + profile.organizationId + "\n";
-
-
-        if (
-          profile.role !== "superAdmin" ||
-          profile.active !== true
-        ) {
-
-          report +=
-            "\nACCESS DENIED: Incorrect role or inactive account.";
-
-          showMessage(report);
-
-          return;
-
-        }
-
-
-        // STEP 5: SUPER ADMIN VERIFIED
-
-        report += "\nSUPER ADMIN VERIFIED\n";
-
-        report += "Opening dashboard...";
-
-        showMessage(report);
-
-
-        window.location.href = "dashboard.html";
-
-
-      } catch (error) {
-
-        showMessage(
-          "LOGIN OR PROFILE ERROR\n\n" +
-          "ERROR CODE: " + error.code + "\n" +
-          "MESSAGE: " + error.message
-        );
-
-      } finally {
-
-        loginButton.disabled = false;
-
-        loginButton.textContent = "LOGIN";
-
-      }
-
-    });
-
-  </script>
-
+<div class="container">
+<h2>BRAZAH</h2>
+<p style="text-align:center">Firebase Diagnostic Login</p>
+
+<form id="loginForm">
+<input type="email" id="email" placeholder="Email Address" required>
+<input type="password" id="password" placeholder="Password" required>
+<button id="loginButton">LOGIN & TEST</button>
+</form>
+
+<div id="message">Enter your login details.</div>
+</div>
+
+<script type="module">
+import {auth,db} from "./firebase-config.js";
+
+import {
+signInWithEmailAndPassword,
+setPersistence,
+browserLocalPersistence
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+import {
+doc,
+getDocFromServer
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+const form=document.getElementById("loginForm");
+const message=document.getElementById("message");
+const button=document.getElementById("loginButton");
+
+const ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+
+function show(text){
+message.textContent=text;
+}
+
+form.addEventListener("submit",async(event)=>{
+event.preventDefault();
+button.disabled=true;
+button.textContent="TESTING...";
+
+let report="BRAZAH FIREBASE DIAGNOSTIC\n\n";
+
+try{
+await setPersistence(auth,browserLocalPersistence);
+
+const result=await signInWithEmailAndPassword(
+auth,
+document.getElementById("email").value.trim(),
+document.getElementById("password").value
+);
+
+const uid=result.user.uid;
+
+report+="LOGIN: SUCCESS\n";
+report+="PROJECT: "+db.app.options.projectId+"\n";
+report+="UID: "+uid+"\n";
+report+="ADMIN UID MATCH: "+(uid===ADMIN_UID)+"\n\n";
+
+if(uid!==ADMIN_UID){
+show(report+"STOP: This is not the Super Admin account.");
+return;
+}
+
+const parentRef=doc(db,"Users",uid);
+const childRef=doc(db,"Users",uid,"Test","test001");
+
+report+="TEST 1: PARENT DOCUMENT\n";
+
+try{
+const parent=await getDocFromServer(parentRef);
+report+="PARENT EXISTS: "+parent.exists()+"\n";
+if(parent.exists()){
+const data=parent.data();
+report+="ROLE: "+String(data.role)+"\n";
+report+="ACTIVE: "+String(data.active)+"\n";
+}
+}catch(error){
+report+="PARENT ERROR: "+error.code+"\n";
+report+="DETAIL: "+error.message+"\n";
+}
+
+report+="\nTEST 2: NESTED TEST DOCUMENT\n";
+
+try{
+const child=await getDocFromServer(childRef);
+report+="TEST DOCUMENT EXISTS: "+child.exists()+"\n";
+if(child.exists()){
+report+="TEST NAME: "+String(child.data().name)+"\n";
+}
+}catch(error){
+report+="TEST ERROR: "+error.code+"\n";
+report+="DETAIL: "+error.message+"\n";
+}
+
+show(report);
+
+}catch(error){
+show(
+report+
+"\nLOGIN/CONNECTION ERROR\n"+
+"CODE: "+error.code+"\n"+
+"MESSAGE: "+error.message
+);
+}finally{
+button.disabled=false;
+button.textContent="LOGIN & TEST";
+}
+});
+</script>
 </body>
 </html>
