@@ -10,76 +10,151 @@
 *{box-sizing:border-box}
 
 body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f4f9;
- color:#17243a;
+margin:0;
+font-family:Arial,sans-serif;
+background:#f1f4f9;
+color:#17243a;
 }
 
 header{
- background:#102b50;
- color:white;
- padding:20px;
+background:#102b50;
+color:white;
+padding:20px;
 }
 
 header h2{margin:0}
 header p{margin-bottom:0;color:#c7dcf5}
 
 .container{
- padding:20px;
- max-width:1100px;
- margin:auto;
+padding:20px;
+max-width:1100px;
+margin:auto;
 }
 
 .top{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+flex-wrap:wrap;
 }
 
 button{
- border:0;
- padding:11px 17px;
- border-radius:6px;
- cursor:pointer;
+border:0;
+padding:11px 17px;
+border-radius:6px;
+cursor:pointer;
+font-weight:bold;
 }
 
-.logout{
- background:#d69b28;
- font-weight:bold;
+button:disabled{
+opacity:.6;
+cursor:not-allowed;
 }
+
+.logout{background:#d69b28}
 
 .cards{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
- gap:16px;
- margin-top:25px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+gap:16px;
+margin-top:25px;
 }
 
-.card{
- background:white;
- padding:22px;
- border-radius:10px;
- box-shadow:0 2px 8px #00000010;
+.card,.section{
+background:white;
+padding:22px;
+border-radius:10px;
+box-shadow:0 2px 8px #00000010;
 }
 
 .card h3{color:#174b7a;margin-top:0}
 .number{font-size:28px;font-weight:bold}
 
-.section{
- background:white;
- padding:20px;
- border-radius:10px;
- margin-top:25px;
-}
+.section{margin-top:25px}
 
 .muted{color:#667}
 
-#status{
- overflow-wrap:anywhere;
+input{
+width:100%;
+padding:12px;
+border:1px solid #ccd3df;
+border-radius:6px;
+font-size:15px;
+margin:7px 0 14px;
 }
+
+label{
+font-weight:bold;
+display:block;
+margin-top:8px;
+}
+
+.primary{
+background:#174b7a;
+color:white;
+}
+
+.approve{
+background:#16834b;
+color:white;
+margin:3px;
+}
+
+.reject{
+background:#c0392b;
+color:white;
+margin:3px;
+}
+
+.status{
+display:inline-block;
+padding:5px 9px;
+border-radius:5px;
+font-size:12px;
+font-weight:bold;
+}
+
+.pending{background:#fff0c7;color:#8a5a00}
+.approved{background:#d8f5e4;color:#126438}
+.rejected{background:#ffe0e0;color:#a32222}
+
+.org-item{
+border:1px solid #e1e6ed;
+padding:15px;
+border-radius:8px;
+margin-top:12px;
+overflow-wrap:anywhere;
+}
+
+.org-item h4{
+margin:0 0 10px;
+color:#174b7a;
+}
+
+.org-item p{
+margin:6px 0;
+}
+
+#status{
+overflow-wrap:anywhere;
+line-height:1.6;
+}
+
+.empty{
+padding:18px;
+text-align:center;
+color:#667;
+background:#f7f9fc;
+border-radius:7px;
+}
+
+#formMessage{
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+margin-top:10px;
+}
+
 </style>
 </head>
 
@@ -93,189 +168,677 @@ button{
 <div class="container">
 
 <div class="top">
- <div>
-  <h2>Super Admin Dashboard</h2>
-  <p class="muted" id="adminEmail">Checking account...</p>
- </div>
- <button class="logout" id="logoutBtn">LOG OUT</button>
+<div>
+<h2>Super Admin Dashboard</h2>
+<p class="muted" id="adminEmail">Checking account...</p>
 </div>
+<button class="logout" id="logoutBtn">LOG OUT</button>
+</div>
+
+
+<!-- STATISTICS -->
 
 <div class="cards">
 
- <div class="card">
-  <h3>Organizations</h3>
-  <div class="number" id="orgCount">0</div>
-  <p class="muted">Registered organizations</p>
- </div>
+<div class="card">
+<h3>Organizations</h3>
+<div class="number" id="orgCount">0</div>
+<p class="muted">Registered organizations</p>
+</div>
 
- <div class="card">
-  <h3>Members</h3>
-  <div class="number" id="memberCount">0</div>
-  <p class="muted">Total registered members</p>
- </div>
+<div class="card">
+<h3>Members</h3>
+<div class="number" id="memberCount">0</div>
+<p class="muted">Total registered members</p>
+</div>
 
- <div class="card">
-  <h3>Funeral Records</h3>
-  <div class="number" id="funeralCount">0</div>
-  <p class="muted">Recorded funerals</p>
- </div>
+<div class="card">
+<h3>Funeral Records</h3>
+<div class="number" id="funeralCount">0</div>
+<p class="muted">Recorded funerals</p>
+</div>
 
- <div class="card">
-  <h3>Subscriptions</h3>
-  <div class="number" id="subscriptionCount">0</div>
-  <p class="muted">Subscription records</p>
- </div>
+<div class="card">
+<h3>Subscriptions</h3>
+<div class="number" id="subscriptionCount">0</div>
+<p class="muted">Subscription records</p>
+</div>
 
 </div>
 
+
+<!-- REGISTER ORGANIZATION -->
+
 <div class="section">
+
+<h3>Register New Organization</h3>
+
+<p class="muted">
+Create an organization account for a funeral association.
+</p>
+
+<form id="organizationForm">
+
+<label>Organization Name *</label>
+<input id="orgName" required placeholder="Enter organization name">
+
+<label>Registration Number</label>
+<input id="registrationNumber" placeholder="Registration number">
+
+<label>Contact Person *</label>
+<input id="contactPerson" required placeholder="Contact person's name">
+
+<label>Phone Number *</label>
+<input id="phone" required type="tel" placeholder="Phone number">
+
+<label>Email Address</label>
+<input id="orgEmail" type="email" placeholder="Organization email">
+
+<label>Location *</label>
+<input id="location" required placeholder="Town / County">
+
+<p><strong>Subscription: KSh 1,500 per month</strong></p>
+
+<button type="submit" class="primary" id="registerBtn">
+REGISTER ORGANIZATION
+</button>
+
+<div id="formMessage"></div>
+
+</form>
+
+</div>
+
+
+<!-- PENDING ORGANIZATIONS -->
+
+<div class="section">
+
+<h3>Pending Approvals</h3>
+
+<p class="muted">
+Review organizations waiting for approval.
+</p>
+
+<div id="pendingList">
+<div class="empty">Loading pending organizations...</div>
+</div>
+
+</div>
+
+
+<!-- ALL ORGANIZATIONS -->
+
+<div class="section">
+
+<h3>All Organizations</h3>
+
+<input
+type="search"
+id="searchOrg"
+placeholder="Search organization by name..."
+>
+
+<div id="organizationList">
+<div class="empty">Loading organizations...</div>
+</div>
+
+</div>
+
+
+<!-- PLATFORM MANAGEMENT -->
+
+<div class="section">
+
 <h3>Platform Management</h3>
+
 <p>Organization registration and approval</p>
 <p>Member records and contributions</p>
 <p>Funeral arrangements and expenses</p>
 <p>Subscription and payment management</p>
 <p>Financial reports</p>
+
 </div>
+
+
+<!-- SYSTEM STATUS -->
 
 <div class="section">
+
 <h3>System Status</h3>
 <p id="status">Connecting to Firebase...</p>
+
 </div>
 
 </div>
+
 
 <script type="module">
 
-import { auth, db } from "./firebase-config.js";
+import {auth,db} from "./firebase-config.js";
 
 import {
- onAuthStateChanged,
- signOut
+onAuthStateChanged,
+signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
- doc,
- getDoc,
- collection,
- getCountFromServer
+doc,
+collection,
+getDoc,
+getDocs,
+getCountFromServer,
+setDoc,
+updateDoc,
+serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+
+// SUPER ADMIN UID
+
+const SUPER_ADMIN_UID =
+"HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+
+
+// HTML ELEMENTS
 
 const status = document.getElementById("status");
 
 const adminEmail = document.getElementById("adminEmail");
 
-async function countRecords(name, elementId){
+const organizationList =
+document.getElementById("organizationList");
 
- try{
+const pendingList =
+document.getElementById("pendingList");
 
-  const result = await getCountFromServer(
-   collection(db,name)
-  );
+const formMessage =
+document.getElementById("formMessage");
 
-  document.getElementById(elementId).textContent =
-   result.data().count;
+let organizations = [];
 
- }catch(error){
+let dashboardReady = false;
 
-  document.getElementById(elementId).textContent = "—";
 
-  console.error("Count error:",name,error);
+// SAFE TEXT ELEMENT
 
- }
+function addText(parent,tag,text,className){
+
+const element = document.createElement(tag);
+
+element.textContent = text ?? "";
+
+if(className){
+element.className = className;
+}
+
+parent.appendChild(element);
+
+return element;
 
 }
 
-onAuthStateChanged(auth, async (user)=>{
 
- if(!user){
+// COUNT RECORDS
 
-  window.location.href = "login.html";
+async function countRecords(name,elementId){
 
-  return;
+try{
 
- }
+const result = await getCountFromServer(
+collection(db,name)
+);
 
- try{
+document.getElementById(elementId).textContent =
+result.data().count;
 
-  status.textContent = "Checking Super Admin profile...";
+}catch(error){
 
-  const userRef = doc(db,"Users",user.uid);
+document.getElementById(elementId).textContent = "—";
 
-  const userSnap = await getDoc(userRef);
+console.error("Count error:",name,error);
 
-  if(!userSnap.exists()){
+}
 
-   status.textContent =
-    "PROFILE NOT FOUND. UID: " + user.uid;
+}
 
-   return;
 
-  }
+// LOAD ORGANIZATIONS
 
-  const profile = userSnap.data();
+async function loadOrganizations(){
 
-  if(profile.role !== "superAdmin"){
+organizationList.textContent = "Loading organizations...";
 
-   status.textContent =
-    "ROLE ERROR: " + String(profile.role);
+pendingList.textContent = "Loading pending organizations...";
 
-   return;
+try{
 
-  }
+const snapshot = await getDocs(
+collection(db,"organizations")
+);
 
-  if(profile.active !== true){
+organizations = [];
 
-   status.textContent =
-    "ACCOUNT INACTIVE";
+snapshot.forEach((item)=>{
 
-   return;
-
-  }
-
-  adminEmail.textContent = user.email;
-
-  status.textContent =
-   "Firebase connected successfully.";
-
-  await Promise.all([
-
-   countRecords("organizations","orgCount"),
-
-   countRecords("members","memberCount"),
-
-   countRecords("funerals","funeralCount"),
-
-   countRecords("subscriptions","subscriptionCount")
-
-  ]);
-
- }catch(error){
-
-  status.textContent =
-   "DASHBOARD ERROR: " +
-   error.code + " - " + error.message;
-
-  console.error("Dashboard error:",error);
-
- }
+organizations.push({
+id:item.id,
+...item.data()
+});
 
 });
 
-document.getElementById("logoutBtn")
+renderOrganizations();
+
+renderPending();
+
+document.getElementById("orgCount").textContent =
+organizations.length;
+
+status.textContent =
+"Firebase connected successfully. Organizations loaded.";
+
+}catch(error){
+
+organizationList.textContent =
+"Could not load organizations: " + error.message;
+
+pendingList.textContent =
+"Could not load pending organizations.";
+
+status.textContent =
+"ORGANIZATION ERROR: " +
+error.code + " - " + error.message;
+
+}
+
+}
+
+
+// ORGANIZATION CARD
+
+function createOrganizationCard(org){
+
+const card = document.createElement("div");
+
+card.className = "org-item";
+
+addText(card,"h4",org.name || "Unnamed Organization");
+
+addText(card,"p","Registration: " + (org.registrationNumber || "Not provided"));
+
+addText(card,"p","Contact: " + (org.contactPerson || "Not provided"));
+
+addText(card,"p","Phone: " + (org.phone || "Not provided"));
+
+addText(card,"p","Email: " + (org.email || "Not provided"));
+
+addText(card,"p","Location: " + (org.location || "Not provided"));
+
+const currentStatus = org.status || "pending";
+
+const badge = document.createElement("span");
+
+badge.className = "status " + currentStatus;
+
+badge.textContent = currentStatus.toUpperCase();
+
+card.appendChild(badge);
+
+if(currentStatus === "pending"){
+
+const approveButton = document.createElement("button");
+
+approveButton.className = "approve";
+
+approveButton.textContent = "APPROVE";
+
+approveButton.addEventListener("click",()=>{
+
+changeOrganizationStatus(org.id,"approved");
+
+});
+
+card.appendChild(approveButton);
+
+
+const rejectButton = document.createElement("button");
+
+rejectButton.className = "reject";
+
+rejectButton.textContent = "REJECT";
+
+rejectButton.addEventListener("click",()=>{
+
+changeOrganizationStatus(org.id,"rejected");
+
+});
+
+card.appendChild(rejectButton);
+
+}
+
+return card;
+
+}
+
+
+// RENDER ALL ORGANIZATIONS
+
+function renderOrganizations(){
+
+organizationList.replaceChildren();
+
+const search = document
+.getElementById("searchOrg")
+.value
+.trim()
+.toLowerCase();
+
+const filtered = organizations.filter(org=>
+String(org.name || "")
+.toLowerCase()
+.includes(search)
+);
+
+if(filtered.length === 0){
+
+addText(
+organizationList,
+"div",
+"No organizations found.",
+"empty"
+);
+
+return;
+
+}
+
+filtered.forEach(org=>{
+
+organizationList.appendChild(
+createOrganizationCard(org)
+);
+
+});
+
+}
+
+
+// RENDER PENDING
+
+function renderPending(){
+
+pendingList.replaceChildren();
+
+const pending = organizations.filter(org=>
+(org.status || "pending") === "pending"
+);
+
+if(pending.length === 0){
+
+addText(
+pendingList,
+"div",
+"No pending organizations.",
+"empty"
+);
+
+return;
+
+}
+
+pending.forEach(org=>{
+
+pendingList.appendChild(
+createOrganizationCard(org)
+);
+
+});
+
+}
+
+
+// CHANGE ORGANIZATION STATUS
+
+async function changeOrganizationStatus(id,newStatus){
+
+const action = newStatus === "approved"
+? "approve"
+: "reject";
+
+if(!confirm("Are you sure you want to " + action + " this organization?")){
+return;
+}
+
+try{
+
+status.textContent = "Updating organization...";
+
+await updateDoc(
+doc(db,"organizations",id),
+{
+status:newStatus,
+updatedAt:serverTimestamp(),
+...(newStatus === "approved"
+? {approvedAt:serverTimestamp()}
+: {rejectedAt:serverTimestamp()})
+}
+);
+
+await loadOrganizations();
+
+status.textContent =
+"Organization successfully " + newStatus + ".";
+
+}catch(error){
+
+status.textContent =
+"UPDATE ERROR: " +
+error.code + " - " + error.message;
+
+}
+
+}
+
+
+// REGISTER ORGANIZATION
+
+document
+.getElementById("organizationForm")
+.addEventListener("submit",async(event)=>{
+
+event.preventDefault();
+
+if(!dashboardReady){
+formMessage.textContent = "Dashboard is not ready.";
+return;
+}
+
+const registerBtn =
+document.getElementById("registerBtn");
+
+registerBtn.disabled = true;
+
+registerBtn.textContent = "REGISTERING...";
+
+formMessage.textContent = "Saving organization...";
+
+try{
+
+const newOrganizationRef =
+doc(collection(db,"organizations"));
+
+const organizationData = {
+
+name:document.getElementById("orgName").value.trim(),
+
+registrationNumber:document.getElementById("registrationNumber").value.trim(),
+
+contactPerson:document.getElementById("contactPerson").value.trim(),
+
+phone:document.getElementById("phone").value.trim(),
+
+email:document.getElementById("orgEmail").value.trim(),
+
+location:document.getElementById("location").value.trim(),
+
+subscriptionFee:1500,
+
+subscriptionPeriod:"monthly",
+
+status:"pending",
+
+createdAt:serverTimestamp(),
+
+createdBy:auth.currentUser.uid
+
+};
+
+await setDoc(
+newOrganizationRef,
+organizationData
+);
+
+document.getElementById("organizationForm").reset();
+
+formMessage.textContent =
+"Organization registered successfully. It is waiting for approval.";
+
+await loadOrganizations();
+
+}catch(error){
+
+formMessage.textContent =
+"REGISTRATION ERROR: " +
+error.code + " - " + error.message;
+
+}finally{
+
+registerBtn.disabled = false;
+
+registerBtn.textContent =
+"REGISTER ORGANIZATION";
+
+}
+
+});
+
+
+// SEARCH
+
+document
+.getElementById("searchOrg")
+.addEventListener("input",renderOrganizations);
+
+
+// AUTHENTICATION
+
+onAuthStateChanged(auth,async(user)=>{
+
+if(!user){
+
+window.location.replace("login.html");
+
+return;
+
+}
+
+if(user.uid !== SUPER_ADMIN_UID){
+
+status.textContent = "ACCESS DENIED.";
+
+await signOut(auth);
+
+window.location.replace("login.html");
+
+return;
+
+}
+
+try{
+
+status.textContent = "Checking Super Admin profile...";
+
+const userRef = doc(db,"Users",user.uid);
+
+const userSnap = await getDoc(userRef);
+
+if(!userSnap.exists()){
+
+status.textContent =
+"PROFILE NOT FOUND. Please contact system administrator.";
+
+return;
+
+}
+
+const profile = userSnap.data();
+
+if(profile.role !== "superAdmin"){
+
+status.textContent = "ROLE ERROR.";
+
+return;
+
+}
+
+if(profile.active !== true){
+
+status.textContent = "ACCOUNT INACTIVE.";
+
+return;
+
+}
+
+adminEmail.textContent = user.email;
+
+dashboardReady = true;
+
+status.textContent =
+"Super Admin verified. Connecting to platform...";
+
+await Promise.all([
+
+countRecords("members","memberCount"),
+
+countRecords("funerals","funeralCount"),
+
+countRecords("subscriptions","subscriptionCount"),
+
+loadOrganizations()
+
+]);
+
+}catch(error){
+
+status.textContent =
+"DASHBOARD ERROR: " +
+error.code + " - " + error.message;
+
+}
+
+});
+
+
+// LOG OUT
+
+document
+.getElementById("logoutBtn")
 .addEventListener("click",async()=>{
 
- try{
+try{
 
-  await signOut(auth);
+await signOut(auth);
 
-  window.location.href = "login.html";
+window.location.replace("login.html");
 
- }catch(error){
+}catch(error){
 
-  status.textContent =
-   "Logout error: " + error.message;
+status.textContent =
+"LOGOUT ERROR: " + error.message;
 
- }
+}
 
 });
 
