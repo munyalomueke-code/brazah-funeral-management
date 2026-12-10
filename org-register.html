@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BRAZAH - Organization Registration</title>
+
+<style>
+*{
+ box-sizing:border-box;
+}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f1f4f8;
+ color:#24344d;
+}
+
+header{
+ background:#102b50;
+ color:white;
+ text-align:center;
+ padding:25px 15px;
+}
+
+header h2{
+ margin:0 0 8px;
+}
+
+.container{
+ max-width:480px;
+ margin:30px auto;
+ padding:20px;
+}
+
+.card{
+ background:white;
+ padding:25px;
+ border-radius:12px;
+ box-shadow:0 3px 15px rgba(0,0,0,.08);
+}
+
+h3{
+ text-align:center;
+ color:#102b50;
+}
+
+label{
+ display:block;
+ margin-top:15px;
+ font-weight:bold;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ margin-top:7px;
+ border:1px solid #ccd3dd;
+ border-radius:7px;
+ font-size:15px;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ margin-top:22px;
+ background:#102b50;
+ color:white;
+ border:0;
+ border-radius:7px;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{
+ background:#8290a3;
+ cursor:not-allowed;
+}
+
+.message{
+ margin-top:18px;
+ padding:12px;
+ border-radius:7px;
+ display:none;
+ line-height:1.5;
+}
+
+.success{
+ display:block;
+ background:#e5f7eb;
+ color:#176b35;
+}
+
+.error{
+ display:block;
+ background:#fdeaea;
+ color:#a32121;
+}
+
+.info{
+ background:#eaf2ff;
+ padding:12px;
+ border-radius:7px;
+ font-size:13px;
+ line-height:1.5;
+ margin-top:15px;
+}
+
+a{
+ color:#0757a6;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+footer{
+ text-align:center;
+ padding:20px;
+ color:#65748a;
+ font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h2>BRAZAH FUNERAL MANAGEMENT</h2>
+ <p>Organization Admin Registration</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<h3>Create Organization Admin Account</h3>
+
+<p style="text-align:center">
+ Register your account and wait for Super Admin approval.
+</p>
+
+<form id="registerForm">
+
+<label>Full Name</label>
+<input
+ type="text"
+ id="fullName"
+ placeholder="Enter your full name"
+ required
+ minlength="2"
+>
+
+<label>Email Address</label>
+<input
+ type="email"
+ id="email"
+ placeholder="Enter your email"
+ required
+>
+
+<label>Organization ID</label>
+<input
+ type="text"
+ id="organizationId"
+ placeholder="Enter Organization ID"
+ required
+>
+
+<label>Create Password</label>
+<input
+ type="password"
+ id="password"
+ placeholder="Create your password"
+ required
+ minlength="6"
+>
+
+<label>Confirm Password</label>
+<input
+ type="password"
+ id="confirmPassword"
+ placeholder="Confirm your password"
+ required
+ minlength="6"
+>
+
+<button type="submit" id="registerBtn">
+ SUBMIT REGISTRATION
+</button>
+
+</form>
+
+<div id="message" class="message"></div>
+
+<div class="info">
+ <strong>Important:</strong><br>
+ Your registration will remain pending until the
+ Super Admin approves your account.
+ You cannot access the organization dashboard
+ before approval.
+</div>
+
+<p style="text-align:center;margin-top:22px">
+ Already registered?
+ <a href="org-login.html">Organization Admin Login</a>
+</p>
+
+</div>
+</div>
+
+<footer>
+ BRAZAH BRANDING<br>
+ Be Bold. Be You.
+</footer>
+
+<script type="module">
+
+import { auth, db }
+from "./firebase-config.js";
+
+import {
+ createUserWithEmailAndPassword,
+ deleteUser,
+ signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+ doc,
+ setDoc,
+ serverTimestamp,
+ getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+const form = document.getElementById("registerForm");
+
+const message = document.getElementById("message");
+
+const registerBtn = document.getElementById("registerBtn");
+
+
+function showMessage(text,type){
+
+ message.textContent = text;
+
+ message.className = "message " + type;
+
+}
+
+
+form.addEventListener("submit", async function(e){
+
+ e.preventDefault();
+
+ registerBtn.disabled = true;
+
+ registerBtn.textContent = "PLEASE WAIT...";
+
+ message.style.display = "block";
+
+ message.className = "message";
+
+ let newUser = null;
+
+ try{
+
+  const fullName =
+   document.getElementById("fullName").value.trim();
+
+  const email =
+   document.getElementById("email").value.trim().toLowerCase();
+
+  const organizationId =
+   document.getElementById("organizationId").value.trim();
+
+  const password =
+   document.getElementById("password").value;
+
+  const confirmPassword =
+   document.getElementById("confirmPassword").value;
+
+
+  if(password !== confirmPassword){
+
+   throw new Error("Passwords do not match.");
+
+  }
+
+  if(password.length < 6){
+
+   throw new Error("Password must have at least 6 characters.");
+
+  }
+
+
+  // CHECK ORGANIZATION
+
+  const orgRef = doc(
+   db,
+   "organizations",
+   organizationId
+  );
+
+  const orgSnapshot = await getDoc(orgRef);
+
+
+  if(!orgSnapshot.exists()){
+
+   throw new Error("Organization ID was not found.");
+
+  }
+
+
+  const orgData = orgSnapshot.data();
+
+
+  if(orgData.status !== "approved"){
+
+   throw new Error("This organization has not been approved.");
+
+  }
+
+
+  if(orgData.subscriptionStatus === "suspended"){
+
+   throw new Error("This organization is suspended.");
+
+  }
+
+
+  // CREATE FIREBASE AUTH ACCOUNT
+
+  const userCredential =
+   await createUserWithEmailAndPassword(
+    auth,
+    email,
+    password
+   );
+
+  newUser = userCredential.user;
+
+
+  // SUBMIT REGISTRATION REQUEST
+
+  await setDoc(
+   doc(db,"registrationRequests",newUser.uid),
+   {
+    fullName: fullName,
+    email: email,
+    organizationId: organizationId,
+    status: "pending",
+    createdAt: serverTimestamp()
+   }
+  );
+
+
+  showMessage(
+   "Registration submitted successfully! Your account is waiting for Super Admin approval.",
+   "success"
+  );
+
+
+  form.reset();
+
+  registerBtn.textContent = "REGISTRATION SUBMITTED";
+
+
+  await signOut(auth);
+
+  newUser = null;
+
+
+ }catch(error){
+
+  console.error(error);
+
+
+  if(newUser){
+
+   try{
+
+    await deleteUser(newUser);
+
+   }catch(deleteError){
+
+    console.error("Account cleanup failed:",deleteError);
+
+    showMessage(
+     "Registration could not be completed. Please contact Super Admin before trying again.",
+     "error"
+    );
+
+    registerBtn.disabled = false;
+    registerBtn.textContent = "SUBMIT REGISTRATION";
+
+    return;
+
+   }
+
+  }
+
+
+  let errorText = error.message;
+
+
+  if(error.code === "auth/email-already-in-use"){
+
+   errorText = "This email is already registered.";
+
+  }
+
+  if(error.code === "auth/invalid-email"){
+
+   errorText = "Please enter a valid email address.";
+
+  }
+
+  if(error.code === "auth/weak-password"){
+
+   errorText = "Please use a stronger password.";
+
+  }
+
+  showMessage(errorText,"error");
+
+
+ }finally{
+
+  registerBtn.disabled = false;
+
+  if(registerBtn.textContent !== "REGISTRATION SUBMITTED"){
+
+   registerBtn.textContent = "SUBMIT REGISTRATION";
+
+  }
+
+ }
+
+});
+
+</script>
+
+</body>
+</html>
