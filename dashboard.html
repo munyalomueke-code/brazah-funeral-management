@@ -64,11 +64,12 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 <div class="container">
 
 <div class="stats">
-<div class="stat"><h3 id="orgCount">0</h3><p>Organizations</p></div>
-<div class="stat"><h3 id="memberCount">0</h3><p>Members</p></div>
-<div class="stat"><h3 id="funeralCount">0</h3><p>Funeral Records</p></div>
-<div class="stat"><h3 id="subscriptionCount">0</h3><p>Subscription Records</p></div>
-<div class="stat"><h3 id="requestCount">0</h3><p>Pending Admin Requests</p></div>
+ <div class="stat"><h3 id="orgCount">0</h3><p>Organizations</p></div>
+ <div class="stat"><h3 id="memberCount">0</h3><p>Members</p></div>
+ <div class="stat"><h3 id="funeralCount">0</h3><p>Funeral Records</p></div>
+ <div class="stat"><h3 id="subscriptionCount">0</h3><p>Subscription Records</p></div>
+ <div class="stat"><h3 id="requestCount">0</h3><p>Pending Admin Requests</p></div>
+ <div class="stat"><h3 id="newOrgRequestCount">0</h3><p>Pending New Organization Requests</p></div>
 </div>
 
 <div class="section">
@@ -85,6 +86,15 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 </form>
 
 <p id="formMessage" class="message"></p>
+</div>
+
+<!-- NEW ORGANIZATION REQUESTS -->
+<div class="section">
+<h2>New Organization Requests</h2>
+<p>Review applications submitted by organizations before approving them.</p>
+<div id="newOrganizationRequestList">
+<p class="empty">Loading new organization requests...</p>
+</div>
 </div>
 
 <!-- ORGANIZATION ADMIN REQUESTS -->
@@ -142,7 +152,8 @@ import {
  addDoc,
  updateDoc,
  setDoc,
- serverTimestamp
+ serverTimestamp,
+ runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const SUPER_ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
@@ -152,11 +163,13 @@ const formMessage=document.getElementById("formMessage");
 const pendingList=document.getElementById("pendingList");
 const organizationList=document.getElementById("organizationList");
 const requestList=document.getElementById("registrationRequestList");
+const newOrganizationRequestList=document.getElementById("newOrganizationRequestList");
 const searchOrg=document.getElementById("searchOrg");
 
 let organizationCache=[];
 let adminCache=[];
 let requestCache=[];
+let newOrganizationRequestCache=[];
 let currentAdmin=null;
 
 
@@ -220,7 +233,8 @@ async function loadDashboard(){
  await Promise.all([
   loadOrganizations(),
   loadStatistics(),
-  loadRegistrationRequests()
+  loadRegistrationRequests(),
+  loadNewOrganizationRequests()
  ]);
 
 }
@@ -325,6 +339,9 @@ async function loadOrganizations(){
   renderOrganizations();
   renderPendingOrganizations();
 
+  // Refresh admin request organization names
+  renderRegistrationRequests();
+
  }catch(error){
 
   console.error(error);
@@ -340,11 +357,330 @@ async function loadOrganizations(){
 }
 
 
-// LOAD REGISTRATION REQUESTS
+// LOAD NEW ORGANIZATION REQUESTS
+
+async function loadNewOrganizationRequests(){
+
+ newOrganizationRequestList.innerHTML=
+  '<p class="empty">Loading new organization requests...</p>';
+
+ try{
+
+  const snapshot=await getDocs(
+   collection(db,"organizationRequests")
+  );
+
+  newOrganizationRequestCache=[];
+
+  snapshot.forEach(item=>{
+
+   newOrganizationRequestCache.push({
+    id:item.id,
+    ...item.data()
+   });
+
+  });
+
+  newOrganizationRequestCache.sort((a,b)=>{
+
+   const dateA=a.createdAt?.toMillis?.()||0;
+   const dateB=b.createdAt?.toMillis?.()||0;
+
+   return dateB-dateA;
+
+  });
+
+  renderNewOrganizationRequests();
+
+ }catch(error){
+
+  console.error("New organization requests error:",error);
+
+  newOrganizationRequestList.innerHTML=
+   '<p class="empty">Could not load new organization requests: '+
+   escapeHTML(error.message)+'</p>';
+
+ }
+
+}
+
+
+// RENDER NEW ORGANIZATION REQUESTS
+
+function renderNewOrganizationRequests(){
+
+ newOrganizationRequestList.innerHTML="";
+
+ const pending=newOrganizationRequestCache.filter(request=>
+  request.status==="pending"
+ );
+
+ document.getElementById("newOrgRequestCount").textContent=pending.length;
+
+ if(newOrganizationRequestCache.length===0){
+
+  newOrganizationRequestList.innerHTML=
+   '<p class="empty">No new organization applications found.</p>';
+
+  return;
+
+ }
+
+ newOrganizationRequestCache.forEach(request=>{
+
+  const card=document.createElement("div");
+
+  card.className="card";
+
+  card.innerHTML=`
+
+   <h3>${escapeHTML(request.organizationName||"Unnamed Organization")}</h3>
+
+   <p><strong>Applicant:</strong>
+   ${escapeHTML(request.applicantName||"-")}</p>
+
+   <p><strong>Phone:</strong>
+   ${escapeHTML(request.phone||"-")}</p>
+
+   <p><strong>Email:</strong>
+   ${escapeHTML(request.email||"-")}</p>
+
+   <p><strong>Location:</strong>
+   ${escapeHTML(request.location||"-")}</p>
+
+   <p><strong>Additional Details:</strong>
+   ${escapeHTML(request.details||"-")}</p>
+
+   <p><strong>Request ID:</strong>
+   ${escapeHTML(request.id)}</p>
+
+   <p><strong>Submitted:</strong>
+   ${formatDate(request.createdAt)}</p>
+
+   <p><strong>Status:</strong>
+   ${approvalLabel(request.status)}</p>
+
+   <div class="actions"></div>
+
+  `;
+
+  const actions=card.querySelector(".actions");
+
+  if(request.status==="pending"){
+
+   addActionButton(
+    actions,
+    "Approve Organization",
+    "approve",
+    ()=>approveNewOrganization(request)
+   );
+
+   addActionButton(
+    actions,
+    "Reject Request",
+    "reject",
+    ()=>rejectNewOrganization(request)
+   );
+
+  }else{
+
+   const note=document.createElement("p");
+   note.className="empty";
+
+   if(request.status==="approved"){
+
+    note.textContent=
+     "Organization approved. Organization ID: "+
+     (request.organizationId||"Not recorded");
+
+   }else{
+
+    note.textContent="This application has been rejected.";
+
+   }
+
+   card.appendChild(note);
+
+  }
+
+  newOrganizationRequestList.appendChild(card);
+
+ });
+
+}
+
+
+// APPROVE NEW ORGANIZATION
+
+async function approveNewOrganization(request){
+
+ if(!currentAdmin)return;
+
+ if(request.status!=="pending"){
+
+  alert("This application has already been processed.");
+
+  return;
+
+ }
+
+ const confirmed=confirm(
+
+  "Approve this new organization?\n\n"+
+  "Organization: "+request.organizationName+"\n"+
+  "Applicant: "+request.applicantName+"\n"+
+  "Phone: "+request.phone+"\n\n"+
+  "A new Organization ID will be created."
+
+ );
+
+ if(!confirmed)return;
+
+ try{
+
+  // Generate a new Firestore organization ID
+  const organizationRef=doc(collection(db,"organizations"));
+
+  const requestRef=doc(
+   db,
+   "organizationRequests",
+   request.id
+  );
+
+  await runTransaction(db,async(transaction)=>{
+
+   const latestRequest=await transaction.get(requestRef);
+
+   if(!latestRequest.exists()){
+
+    throw new Error("The application no longer exists.");
+
+   }
+
+   const latestData=latestRequest.data();
+
+   if(latestData.status!=="pending"){
+
+    throw new Error("This application has already been processed.");
+
+   }
+
+   // CREATE ORGANIZATION
+   transaction.set(organizationRef,{
+
+    name:latestData.organizationName,
+    registrationNumber:"",
+    contactPerson:latestData.applicantName,
+    phone:latestData.phone,
+    email:latestData.email,
+    location:latestData.location,
+
+    subscriptionFee:1500,
+    subscriptionPeriod:"monthly",
+    subscriptionStatus:"notSet",
+
+    status:"approved",
+
+    createdAt:serverTimestamp(),
+    createdBy:currentAdmin.uid,
+
+    approvedAt:serverTimestamp(),
+    approvedBy:currentAdmin.uid
+
+   });
+
+   // UPDATE APPLICATION
+   transaction.update(requestRef,{
+
+    status:"approved",
+    organizationId:organizationRef.id,
+    reviewedAt:serverTimestamp(),
+    reviewedBy:currentAdmin.uid
+
+   });
+
+  });
+
+
+  alert(
+
+   "Organization approved successfully!\n\n"+
+   "Organization: "+request.organizationName+"\n"+
+   "New Organization ID:\n"+
+   organizationRef.id+
+   "\n\nShare this ID with the applicant."
+
+  );
+
+  await loadDashboard();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert(
+   "Organization approval failed: "+error.message
+  );
+
+ }
+
+}
+
+
+// REJECT NEW ORGANIZATION
+
+async function rejectNewOrganization(request){
+
+ if(request.status!=="pending"){
+
+  alert("This application has already been processed.");
+
+  return;
+
+ }
+
+ if(!confirm(
+
+  "Reject this organization application?\n\n"+
+  request.organizationName
+
+ ))return;
+
+ try{
+
+  await updateDoc(
+
+   doc(db,"organizationRequests",request.id),
+
+   {
+    status:"rejected",
+    reviewedAt:serverTimestamp(),
+    reviewedBy:currentAdmin.uid
+   }
+
+  );
+
+  alert("Organization application rejected.");
+
+  await loadNewOrganizationRequests();
+
+ }catch(error){
+
+  console.error(error);
+
+  alert("Rejection failed: "+error.message);
+
+ }
+
+}
+
+
+// LOAD ADMIN REGISTRATION REQUESTS
 
 async function loadRegistrationRequests(){
 
- requestList.innerHTML='<p class="empty">Loading registration requests...</p>';
+ requestList.innerHTML=
+  '<p class="empty">Loading registration requests...</p>';
 
  try{
 
@@ -386,7 +722,7 @@ async function loadRegistrationRequests(){
 }
 
 
-// RENDER REGISTRATION REQUESTS
+// RENDER ADMIN REGISTRATION REQUESTS
 
 function renderRegistrationRequests(){
 
@@ -540,9 +876,6 @@ async function approveAdminRequest(request){
 
   }
 
-
-  // CREATE ADMIN PROFILE
-
   await setDoc(userRef,{
 
    fullName:request.fullName,
@@ -556,9 +889,6 @@ async function approveAdminRequest(request){
 
   });
 
-
-  // UPDATE REQUEST STATUS
-
   await updateDoc(
    doc(db,"registrationRequests",request.uid),
    {
@@ -567,7 +897,6 @@ async function approveAdminRequest(request){
     approvedBy:currentAdmin.uid
    }
   );
-
 
   alert(
    "Organization Admin approved successfully!\n\n"+
