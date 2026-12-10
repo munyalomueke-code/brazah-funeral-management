@@ -4,440 +4,365 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>BRAZAH - Organization Registration</title>
 
 <style>
-*{
- box-sizing:border-box;
-}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f1f4f8;
- color:#24344d;
-}
-
-header{
- background:#102b50;
- color:white;
- text-align:center;
- padding:25px 15px;
-}
-
-header h2{
- margin:0 0 8px;
-}
-
-.container{
- max-width:480px;
- margin:30px auto;
- padding:20px;
-}
-
-.card{
- background:white;
- padding:25px;
- border-radius:12px;
- box-shadow:0 3px 15px rgba(0,0,0,.08);
-}
-
-h3{
- text-align:center;
- color:#102b50;
-}
-
-label{
- display:block;
- margin-top:15px;
- font-weight:bold;
-}
-
-input{
- width:100%;
- padding:13px;
- margin-top:7px;
- border:1px solid #ccd3dd;
- border-radius:7px;
- font-size:15px;
-}
-
-button{
- width:100%;
- padding:14px;
- margin-top:22px;
- background:#102b50;
- color:white;
- border:0;
- border-radius:7px;
- font-size:16px;
- font-weight:bold;
- cursor:pointer;
-}
-
-button:disabled{
- background:#8290a3;
- cursor:not-allowed;
-}
-
-.message{
- margin-top:18px;
- padding:12px;
- border-radius:7px;
- display:none;
- line-height:1.5;
-}
-
-.success{
- display:block;
- background:#e5f7eb;
- color:#176b35;
-}
-
-.error{
- display:block;
- background:#fdeaea;
- color:#a32121;
-}
-
-.info{
- background:#eaf2ff;
- padding:12px;
- border-radius:7px;
- font-size:13px;
- line-height:1.5;
- margin-top:15px;
-}
-
-a{
- color:#0757a6;
- text-decoration:none;
- font-weight:bold;
-}
-
-footer{
- text-align:center;
- padding:20px;
- color:#65748a;
- font-size:13px;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#24344d}
+header{background:#102b50;color:white;text-align:center;padding:25px 15px}
+header h2{margin:0 0 8px}
+.container{max-width:520px;margin:30px auto;padding:20px}
+.card{background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px rgba(0,0,0,.08)}
+h3{text-align:center;color:#102b50}
+label{display:block;margin-top:15px;font-weight:bold}
+input,textarea{width:100%;padding:13px;margin-top:7px;border:1px solid #ccd3dd;border-radius:7px;font-size:15px}
+textarea{min-height:85px;resize:vertical}
+button{width:100%;padding:14px;margin-top:18px;background:#102b50;color:white;border:0;border-radius:7px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{background:#8290a3;cursor:not-allowed}
+.tabs{display:flex;gap:8px;margin:20px 0}
+.tabs button{margin:0;padding:12px 8px;font-size:13px}
+.tabs button.active{background:#0874c9}
+.panel{display:none}
+.panel.active{display:block}
+.message{margin-top:18px;padding:12px;border-radius:7px;display:none;line-height:1.5}
+.success{display:block;background:#e5f7eb;color:#176b35}
+.error{display:block;background:#fdeaea;color:#a32121}
+.info{background:#eaf2ff;padding:12px;border-radius:7px;font-size:13px;line-height:1.5;margin-top:15px}
+a{color:#0757a6;text-decoration:none;font-weight:bold}
+footer{text-align:center;padding:20px;color:#65748a;font-size:13px}
 </style>
 </head>
 
 <body>
 
 <header>
- <h2>BRAZAH FUNERAL MANAGEMENT</h2>
- <p>Organization Admin Registration</p>
+<h2>BRAZAH FUNERAL MANAGEMENT</h2>
+<p>Organization Registration Centre</p>
 </header>
 
 <div class="container">
-
 <div class="card">
+
+<h3>Welcome</h3>
+<p style="text-align:center">Choose the service you need below.</p>
+
+<div class="tabs">
+<button type="button" id="existingTab" class="active">EXISTING ORGANIZATION</button>
+<button type="button" id="newTab">NEW ORGANIZATION</button>
+</div>
+
+<!-- EXISTING ORGANIZATION REGISTRATION -->
+
+<div id="existingPanel" class="panel active">
 
 <h3>Create Organization Admin Account</h3>
 
 <p style="text-align:center">
- Register your account and wait for Super Admin approval.
+Register using the Organization ID provided by Super Admin.
 </p>
 
 <form id="registerForm">
 
 <label>Full Name</label>
-<input
- type="text"
- id="fullName"
- placeholder="Enter your full name"
- required
- minlength="2"
->
+<input type="text" id="fullName" required minlength="2" placeholder="Enter your full name">
 
 <label>Email Address</label>
-<input
- type="email"
- id="email"
- placeholder="Enter your email"
- required
->
+<input type="email" id="email" required placeholder="Enter your email">
 
 <label>Organization ID</label>
-<input
- type="text"
- id="organizationId"
- placeholder="Enter Organization ID"
- required
->
+<input type="text" id="organizationId" required placeholder="Enter Organization ID">
 
 <label>Create Password</label>
-<input
- type="password"
- id="password"
- placeholder="Create your password"
- required
- minlength="6"
->
+<input type="password" id="password" required minlength="6" placeholder="Create your password">
 
 <label>Confirm Password</label>
-<input
- type="password"
- id="confirmPassword"
- placeholder="Confirm your password"
- required
- minlength="6"
->
+<input type="password" id="confirmPassword" required minlength="6" placeholder="Confirm your password">
 
-<button type="submit" id="registerBtn">
- SUBMIT REGISTRATION
-</button>
-
+<button type="submit" id="registerBtn">SUBMIT REGISTRATION</button>
 </form>
 
-<div id="message" class="message"></div>
+<div id="registerMessage" class="message"></div>
 
 <div class="info">
- <strong>Important:</strong><br>
- Your registration will remain pending until the
- Super Admin approves your account.
- You cannot access the organization dashboard
- before approval.
+<strong>Important:</strong><br>
+Your account will remain pending until Super Admin approves it. You cannot access the organization dashboard before approval.
 </div>
 
 <p style="text-align:center;margin-top:22px">
- Already registered?
- <a href="org-login.html">Organization Admin Login</a>
+Already registered?
+<a href="org-login.html">Organization Admin Login</a>
 </p>
+
+</div>
+
+<!-- NEW ORGANIZATION REQUEST -->
+
+<div id="newPanel" class="panel">
+
+<h3>Request a New Organization</h3>
+
+<p style="text-align:center">
+If your organization is not yet registered, submit its details below.
+</p>
+
+<form id="organizationRequestForm">
+
+<label>Organization Name</label>
+<input type="text" id="newOrgName" required minlength="2" placeholder="Enter organization name">
+
+<label>Applicant Full Name</label>
+<input type="text" id="applicantName" required minlength="2" placeholder="Your full name">
+
+<label>Phone Number</label>
+<input type="tel" id="applicantPhone" required placeholder="Enter contact number">
+
+<label>Email Address</label>
+<input type="email" id="applicantEmail" required placeholder="Enter email address">
+
+<label>Organization Location</label>
+<input type="text" id="orgLocation" required placeholder="County, town or area">
+
+<label>Additional Information (Optional)</label>
+<textarea id="orgDetails" placeholder="Tell us briefly about your organization"></textarea>
+
+<button type="submit" id="requestBtn">SUBMIT NEW ORGANIZATION REQUEST</button>
+
+</form>
+
+<div id="requestMessage" class="message"></div>
+
+<div class="info">
+<strong>What happens next?</strong><br>
+1. Your request is sent to Super Admin.<br>
+2. Super Admin reviews your details.<br>
+3. If approved, the organization is registered in the system.<br>
+4. Super Admin provides your Organization ID.<br>
+5. You can then register as Organization Admin.
+</div>
+
+</div>
 
 </div>
 </div>
 
 <footer>
- BRAZAH BRANDING<br>
- Be Bold. Be You.
+BRAZAH BRANDING<br>
+Be Bold. Be You.
 </footer>
 
 <script type="module">
 
-import { auth, db }
-from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js";
 
 import {
- createUserWithEmailAndPassword,
- deleteUser,
- signOut
+createUserWithEmailAndPassword,
+deleteUser,
+signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 import {
- doc,
- setDoc,
- serverTimestamp,
- getDoc
+doc,
+setDoc,
+serverTimestamp,
+getDoc,
+collection,
+addDoc
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+const existingTab = document.getElementById("existingTab");
+const newTab = document.getElementById("newTab");
+const existingPanel = document.getElementById("existingPanel");
+const newPanel = document.getElementById("newPanel");
 
-const form = document.getElementById("registerForm");
+existingTab.addEventListener("click",()=>{
+existingTab.classList.add("active");
+newTab.classList.remove("active");
+existingPanel.classList.add("active");
+newPanel.classList.remove("active");
+});
 
-const message = document.getElementById("message");
+newTab.addEventListener("click",()=>{
+newTab.classList.add("active");
+existingTab.classList.remove("active");
+newPanel.classList.add("active");
+existingPanel.classList.remove("active");
+});
 
-const registerBtn = document.getElementById("registerBtn");
+function showMessage(element,text,type){
+element.textContent=text;
+element.className="message "+type;
+}
 
+// EXISTING ORGANIZATION ADMIN REGISTRATION
 
-function showMessage(text,type){
+const registerForm=document.getElementById("registerForm");
+const registerBtn=document.getElementById("registerBtn");
+const registerMessage=document.getElementById("registerMessage");
 
- message.textContent = text;
+registerForm.addEventListener("submit",async(e)=>{
+e.preventDefault();
 
- message.className = "message " + type;
+registerBtn.disabled=true;
+registerBtn.textContent="PLEASE WAIT...";
+
+let newUser=null;
+
+try{
+
+const fullName=document.getElementById("fullName").value.trim();
+const email=document.getElementById("email").value.trim().toLowerCase();
+const organizationId=document.getElementById("organizationId").value.trim();
+const password=document.getElementById("password").value;
+const confirmPassword=document.getElementById("confirmPassword").value;
+
+if(password!==confirmPassword){
+throw new Error("Passwords do not match.");
+}
+
+if(password.length<6){
+throw new Error("Password must have at least 6 characters.");
+}
+
+const orgRef=doc(db,"organizations",organizationId);
+const orgSnapshot=await getDoc(orgRef);
+
+if(!orgSnapshot.exists()){
+throw new Error("Organization ID was not found. Please request a new organization if you do not have an ID.");
+}
+
+const orgData=orgSnapshot.data();
+
+if(orgData.status!=="approved"){
+throw new Error("This organization has not been approved.");
+}
+
+if(orgData.subscriptionStatus==="suspended"){
+throw new Error("This organization is suspended.");
+}
+
+const userCredential=await createUserWithEmailAndPassword(auth,email,password);
+newUser=userCredential.user;
+
+await setDoc(doc(db,"registrationRequests",newUser.uid),{
+fullName:fullName,
+email:email,
+organizationId:organizationId,
+status:"pending",
+createdAt:serverTimestamp()
+});
+
+showMessage(registerMessage,
+"Registration submitted successfully! Wait for Super Admin approval.",
+"success");
+
+registerForm.reset();
+
+registerBtn.textContent="REGISTRATION SUBMITTED";
+
+await signOut(auth);
+newUser=null;
+
+}catch(error){
+
+console.error(error);
+
+if(newUser){
+try{
+await deleteUser(newUser);
+}catch(cleanupError){
+console.error(cleanupError);
+showMessage(registerMessage,
+"Registration could not be completed. Please contact Super Admin.",
+"error");
+return;
+}
+}
+
+let errorText=error.message;
+
+if(error.code==="auth/email-already-in-use"){
+errorText="This email is already registered.";
+}
+if(error.code==="auth/invalid-email"){
+errorText="Please enter a valid email address.";
+}
+if(error.code==="auth/weak-password"){
+errorText="Please use a stronger password.";
+}
+
+showMessage(registerMessage,errorText,"error");
+
+}finally{
+
+registerBtn.disabled=false;
+
+if(registerBtn.textContent!=="REGISTRATION SUBMITTED"){
+registerBtn.textContent="SUBMIT REGISTRATION";
+}
 
 }
 
+});
 
-form.addEventListener("submit", async function(e){
+// NEW ORGANIZATION REQUEST
 
- e.preventDefault();
+const organizationRequestForm=document.getElementById("organizationRequestForm");
+const requestBtn=document.getElementById("requestBtn");
+const requestMessage=document.getElementById("requestMessage");
 
- registerBtn.disabled = true;
+organizationRequestForm.addEventListener("submit",async(e)=>{
 
- registerBtn.textContent = "PLEASE WAIT...";
+e.preventDefault();
 
- message.style.display = "block";
+requestBtn.disabled=true;
+requestBtn.textContent="SENDING REQUEST...";
 
- message.className = "message";
+try{
 
- let newUser = null;
+const orgName=document.getElementById("newOrgName").value.trim();
+const applicantName=document.getElementById("applicantName").value.trim();
+const phone=document.getElementById("applicantPhone").value.trim();
+const email=document.getElementById("applicantEmail").value.trim().toLowerCase();
+const location=document.getElementById("orgLocation").value.trim();
+const details=document.getElementById("orgDetails").value.trim();
 
- try{
+if(orgName.length<2 || applicantName.length<2){
+throw new Error("Please enter valid names.");
+}
 
-  const fullName =
-   document.getElementById("fullName").value.trim();
+await addDoc(collection(db,"organizationRequests"),{
 
-  const email =
-   document.getElementById("email").value.trim().toLowerCase();
+organizationName:orgName,
+applicantName:applicantName,
+phone:phone,
+email:email,
+location:location,
+details:details,
+status:"pending",
+createdAt:serverTimestamp()
 
-  const organizationId =
-   document.getElementById("organizationId").value.trim();
+});
 
-  const password =
-   document.getElementById("password").value;
+showMessage(requestMessage,
+"Your new organization request has been submitted successfully. Super Admin will review it. Please contact Super Admin if you need an update.",
+"success");
 
-  const confirmPassword =
-   document.getElementById("confirmPassword").value;
+organizationRequestForm.reset();
 
+}catch(error){
 
-  if(password !== confirmPassword){
+console.error(error);
 
-   throw new Error("Passwords do not match.");
+showMessage(requestMessage,
+"Request failed: "+error.message,
+"error");
 
-  }
+}finally{
 
-  if(password.length < 6){
+requestBtn.disabled=false;
+requestBtn.textContent="SUBMIT NEW ORGANIZATION REQUEST";
 
-   throw new Error("Password must have at least 6 characters.");
-
-  }
-
-
-  // CHECK ORGANIZATION
-
-  const orgRef = doc(
-   db,
-   "organizations",
-   organizationId
-  );
-
-  const orgSnapshot = await getDoc(orgRef);
-
-
-  if(!orgSnapshot.exists()){
-
-   throw new Error("Organization ID was not found.");
-
-  }
-
-
-  const orgData = orgSnapshot.data();
-
-
-  if(orgData.status !== "approved"){
-
-   throw new Error("This organization has not been approved.");
-
-  }
-
-
-  if(orgData.subscriptionStatus === "suspended"){
-
-   throw new Error("This organization is suspended.");
-
-  }
-
-
-  // CREATE FIREBASE AUTH ACCOUNT
-
-  const userCredential =
-   await createUserWithEmailAndPassword(
-    auth,
-    email,
-    password
-   );
-
-  newUser = userCredential.user;
-
-
-  // SUBMIT REGISTRATION REQUEST
-
-  await setDoc(
-   doc(db,"registrationRequests",newUser.uid),
-   {
-    fullName: fullName,
-    email: email,
-    organizationId: organizationId,
-    status: "pending",
-    createdAt: serverTimestamp()
-   }
-  );
-
-
-  showMessage(
-   "Registration submitted successfully! Your account is waiting for Super Admin approval.",
-   "success"
-  );
-
-
-  form.reset();
-
-  registerBtn.textContent = "REGISTRATION SUBMITTED";
-
-
-  await signOut(auth);
-
-  newUser = null;
-
-
- }catch(error){
-
-  console.error(error);
-
-
-  if(newUser){
-
-   try{
-
-    await deleteUser(newUser);
-
-   }catch(deleteError){
-
-    console.error("Account cleanup failed:",deleteError);
-
-    showMessage(
-     "Registration could not be completed. Please contact Super Admin before trying again.",
-     "error"
-    );
-
-    registerBtn.disabled = false;
-    registerBtn.textContent = "SUBMIT REGISTRATION";
-
-    return;
-
-   }
-
-  }
-
-
-  let errorText = error.message;
-
-
-  if(error.code === "auth/email-already-in-use"){
-
-   errorText = "This email is already registered.";
-
-  }
-
-  if(error.code === "auth/invalid-email"){
-
-   errorText = "Please enter a valid email address.";
-
-  }
-
-  if(error.code === "auth/weak-password"){
-
-   errorText = "Please use a stronger password.";
-
-  }
-
-  showMessage(errorText,"error");
-
-
- }finally{
-
-  registerBtn.disabled = false;
-
-  if(registerBtn.textContent !== "REGISTRATION SUBMITTED"){
-
-   registerBtn.textContent = "SUBMIT REGISTRATION";
-
-  }
-
- }
+}
 
 });
 
