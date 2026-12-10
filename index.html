@@ -2,243 +2,651 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BRAZAH Funeral Management</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    * { box-sizing: border-box; }
+<title>BRAZAH Funeral Management</title>
 
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f3f6fb;
-      color: #17243a;
-    }
+<style>
+:root{
+  --gold:#d4a017;
+  --gold-light:#f5d77a;
+  --navy:#102744;
+  --navy-light:#193c60;
+  --white:#ffffff;
+  --cream:#fffaf0;
+  --text:#26364a;
+}
 
-    header {
-      background: #102b50;
-      color: white;
-      padding: 22px 16px;
-      text-align: center;
-    }
+*{
+  box-sizing:border-box;
+  scroll-behavior:smooth;
+}
 
-    header h1 { margin: 0; font-size: 25px; }
-    header p { margin-bottom: 0; color: #c7dcf5; }
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--cream);
+  color:var(--text);
+  line-height:1.6;
+}
 
-    nav {
-      background: #174b7a;
-      padding: 12px;
-      text-align: center;
-    }
+a{
+  text-decoration:none;
+}
 
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin: 0 10px;
-      font-size: 14px;
-    }
+header{
+  background:var(--navy);
+  color:white;
+  padding:15px 6%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+  border-bottom:4px solid var(--gold);
+}
 
-    main {
-      max-width: 1000px;
-      margin: 35px auto;
-      padding: 16px;
-    }
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
 
-    .hero {
-      background: white;
-      padding: 35px 20px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 3px 12px #00000010;
-    }
+.logo{
+  width:58px;
+  height:58px;
+  border:2px solid var(--gold);
+  border-radius:50%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  color:var(--gold-light);
+  font-size:25px;
+  font-weight:bold;
+}
 
-    .hero h2 { color: #174b7a; font-size: 28px; }
-    .hero p { line-height: 1.7; }
+.logo small{
+  font-size:9px;
+  letter-spacing:1px;
+}
 
-    .button {
-      display: inline-block;
-      background: #d69b28;
-      color: #102b50;
-      padding: 13px 22px;
-      border-radius: 6px;
-      text-decoration: none;
-      font-weight: bold;
-      margin: 12px 5px 0;
-    }
+.brand h2{
+  margin:0;
+  font-size:19px;
+  color:var(--gold-light);
+}
 
-    .whatsapp {
-      background: #168b48;
-      color: white;
-    }
+.brand p{
+  margin:2px 0 0;
+  font-size:11px;
+  letter-spacing:2px;
+  color:white;
+}
 
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(200px,1fr));
-      gap: 16px;
-      margin-top: 25px;
-    }
+nav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:18px;
+}
 
-    .feature {
-      background: white;
-      padding: 22px;
-      border-radius: 10px;
-      text-align: center;
-    }
+nav a{
+  color:white;
+  font-weight:bold;
+  font-size:14px;
+}
 
-    .feature h3 { color: #174b7a; }
+nav a:hover{
+  color:var(--gold-light);
+}
 
-    .contact {
-      background: white;
-      padding: 28px 20px;
-      margin-top: 25px;
-      border-radius: 12px;
-      text-align: center;
-      box-shadow: 0 3px 12px #00000010;
-    }
+.hero{
+  position:relative;
+  overflow:hidden;
+  text-align:center;
+  padding:90px 20px;
+  color:white;
+  background:
+    linear-gradient(120deg,rgba(10,29,52,.96),rgba(25,60,96,.94));
+  border-bottom:7px solid var(--gold);
+}
 
-    .contact h2 { color: #174b7a; }
+.hero:after{
+  content:"BRAZAH";
+  position:absolute;
+  font-size:clamp(90px,20vw,220px);
+  font-weight:bold;
+  color:rgba(255,255,255,.035);
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  white-space:nowrap;
+  pointer-events:none;
+}
 
-    .contact p {
-      line-height: 1.8;
-      overflow-wrap: anywhere;
-    }
+.hero-content{
+  position:relative;
+  z-index:1;
+  max-width:850px;
+  margin:auto;
+}
 
-    .contact a {
-      color: #174b7a;
-      text-decoration: none;
-      font-weight: bold;
-    }
+.crown{
+  color:var(--gold-light);
+  font-size:48px;
+  line-height:1;
+}
 
-    footer {
-      background: #102b50;
-      color: white;
-      text-align: center;
-      padding: 20px;
-      margin-top: 40px;
-    }
-  </style>
+.hero h1{
+  font-size:clamp(30px,5vw,48px);
+  margin:18px 0 10px;
+  color:var(--gold-light);
+}
+
+.hero p{
+  font-size:17px;
+  max-width:680px;
+  margin:12px auto 25px;
+}
+
+.hero-buttons{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:13px;
+  margin-top:28px;
+}
+
+.btn{
+  display:inline-block;
+  padding:13px 23px;
+  border-radius:6px;
+  font-weight:bold;
+  transition:.2s;
+}
+
+.btn-gold{
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.btn-gold:hover{
+  background:var(--gold-light);
+  transform:translateY(-2px);
+}
+
+.btn-outline{
+  border:2px solid var(--gold);
+  color:white;
+}
+
+.btn-outline:hover{
+  background:var(--gold);
+  color:var(--navy);
+}
+
+section{
+  padding:65px 7%;
+}
+
+.section-title{
+  text-align:center;
+  margin-bottom:35px;
+}
+
+.section-title h2{
+  color:var(--navy);
+  font-size:30px;
+  margin-bottom:8px;
+}
+
+.section-title span{
+  display:block;
+  width:75px;
+  height:4px;
+  background:var(--gold);
+  margin:12px auto;
+  border-radius:5px;
+}
+
+.section-title p{
+  max-width:700px;
+  margin:auto;
+}
+
+.services{
+  background:white;
+}
+
+.service-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+}
+
+.service-card{
+  background:var(--cream);
+  padding:25px 20px;
+  border-radius:10px;
+  border:1px solid #ead9a8;
+  border-top:4px solid var(--gold);
+  text-align:center;
+  transition:.2s;
+}
+
+.service-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 8px 20px rgba(16,39,68,.10);
+}
+
+.service-icon{
+  font-size:36px;
+  margin-bottom:10px;
+}
+
+.service-card h3{
+  color:var(--navy);
+  margin:8px 0;
+}
+
+.service-card p{
+  font-size:14px;
+  margin:0;
+}
+
+.about{
+  background:var(--cream);
+}
+
+.about-content{
+  max-width:900px;
+  margin:auto;
+  background:white;
+  padding:30px;
+  border-left:5px solid var(--gold);
+  border-radius:8px;
+  box-shadow:0 5px 18px rgba(0,0,0,.05);
+}
+
+.about-content h3{
+  color:var(--navy);
+}
+
+.register{
+  background:var(--navy);
+  color:white;
+  text-align:center;
+}
+
+.register h2{
+  color:var(--gold-light);
+  font-size:30px;
+}
+
+.register p{
+  max-width:700px;
+  margin:10px auto 25px;
+}
+
+.contact{
+  background:white;
+}
+
+.contact-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:18px;
+  max-width:900px;
+  margin:auto;
+}
+
+.contact-card{
+  background:var(--cream);
+  border:1px solid #ead9a8;
+  padding:22px;
+  border-radius:8px;
+  text-align:center;
+}
+
+.contact-card h3{
+  color:var(--navy);
+  margin:5px 0;
+}
+
+.contact-card a{
+  color:#8b6500;
+  font-weight:bold;
+  overflow-wrap:anywhere;
+}
+
+.brand-watermark{
+  text-align:center;
+  padding:30px 15px;
+  background:#fffaf0;
+  border-top:1px solid #ead9a8;
+}
+
+.watermark-logo{
+  color:var(--gold);
+  font-size:30px;
+  font-weight:bold;
+}
+
+.brand-watermark h3{
+  margin:5px 0;
+  color:var(--navy);
+  letter-spacing:3px;
+}
+
+.brand-watermark p{
+  margin:0;
+  font-style:italic;
+  color:#8b6500;
+}
+
+footer{
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:22px 15px;
+  border-top:4px solid var(--gold);
+}
+
+footer strong{
+  color:var(--gold-light);
+}
+
+footer p{
+  margin:5px;
+  font-size:13px;
+}
+
+@media(max-width:650px){
+  header{
+    justify-content:center;
+    text-align:center;
+  }
+
+  .brand{
+    justify-content:center;
+  }
+
+  nav{
+    justify-content:center;
+    gap:12px;
+  }
+
+  nav a{
+    font-size:13px;
+  }
+
+  .hero{
+    padding:70px 18px;
+  }
+
+  section{
+    padding:48px 6%;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <header>
-    <h1>BRAZAH FUNERAL MANAGEMENT</h1>
-    <p>Compassion • Unity • Accountability</p>
-  </header>
+<header>
+  <div class="brand">
+    <div class="logo">
+      ♛
+      <small>B</small>
+    </div>
+
+    <div>
+      <h2>BRAZAH FUNERAL MANAGEMENT</h2>
+      <p>COMPASSION • UNITY • ACCOUNTABILITY</p>
+    </div>
+  </div>
 
   <nav>
     <a href="#home">Home</a>
     <a href="#services">Services</a>
     <a href="#about">About</a>
+    <a href="#register">Register Group</a>
     <a href="#contact">Contact</a>
   </nav>
+</header>
 
-  <main id="home">
+<main>
 
-    <section class="hero">
-      <h2>Welcome to BRAZAH Funeral Management</h2>
+<section class="hero" id="home">
+  <div class="hero-content">
 
-      <p>
-        A modern platform for managing funeral associations,
-        members, contributions, expenses and funeral arrangements.
-      </p>
+    <div class="crown">♛</div>
 
-      <a class="button" href="#services">Explore Platform</a>
-    </section>
+    <h1>Welcome to BRAZAH Funeral Management</h1>
 
-    <section class="features" id="services">
+    <p>
+      A modern platform designed to help funeral groups and
+      associations manage their members, funeral records,
+      contributions and financial information with greater
+      organization, transparency and accountability.
+    </p>
 
-      <div class="feature">
-        <h3>Organizations</h3>
-        <p>Register and manage funeral associations.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Members</h3>
-        <p>Manage member records and details.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Contributions</h3>
-        <p>Track contributions and outstanding balances.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Funeral Records</h3>
-        <p>Manage funeral dates, locations and arrangements.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Reports</h3>
-        <p>View financial and organizational reports.</p>
-      </div>
-
-      <div class="feature">
-        <h3>Subscriptions</h3>
-        <p>Manage organization subscriptions.</p>
-      </div>
-
-    </section>
-
-    <section class="hero" id="about" style="margin-top:25px">
-      <h2>One Platform. Many Organizations.</h2>
-      <p>Secure and organized funeral association management.</p>
-    </section>
-
-    <section class="contact" id="contact">
-
-      <h2>Contact Super Admin</h2>
-
-      <p>
-        For organization registration, assistance and support,
-        contact BRAZAH Funeral Management.
-      </p>
-
-      <p>
-        <strong>Phone:</strong><br>
-        <a href="tel:0792050721">0792050721</a>
-      </p>
-
-      <p>
-        <strong>WhatsApp:</strong><br>
-        <a href="https://wa.me/254792050721" target="_blank">
-          0792050721
-        </a>
-      </p>
-
-      <p>
-        <strong>Facebook:</strong><br>
-        BRAZAH Munyalo
-      </p>
-
-      <p>
-        <strong>Email:</strong><br>
-        <a href="mailto:munyalomueke@gmail.com">
-          munyalomueke@gmail.com
-        </a>
-        <br>
-        <a href="mailto:brazah254@gmail.com">
-          brazah254@gmail.com
-        </a>
-      </p>
-
-      <a class="button whatsapp"
-         href="https://wa.me/254792050721"
-         target="_blank">
-        Chat with Super Admin on WhatsApp
+    <div class="hero-buttons">
+      <a class="btn btn-gold" href="org-register.html">
+        REGISTER YOUR GROUP
       </a>
 
-    </section>
+      <a class="btn btn-outline" href="#services">
+        EXPLORE PLATFORM
+      </a>
 
-  </main>
+      <a class="btn btn-outline" href="org-login.html">
+        ORGANIZATION LOGIN
+      </a>
+    </div>
 
-  <footer>
-    <p>BRAZAH FUNERAL MANAGEMENT</p>
-    <p>Powered by BRAZAH</p>
-    <p>© 2026 All Rights Reserved</p>
-    <p>Be Bold. Be You.</p>
-  </footer>
+  </div>
+</section>
+
+<section class="services" id="services">
+
+  <div class="section-title">
+    <h2>Our Services</h2>
+    <span></span>
+    <p>
+      Everything your funeral organization needs in one
+      organized management platform.
+    </p>
+  </div>
+
+  <div class="service-grid">
+
+    <div class="service-card">
+      <div class="service-icon">🏢</div>
+      <h3>Organizations</h3>
+      <p>
+        Manage multiple funeral groups under one central
+        management platform.
+      </p>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">👥</div>
+      <h3>Member Management</h3>
+      <p>
+        Keep organized records of members and their
+        registration information.
+      </p>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">🤝</div>
+      <h3>Contributions</h3>
+      <p>
+        Record member contributions and maintain clear
+        financial records.
+      </p>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">🕊️</div>
+      <h3>Funeral Records</h3>
+      <p>
+        Keep funeral information, burial arrangements
+        and related records organized.
+      </p>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">📊</div>
+      <h3>Reports</h3>
+      <p>
+        View financial summaries, collections,
+        expenses and organizational reports.
+      </p>
+    </div>
+
+    <div class="service-card">
+      <div class="service-icon">📋</div>
+      <h3>Subscriptions</h3>
+      <p>
+        View organization subscription information
+        and account status.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<section class="about" id="about">
+
+  <div class="section-title">
+    <h2>About BRAZAH Funeral Management</h2>
+    <span></span>
+  </div>
+
+  <div class="about-content">
+
+    <h3>One Platform. Many Organizations.</h3>
+
+    <p>
+      BRAZAH Funeral Management is designed to support
+      funeral associations and community groups by
+      bringing important management activities together
+      in one digital platform.
+    </p>
+
+    <p>
+      The platform provides tools for managing organizations,
+      members, funeral records, contributions, expenses
+      and reports.
+    </p>
+
+    <p>
+      Our goal is to encourage transparency, accountability,
+      unity and organized service within funeral associations.
+    </p>
+
+  </div>
+</section>
+
+<section class="register" id="register">
+
+  <h2>Bring Your Organization On Board</h2>
+
+  <p>
+    Register your funeral group and submit your details
+    for review by the BRAZAH Super Admin.
+  </p>
+
+  <a class="btn btn-gold" href="org-register.html">
+    REGISTER YOUR ORGANIZATION
+  </a>
+
+</section>
+
+<section class="contact" id="contact">
+
+  <div class="section-title">
+    <h2>Contact Super Admin</h2>
+    <span></span>
+    <p>
+      Contact BRAZAH for platform information and assistance.
+    </p>
+  </div>
+
+  <div class="contact-grid">
+
+    <div class="contact-card">
+      <div class="service-icon">📞</div>
+      <h3>Phone</h3>
+      <a href="tel:0792050721">0792050721</a>
+    </div>
+
+    <div class="contact-card">
+      <div class="service-icon">💬</div>
+      <h3>WhatsApp</h3>
+      <a href="https://wa.me/254792050721" target="_blank">
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <div class="contact-card">
+      <div class="service-icon">📧</div>
+      <h3>Email</h3>
+      <a href="mailto:munyalomueke@gmail.com">
+        munyalomueke@gmail.com
+      </a>
+      <br>
+      <a href="mailto:brazah254@gmail.com">
+        brazah254@gmail.com
+      </a>
+    </div>
+
+    <div class="contact-card">
+      <div class="service-icon">📘</div>
+      <h3>Facebook</h3>
+      <a href="https://www.facebook.com/search/top?q=BRAZAH%20Munyalo"
+         target="_blank">
+        BRAZAH Munyalo
+      </a>
+    </div>
+
+  </div>
+</section>
+
+</main>
+
+<div class="brand-watermark">
+
+  <div class="watermark-logo">♛ B</div>
+
+  <h3>BRAZAH BRANDING</h3>
+
+  <p>Be Bold. Be You.</p>
+
+</div>
+
+<footer>
+
+  <p>
+    Powered by <strong>BRAZAH</strong>
+  </p>
+
+  <p>
+    BRAZAH Funeral Management
+  </p>
+
+  <p>
+    © 2026 BRAZAH. All Rights Reserved.
+  </p>
+
+  <p>
+    Be Bold. Be You.
+  </p>
+
+</footer>
 
 </body>
 </html>
