@@ -5,8 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BRAZAH - Organization Login</title>
+
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
@@ -17,6 +19,7 @@ body{
   justify-content:center;
   padding:20px;
 }
+
 .login-box{
   background:white;
   width:100%;
@@ -24,8 +27,10 @@ body{
   padding:30px;
   border-radius:12px;
 }
+
 h2{text-align:center;color:#102b50}
 p{text-align:center;color:#666}
+
 input,button{
   width:100%;
   padding:14px;
@@ -33,111 +38,222 @@ input,button{
   border-radius:6px;
   font-size:16px;
 }
+
 input{border:1px solid #ccc}
+
 button{
   border:0;
   background:#102b50;
   color:white;
   cursor:pointer;
 }
+
 button:disabled{opacity:.6}
-#message{color:#b00020;font-size:14px}
+
+#message{
+  color:#b00020;
+  font-size:14px;
+  line-height:1.5;
+}
 </style>
 </head>
+
 <body>
 
 <div class="login-box">
+
   <h2>BRAZAH FUNERAL MANAGEMENT</h2>
+
   <p>Organization Administrator Login</p>
 
   <form id="loginForm">
-    <input id="email" type="email"
-      placeholder="Email Address" required>
 
-    <input id="password" type="password"
-      placeholder="Password" required>
+    <input
+      id="email"
+      type="email"
+      placeholder="Email Address"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      required
+    >
 
     <button id="loginBtn" type="submit">
       Login
     </button>
+
   </form>
 
   <p id="message"></p>
+
 </div>
 
 <script type="module">
+
 import { auth, db } from "./firebase-config.js";
 
 import {
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-  doc, getDoc
+  doc,
+  getDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
 const loginBtn = document.getElementById("loginBtn");
 
+
 form.addEventListener("submit", async (e) => {
+
   e.preventDefault();
 
   message.textContent = "";
+
   loginBtn.disabled = true;
   loginBtn.textContent = "Please wait...";
 
+  let loginSuccessful = false;
+
   try {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+
+    // STEP 1: AUTHENTICATE USER
 
     const result = await signInWithEmailAndPassword(
-      auth, email, password
+      auth,
+      email,
+      password
     );
 
     const uid = result.user.uid;
 
+
+    // STEP 2: CHECK USER PROFILE
+
     const profileRef = doc(db, "Users", uid);
+
     const profileSnap = await getDoc(profileRef);
 
     if (!profileSnap.exists()) {
-      throw new Error("Organization profile not found.");
+
+      throw new Error(
+        "Organization profile not found. Contact Super Admin."
+      );
+
     }
 
     const profile = profileSnap.data();
+
+
+    // STEP 3: CHECK ADMIN ROLE
 
     if (
       profile.role !== "orgAdmin" ||
       profile.active !== true ||
       !profile.organizationId
     ) {
-      throw new Error("This account is not an active organization administrator.");
+
+      throw new Error(
+        "This account is not an active organization administrator."
+      );
+
     }
+
+
+    // STEP 4: CHECK ORGANIZATION
 
     const organizationRef = doc(
-      db, "organizations", profile.organizationId
+      db,
+      "organizations",
+      profile.organizationId
     );
 
-    const organizationSnap = await getDoc(organizationRef);
+    const organizationSnap = await getDoc(
+      organizationRef
+    );
 
     if (!organizationSnap.exists()) {
-      throw new Error("Organization record not found.");
+
+      throw new Error(
+        "Organization record not found. Contact Super Admin."
+      );
+
     }
 
-    if (organizationSnap.data().status !== "approved") {
-      throw new Error("Your organization has not been approved.");
+    const organization = organizationSnap.data();
+
+
+    // STEP 5: CHECK APPROVAL
+
+    if (organization.status !== "approved") {
+
+      throw new Error(
+        "Your organization has not been approved. Contact Super Admin."
+      );
+
     }
+
+
+    // STEP 6: CHECK SUBSCRIPTION SUSPENSION
+
+    if (organization.subscriptionStatus === "suspended") {
+
+      throw new Error(
+        "ACCESS SUSPENDED: Your organization's subscription has been suspended. Please contact the Super Administrator."
+      );
+
+    }
+
+
+    // STEP 7: ALLOW LOGIN
+
+    loginSuccessful = true;
 
     window.location.href = "org-dashboard.html";
 
+
   } catch (error) {
+
     console.error(error);
-    message.textContent = error.message;
+
+    message.textContent =
+      error.message || "Login failed. Please try again.";
+
+    // Sign out accounts that fail the organization checks.
+    if (auth.currentUser && !loginSuccessful) {
+
+      try {
+        await signOut(auth);
+      } catch (signOutError) {
+        console.error(signOutError);
+      }
+
+    }
+
   } finally {
+
     loginBtn.disabled = false;
     loginBtn.textContent = "Login";
+
   }
+
 });
+
 </script>
 
 </body>
