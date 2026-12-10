@@ -26,7 +26,7 @@ header{
 header h2{margin:0 0 8px}
 
 .container{
- max-width:520px;
+ max-width:680px;
  margin:30px auto;
  padding:20px;
 }
@@ -34,7 +34,7 @@ header h2{margin:0 0 8px}
 .card{
  background:white;
  padding:25px;
- border-radius:12px;
+ border-radius:16px;
  box-shadow:0 3px 15px rgba(0,0,0,.08);
 }
 
@@ -45,32 +45,32 @@ h3{
 
 label{
  display:block;
- margin-top:15px;
+ margin-top:18px;
  font-weight:bold;
 }
 
 input,textarea{
  width:100%;
- padding:13px;
- margin-top:7px;
+ padding:15px;
+ margin-top:8px;
  border:1px solid #ccd3dd;
- border-radius:7px;
- font-size:15px;
+ border-radius:9px;
+ font-size:16px;
 }
 
 textarea{
- min-height:85px;
+ min-height:100px;
  resize:vertical;
 }
 
 button{
  width:100%;
- padding:14px;
- margin-top:18px;
+ padding:15px;
+ margin-top:20px;
  background:#102b50;
  color:white;
  border:0;
- border-radius:7px;
+ border-radius:9px;
  font-size:15px;
  font-weight:bold;
  cursor:pointer;
@@ -83,13 +83,13 @@ button:disabled{
 
 .tabs{
  display:flex;
- gap:8px;
- margin:20px 0;
+ gap:10px;
+ margin:22px 0;
 }
 
 .tabs button{
  margin:0;
- padding:12px 8px;
+ padding:13px 8px;
  font-size:13px;
 }
 
@@ -100,10 +100,11 @@ button:disabled{
 
 .message{
  margin-top:18px;
- padding:12px;
- border-radius:7px;
+ padding:14px;
+ border-radius:8px;
  display:none;
  line-height:1.5;
+ overflow-wrap:anywhere;
 }
 
 .success{
@@ -120,11 +121,11 @@ button:disabled{
 
 .info{
  background:#eaf2ff;
- padding:12px;
- border-radius:7px;
- font-size:13px;
- line-height:1.5;
- margin-top:15px;
+ padding:15px;
+ border-radius:8px;
+ font-size:14px;
+ line-height:1.6;
+ margin-top:20px;
 }
 
 a{
@@ -135,9 +136,15 @@ a{
 
 footer{
  text-align:center;
- padding:20px;
+ padding:25px;
  color:#65748a;
- font-size:13px;
+ font-size:14px;
+}
+
+@media(max-width:500px){
+ .container{padding:12px}
+ .card{padding:20px}
+ .tabs button{font-size:11px}
 }
 </style>
 </head>
@@ -153,11 +160,13 @@ footer{
 <div class="card">
 
 <h3>Welcome</h3>
+
 <p style="text-align:center">
 Choose the service you need below.
 </p>
 
 <div class="tabs">
+
 <button type="button" id="existingTab" class="active">
 EXISTING ORGANIZATION
 </button>
@@ -165,9 +174,10 @@ EXISTING ORGANIZATION
 <button type="button" id="newTab">
 NEW ORGANIZATION
 </button>
+
 </div>
 
-<!-- EXISTING ORGANIZATION REGISTRATION -->
+<!-- EXISTING ORGANIZATION -->
 
 <div id="existingPanel" class="panel active">
 
@@ -283,9 +293,13 @@ BRAZAH BRANDING<br>
 Be Bold. Be You.
 </footer>
 
+
 <script type="module">
 
-// FIREBASE IMPORTS - VERSION 11.6.0
+// ======================================
+// FIREBASE IMPORTS
+// ALL USING VERSION 11.6.0
+// ======================================
 
 import { auth, db } from "./firebase-config.js";
 
@@ -305,14 +319,18 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
+// ======================================
 // CHECK FIREBASE CONNECTION
+// ======================================
 
 if(!auth || !db){
  throw new Error("Firebase connection failed. Check firebase-config.js");
 }
 
 
+// ======================================
 // TABS
+// ======================================
 
 const existingTab=document.getElementById("existingTab");
 const newTab=document.getElementById("newTab");
@@ -341,7 +359,9 @@ newTab.addEventListener("click",()=>{
 });
 
 
+// ======================================
 // MESSAGE FUNCTION
+// ======================================
 
 function showMessage(element,text,type){
 
@@ -351,11 +371,16 @@ function showMessage(element,text,type){
 }
 
 
-// EXISTING ORGANIZATION ADMIN REGISTRATION
+// ======================================
+// EXISTING ORGANIZATION REGISTRATION
+// ======================================
 
 const registerForm=document.getElementById("registerForm");
+
 const registerBtn=document.getElementById("registerBtn");
+
 const registerMessage=document.getElementById("registerMessage");
+
 
 registerForm.addEventListener("submit",async(e)=>{
 
@@ -395,7 +420,7 @@ registerForm.addEventListener("submit",async(e)=>{
  const orgSnapshot=await getDoc(orgRef);
 
  if(!orgSnapshot.exists()){
-  throw new Error("Organization ID was not found. Please request a new organization if you do not have an ID.");
+  throw new Error("Organization ID was not found.");
  }
 
  const orgData=orgSnapshot.data();
@@ -441,11 +466,6 @@ registerForm.addEventListener("submit",async(e)=>{
 
  registerForm.reset();
 
- registerBtn.textContent="REGISTRATION SUBMITTED";
-
-
- // SIGN OUT AFTER REGISTRATION
-
  await signOut(auth);
 
  newUser=null;
@@ -455,15 +475,10 @@ registerForm.addEventListener("submit",async(e)=>{
 
  console.error("Registration error:",error);
 
-
- // CLEAN UP AUTH ACCOUNT IF REQUEST FAILED
-
  if(newUser){
 
   try{
-
    await deleteUser(newUser);
-
   }catch(cleanupError){
 
    console.error("Account cleanup error:",cleanupError);
@@ -475,11 +490,9 @@ registerForm.addEventListener("submit",async(e)=>{
    );
 
    return;
-
   }
 
  }
-
 
  let errorText=error.message;
 
@@ -501,21 +514,19 @@ registerForm.addEventListener("submit",async(e)=>{
 
  showMessage(registerMessage,errorText,"error");
 
-
  }finally{
 
  registerBtn.disabled=false;
-
- if(registerBtn.textContent!=="REGISTRATION SUBMITTED"){
-  registerBtn.textContent="SUBMIT REGISTRATION";
- }
+ registerBtn.textContent="SUBMIT REGISTRATION";
 
  }
 
 });
 
 
+// ======================================
 // NEW ORGANIZATION REQUEST
+// ======================================
 
 const organizationRequestForm=
 document.getElementById("organizationRequestForm");
@@ -556,33 +567,44 @@ organizationRequestForm.addEventListener("submit",async(e)=>{
  }
 
 
- // CREATE FIRESTORE COLLECTION REFERENCE
+ // VERIFY FIRESTORE DATABASE REFERENCE
 
- const requestsCollection=collection(db,"organizationRequests");
+ console.log("Firestore database:",db);
 
-
- // SUBMIT REQUEST TO FIRESTORE
-
- const requestRef=await addDoc(requestsCollection,{
-
-  organizationName:orgName,
-  applicantName:applicantName,
-  phone:phone,
-  email:email,
-  location:location,
-  details:details,
-  status:"pending",
-  createdAt:serverTimestamp()
-
- });
+ console.log("Firebase project:",db.app.options.projectId);
 
 
- console.log("Organization request submitted:",requestRef.id);
+ // CREATE COLLECTION REFERENCE
+
+ const requestsCollection=collection(
+  db,
+  "organizationRequests"
+ );
+
+
+ // SUBMIT REQUEST
+
+ const requestRef=await addDoc(
+  requestsCollection,
+  {
+   organizationName:orgName,
+   applicantName:applicantName,
+   phone:phone,
+   email:email,
+   location:location,
+   details:details,
+   status:"pending",
+   createdAt:serverTimestamp()
+  }
+ );
+
+
+ console.log("Request submitted successfully:",requestRef.id);
 
 
  showMessage(
   requestMessage,
-  "Your new organization request has been submitted successfully. Super Admin will review it. Please contact Super Admin if you need an update.",
+  "Your new organization request has been submitted successfully. Super Admin will review your details.",
   "success"
  );
 
@@ -605,11 +627,9 @@ organizationRequestForm.addEventListener("submit",async(e)=>{
   "error"
  );
 
-
  }finally{
 
  requestBtn.disabled=false;
-
  requestBtn.textContent="SUBMIT NEW ORGANIZATION REQUEST";
 
  }
