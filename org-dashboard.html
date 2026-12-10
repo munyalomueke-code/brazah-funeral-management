@@ -212,7 +212,8 @@ signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-collection,doc,getDoc,getDocs,addDoc,query,where,serverTimestamp
+collection,doc,getDoc,getDocs,addDoc,query,where,
+serverTimestamp,onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const $=id=>document.getElementById(id);
@@ -246,7 +247,11 @@ let memberCache=[];
 let funeralCache=[];
 let contributionCache=[];
 let expenseCache=[];
+let organizationListener=null;
+let accessBlocked=false;
 
+
+// FORMAT MONEY
 function formatMoney(amount){
 return "KSh "+Number(amount||0).toLocaleString("en-KE",{
 minimumFractionDigits:2,
@@ -293,8 +298,93 @@ table.appendChild(tbody);
 return table;
 }
 
+
+// ACCESS CONTROL
+
+async function blockOrganizationAccess(reason){
+
+if(accessBlocked)return;
+
+accessBlocked=true;
+
+if(organizationListener){
+organizationListener();
+organizationListener=null;
+}
+
+document.querySelectorAll("button,input,select,textarea")
+.forEach(element=>element.disabled=true);
+
+document.querySelector(".container").innerHTML=`
+<section class="section" style="text-align:center">
+<h2 style="color:#b42318">ACCESS SUSPENDED</h2>
+<p>${reason}</p>
+<p>Please contact the BRAZAH Super Administrator.</p>
+<button id="blockedLogout">Logout</button>
+</section>
+`;
+
+$("blockedLogout").addEventListener("click",async()=>{
+await signOut(auth);
+window.location.href="org-login.html";
+});
+
+await signOut(auth);
+
+}
+
+
+// LISTEN FOR ORGANIZATION CHANGES
+
+function watchOrganizationStatus(){
+
+if(organizationListener){
+organizationListener();
+}
+
+const organizationRef=doc(db,"organizations",organizationId);
+
+organizationListener=onSnapshot(organizationRef,async(snapshot)=>{
+
+if(!snapshot.exists()){
+await blockOrganizationAccess("Your organization record could not be found.");
+return;
+}
+
+const organization=snapshot.data();
+
+if(organization.status!=="approved"){
+await blockOrganizationAccess("Your organization is no longer approved.");
+return;
+}
+
+if(organization.subscriptionStatus==="suspended"){
+await blockOrganizationAccess(
+"Your organization's subscription has been suspended by the Super Administrator."
+);
+return;
+}
+
+organizationName=organization.name||"Organization";
+$("organizationHeading").textContent=organizationName;
+
+},async(error)=>{
+
+console.error("Organization monitoring error:",error);
+
+await blockOrganizationAccess(
+"Your organization access could not be verified. Please contact the Super Administrator."
+);
+
+});
+
+}
+
+
 // DROPDOWNS
+
 function renderDropdowns(){
+
 funeralSelect.innerHTML='<option value="">Select Funeral</option>';
 expenseFuneral.innerHTML='<option value="">Select Funeral</option>';
 reportFuneral.innerHTML='<option value="">Select Funeral</option>';
@@ -315,26 +405,39 @@ option.value=member.id;
 option.textContent=member.name||"Unknown member";
 memberSelect.appendChild(option);
 });
+
 }
+
 
 // MEMBERS
+
 function renderMembers(){
+
 const tbody=$("memberList");
 tbody.innerHTML="";
+
 memberCache.forEach((member,index)=>{
 const tr=document.createElement("tr");
+
 [index+1,member.name,member.phone,member.memberNumber,member.location]
 .forEach(value=>addText(tr,"td",value||"-"));
+
 tbody.appendChild(tr);
 });
+
 }
 
+
 // FUNERALS
+
 function renderFunerals(){
+
 const tbody=$("funeralList");
 tbody.innerHTML="";
+
 funeralCache.forEach((funeral,index)=>{
 const tr=document.createElement("tr");
+
 [
 index+1,
 funeral.deceasedName,
@@ -343,44 +446,68 @@ funeral.burialDate,
 funeral.burialLocation,
 funeral.reportedBy
 ].forEach(value=>addText(tr,"td",value||"-"));
+
 tbody.appendChild(tr);
 });
+
 }
 
+
 // CONTRIBUTIONS
+
 function renderContributions(){
+
 const tbody=$("contributionList");
 tbody.innerHTML="";
+
 contributionCache.forEach((c,index)=>{
 const tr=document.createElement("tr");
+
 [
 index+1,c.deceasedName,c.memberName,
 formatMoney(c.amount),c.paymentDate,
 c.paymentMethod,c.paymentReference
 ].forEach(value=>addText(tr,"td",value||"-"));
+
 tbody.appendChild(tr);
 });
+
 }
 
+
 // EXPENSES
+
 function renderExpenses(){
+
 const tbody=$("expenseList");
 tbody.innerHTML="";
+
 expenseCache.forEach((x,index)=>{
 const tr=document.createElement("tr");
+
 [
 index+1,x.deceasedName,x.category,
 formatMoney(x.amount),x.expenseDate,
 x.paidTo,x.paymentMethod
 ].forEach(value=>addText(tr,"td",value||"-"));
+
 tbody.appendChild(tr);
 });
+
 }
 
+
 // FINANCIAL SUMMARY
+
 function renderSummary(){
-const collected=contributionCache.reduce((sum,c)=>sum+Number(c.amount||0),0);
-const spent=expenseCache.reduce((sum,x)=>sum+Number(x.amount||0),0);
+
+const collected=contributionCache.reduce(
+(sum,c)=>sum+Number(c.amount||0),0
+);
+
+const spent=expenseCache.reduce(
+(sum,x)=>sum+Number(x.amount||0),0
+);
 
 $("totalMembers").textContent=memberCache.length;
 $("totalFunerals").textContent=funeralCache.length;
@@ -388,10 +515,16 @@ $("totalContributions").textContent=contributionCache.length;
 $("totalCollected").textContent=formatMoney(collected);
 $("totalExpenses").textContent=formatMoney(spent);
 $("organizationBalance").textContent=formatMoney(collected-spent);
+
 }
 
+
 // LOAD DATA
+
 async function loadDashboard(){
+
+if(accessBlocked||!organizationId)return;
+
 const collections=[
 ["members","memberCache"],
 ["funerals","funeralCache"],
@@ -400,6 +533,9 @@ const collections=[
 ];
 
 for(const [collectionName,cacheName] of collections){
+
+if(accessBlocked)return;
+
 const q=query(
 collection(db,collectionName),
 where("organizationId","==",organizationId)
@@ -416,7 +552,10 @@ if(cacheName==="memberCache")memberCache=data;
 if(cacheName==="funeralCache")funeralCache=data;
 if(cacheName==="contributionCache")contributionCache=data;
 if(cacheName==="expenseCache")expenseCache=data;
+
 }
+
+if(accessBlocked)return;
 
 renderDropdowns();
 renderMembers();
@@ -425,554 +564,615 @@ renderContributions();
 renderExpenses();
 renderSummary();
 renderFuneralFinance();
+
 }
+
 
 // FINANCIAL SUMMARY PER FUNERAL
+
 function renderFuneralFinance(){
-  const funeralFinanceList=$("funeralFinanceList");
-  funeralFinanceList.innerHTML="";
 
-  if(funeralCache.length===0){
-    funeralFinanceList.textContent="No funeral records available.";
-    return;
-  }
+const funeralFinanceList=$("funeralFinanceList");
+funeralFinanceList.innerHTML="";
 
-  funeralCache.forEach(funeral=>{
-    const contributions=contributionCache.filter(
-      c=>c.funeralId===funeral.id
-    );
-
-    const expenses=expenseCache.filter(
-      x=>x.funeralId===funeral.id
-    );
-
-    const collected=contributions.reduce(
-      (sum,c)=>sum+Number(c.amount||0),0
-    );
-
-    const spent=expenses.reduce(
-      (sum,x)=>sum+Number(x.amount||0),0
-    );
-
-    const balance=collected-spent;
-
-    const card=document.createElement("div");
-    card.className="finance-card";
-
-    addText(card,"h3",funeral.deceasedName||"Unknown deceased");
-    addText(card,"div","Burial Date: "+(funeral.burialDate||"-"),"small");
-
-    const rows=[
-      ["Total Collections",formatMoney(collected)],
-      ["Total Expenses",formatMoney(spent)],
-      ["Number of Contributions",String(contributions.length)],
-      ["Number of Expenses",String(expenses.length)]
-    ];
-
-    rows.forEach(item=>{
-      const row=document.createElement("div");
-      row.className="finance-row";
-      addText(row,"span",item[0]);
-      addText(row,"strong",item[1]);
-      card.appendChild(row);
-    });
-
-    const balanceText=addText(
-      card,"h3","Balance: "+formatMoney(balance)
-    );
-
-    balanceText.className=balance<0?"negative":"positive";
-    funeralFinanceList.appendChild(card);
-  });
+if(funeralCache.length===0){
+funeralFinanceList.textContent="No funeral records available.";
+return;
 }
 
+funeralCache.forEach(funeral=>{
+
+const contributions=contributionCache.filter(
+c=>c.funeralId===funeral.id
+);
+
+const expenses=expenseCache.filter(
+x=>x.funeralId===funeral.id
+);
+
+const collected=contributions.reduce(
+(sum,c)=>sum+Number(c.amount||0),0
+);
+
+const spent=expenses.reduce(
+(sum,x)=>sum+Number(x.amount||0),0
+);
+
+const balance=collected-spent;
+
+const card=document.createElement("div");
+card.className="finance-card";
+
+addText(card,"h3",funeral.deceasedName||"Unknown deceased");
+addText(card,"div","Burial Date: "+(funeral.burialDate||"-"),"small");
+
+const rows=[
+["Total Collections",formatMoney(collected)],
+["Total Expenses",formatMoney(spent)],
+["Number of Contributions",String(contributions.length)],
+["Number of Expenses",String(expenses.length)]
+];
+
+rows.forEach(item=>{
+const row=document.createElement("div");
+row.className="finance-row";
+addText(row,"span",item[0]);
+addText(row,"strong",item[1]);
+card.appendChild(row);
+});
+
+const balanceText=addText(
+card,"h3","Balance: "+formatMoney(balance)
+);
+
+balanceText.className=balance<0?"negative":"positive";
+funeralFinanceList.appendChild(card);
+
+});
+
+}
+
+
 // GENERATE FINANCIAL REPORT
+
 $("generateReportBtn").addEventListener("click",()=>{
-  const funeralId=reportFuneral.value;
 
-  if(!funeralId){
-    alert("Please select a funeral first.");
-    return;
-  }
+const funeralId=reportFuneral.value;
 
-  const funeral=funeralCache.find(f=>f.id===funeralId);
+if(!funeralId){
+alert("Please select a funeral first.");
+return;
+}
 
-  if(!funeral){
-    alert("Funeral record not found.");
-    return;
-  }
+const funeral=funeralCache.find(f=>f.id===funeralId);
 
-  const contributions=contributionCache.filter(
-    c=>c.funeralId===funeralId
-  );
+if(!funeral){
+alert("Funeral record not found.");
+return;
+}
 
-  const expenses=expenseCache.filter(
-    x=>x.funeralId===funeralId
-  );
+const contributions=contributionCache.filter(
+c=>c.funeralId===funeralId
+);
 
-  const collected=contributions.reduce(
-    (sum,c)=>sum+Number(c.amount||0),0
-  );
+const expenses=expenseCache.filter(
+x=>x.funeralId===funeralId
+);
 
-  const spent=expenses.reduce(
-    (sum,x)=>sum+Number(x.amount||0),0
-  );
+const collected=contributions.reduce(
+(sum,c)=>sum+Number(c.amount||0),0
+);
 
-  const balance=collected-spent;
+const spent=expenses.reduce(
+(sum,x)=>sum+Number(x.amount||0),0
+);
 
-  financialReport.innerHTML="";
+const balance=collected-spent;
 
-  const heading=document.createElement("div");
-  heading.className="report-heading";
+financialReport.innerHTML="";
 
-  addText(heading,"h2","BRAZAH FUNERAL MANAGEMENT");
-  addText(heading,"h3",organizationName);
-  addText(heading,"p","FUNERAL FINANCIAL REPORT");
+const heading=document.createElement("div");
+heading.className="report-heading";
 
-  financialReport.appendChild(heading);
+addText(heading,"h2","BRAZAH FUNERAL MANAGEMENT");
+addText(heading,"h3",organizationName);
+addText(heading,"p","FUNERAL FINANCIAL REPORT");
 
-  const details=document.createElement("div");
+financialReport.appendChild(heading);
 
-  addText(details,"p","Name of Deceased: "+(funeral.deceasedName||"-"));
-  addText(details,"p","Date of Death: "+(funeral.deathDate||"-"));
-  addText(details,"p","Burial Date: "+(funeral.burialDate||"-"));
-  addText(details,"p","Burial Location: "+(funeral.burialLocation||"-"));
-  addText(details,"p","Reported By: "+(funeral.reportedBy||"-"));
-  addText(details,"p","Contact: "+(funeral.reporterPhone||"-"));
+const details=document.createElement("div");
 
-  financialReport.appendChild(details);
+addText(details,"p","Name of Deceased: "+(funeral.deceasedName||"-"));
+addText(details,"p","Date of Death: "+(funeral.deathDate||"-"));
+addText(details,"p","Burial Date: "+(funeral.burialDate||"-"));
+addText(details,"p","Burial Location: "+(funeral.burialLocation||"-"));
+addText(details,"p","Reported By: "+(funeral.reportedBy||"-"));
+addText(details,"p","Contact: "+(funeral.reporterPhone||"-"));
 
-  // FINANCIAL TOTALS
-  const summary=document.createElement("div");
-  summary.className="report-summary";
+financialReport.appendChild(details);
 
-  const summaryItems=[
-    ["TOTAL COLLECTIONS",formatMoney(collected)],
-    ["TOTAL EXPENSES",formatMoney(spent)],
-    ["BALANCE",formatMoney(balance)]
-  ];
+const summary=document.createElement("div");
+summary.className="report-summary";
 
-  summaryItems.forEach(item=>{
-    const box=document.createElement("div");
-    addText(box,"span",item[0]);
-    addText(box,"strong",item[1]);
-    summary.appendChild(box);
-  });
-
-  financialReport.appendChild(summary);
-
-  // CONTRIBUTION TABLE
-  addText(
-    financialReport,
-    "h3",
-    "1. CONTRIBUTION RECORDS",
-    "report-section-title"
-  );
-
-  const contributionRows=contributions.map((c,index)=>[
-    index+1,
-    c.memberName||"-",
-    c.paymentDate||"-",
-    c.paymentMethod||"-",
-    c.paymentReference||"-",
-    formatMoney(c.amount)
-  ]);
-
-  financialReport.appendChild(createTable(
-    ["No.","Member Name","Date","Method","Reference","Amount"],
-    contributionRows
-  ));
-
-  const contributionTotal=document.createElement("p");
-  contributionTotal.className="report-total";
-  contributionTotal.textContent=
-    "TOTAL CONTRIBUTIONS: "+formatMoney(collected);
-
-  financialReport.appendChild(contributionTotal);
-
-  // EXPENSE TABLE
-  addText(
-    financialReport,
-    "h3",
-    "2. EXPENSE RECORDS",
-    "report-section-title"
-  );
-
-  const expenseRows=expenses.map((x,index)=>[
-    index+1,
-    x.category||"-",
-    x.expenseDate||"-",
-    x.paidTo||"-",
-    x.paymentMethod||"-",
-    x.paymentReference||"-",
-    formatMoney(x.amount)
-  ]);
-
-  financialReport.appendChild(createTable(
-    ["No.","Category","Date","Paid To","Method","Reference","Amount"],
-    expenseRows
-  ));
-
-  const expenseTotal=document.createElement("p");
-  expenseTotal.className="report-total";
-  expenseTotal.textContent=
-    "TOTAL EXPENSES: "+formatMoney(spent);
-
-  financialReport.appendChild(expenseTotal);
-
-  // FINAL BALANCE
-  const finalBalance=document.createElement("div");
-  finalBalance.className="finance-card";
-
-  addText(finalBalance,"h3","FINANCIAL STATEMENT");
-  addText(finalBalance,"p","Total Collections: "+formatMoney(collected));
-  addText(finalBalance,"p","Total Expenses: "+formatMoney(spent));
-
-  const finalText=addText(
-    finalBalance,
-    "h2",
-    "FINAL BALANCE: "+formatMoney(balance)
-  );
-
-  finalText.className=balance<0?"negative":"positive";
-
-  financialReport.appendChild(finalBalance);
-
-  // SIGNATURES
-  const signatures=document.createElement("div");
-  signatures.style.marginTop="45px";
-
-  addText(signatures,"p","Prepared By: ______________________________");
-  addText(signatures,"p","Treasurer: _________________________________");
-  addText(signatures,"p","Chairperson: _______________________________");
-  addText(signatures,"p","Date: _____________________________________");
-
-  financialReport.appendChild(signatures);
-
-  addText(
-    financialReport,
-    "p",
-    "Generated by BRAZAH Funeral Management"
-  );
-
-  printReportBtn.style.display="block";
+[
+["TOTAL COLLECTIONS",formatMoney(collected)],
+["TOTAL EXPENSES",formatMoney(spent)],
+["BALANCE",formatMoney(balance)]
+].forEach(item=>{
+const box=document.createElement("div");
+addText(box,"span",item[0]);
+addText(box,"strong",item[1]);
+summary.appendChild(box);
 });
 
-// PRINT / SAVE AS PDF
+financialReport.appendChild(summary);
+
+addText(
+financialReport,"h3","1. CONTRIBUTION RECORDS","report-section-title"
+);
+
+const contributionRows=contributions.map((c,index)=>[
+index+1,
+c.memberName||"-",
+c.paymentDate||"-",
+c.paymentMethod||"-",
+c.paymentReference||"-",
+formatMoney(c.amount)
+]);
+
+financialReport.appendChild(createTable(
+["No.","Member Name","Date","Method","Reference","Amount"],
+contributionRows
+));
+
+const contributionTotal=document.createElement("p");
+contributionTotal.className="report-total";
+contributionTotal.textContent="TOTAL CONTRIBUTIONS: "+formatMoney(collected);
+financialReport.appendChild(contributionTotal);
+
+addText(
+financialReport,"h3","2. EXPENSE RECORDS","report-section-title"
+);
+
+const expenseRows=expenses.map((x,index)=>[
+index+1,
+x.category||"-",
+x.expenseDate||"-",
+x.paidTo||"-",
+x.paymentMethod||"-",
+x.paymentReference||"-",
+formatMoney(x.amount)
+]);
+
+financialReport.appendChild(createTable(
+["No.","Category","Date","Paid To","Method","Reference","Amount"],
+expenseRows
+));
+
+const expenseTotal=document.createElement("p");
+expenseTotal.className="report-total";
+expenseTotal.textContent="TOTAL EXPENSES: "+formatMoney(spent);
+financialReport.appendChild(expenseTotal);
+
+const finalBalance=document.createElement("div");
+finalBalance.className="finance-card";
+
+addText(finalBalance,"h3","FINANCIAL STATEMENT");
+addText(finalBalance,"p","Total Collections: "+formatMoney(collected));
+addText(finalBalance,"p","Total Expenses: "+formatMoney(spent));
+
+const finalText=addText(
+finalBalance,"h2","FINAL BALANCE: "+formatMoney(balance)
+);
+
+finalText.className=balance<0?"negative":"positive";
+financialReport.appendChild(finalBalance);
+
+const signatures=document.createElement("div");
+signatures.style.marginTop="45px";
+
+addText(signatures,"p","Prepared By: ______________________________");
+addText(signatures,"p","Treasurer: _________________________________");
+addText(signatures,"p","Chairperson: _______________________________");
+addText(signatures,"p","Date: _____________________________________");
+
+financialReport.appendChild(signatures);
+
+addText(
+financialReport,"p","Generated by BRAZAH Funeral Management"
+);
+
+printReportBtn.style.display="block";
+
+});
+
+
+// PRINT / SAVE PDF
+
 printReportBtn.addEventListener("click",()=>{
-  if(!reportFuneral.value||!financialReport.innerHTML){
-    alert("Generate a financial report first.");
-    return;
-  }
 
-  document.body.classList.add("print-report");
-  window.print();
+if(!reportFuneral.value||!financialReport.innerHTML){
+alert("Generate a financial report first.");
+return;
+}
+
+document.body.classList.add("print-report");
+window.print();
+
 });
 
-// RESTORE DASHBOARD AFTER PRINTING
 window.addEventListener("afterprint",()=>{
-  document.body.classList.remove("print-report");
+document.body.classList.remove("print-report");
 });
+
 
 // SAVE MEMBER
+
 memberForm.addEventListener("submit",async(e)=>{
-  e.preventDefault();
 
-  if(!organizationId){
-    message.textContent="Organization not loaded.";
-    return;
-  }
+e.preventDefault();
 
-  saveBtn.disabled=true;
-  saveBtn.textContent="Saving...";
+if(!organizationId||accessBlocked){
+message.textContent="Organization access is unavailable.";
+return;
+}
 
-  try{
-    await addDoc(collection(db,"members"),{
-      organizationId,
-      name:$("memberName").value.trim(),
-      phone:$("memberPhone").value.trim(),
-      memberNumber:$("memberNumber").value.trim(),
-      location:$("memberLocation").value.trim(),
-      createdAt:serverTimestamp()
-    });
+saveBtn.disabled=true;
+saveBtn.textContent="Saving...";
 
-    memberForm.reset();
-    message.style.color="green";
-    message.textContent="Member registered successfully.";
+try{
 
-    await loadDashboard();
-
-  }catch(error){
-    console.error(error);
-    message.style.color="red";
-    message.textContent="Error: "+error.message;
-
-  }finally{
-    saveBtn.disabled=false;
-    saveBtn.textContent="Save Member";
-  }
+await addDoc(collection(db,"members"),{
+organizationId,
+name:$("memberName").value.trim(),
+phone:$("memberPhone").value.trim(),
+memberNumber:$("memberNumber").value.trim(),
+location:$("memberLocation").value.trim(),
+createdAt:serverTimestamp()
 });
+
+memberForm.reset();
+message.style.color="green";
+message.textContent="Member registered successfully.";
+
+await loadDashboard();
+
+}catch(error){
+
+console.error(error);
+message.style.color="red";
+message.textContent="Error: "+error.message;
+
+}finally{
+
+saveBtn.disabled=false;
+saveBtn.textContent="Save Member";
+
+}
+
+});
+
 
 // SAVE FUNERAL
+
 funeralForm.addEventListener("submit",async(e)=>{
-  e.preventDefault();
 
-  if(!organizationId){
-    funeralMessage.textContent="Organization not loaded.";
-    return;
-  }
+e.preventDefault();
 
-  const deathDate=$("deathDate").value;
-  const burialDate=$("burialDate").value;
+if(!organizationId||accessBlocked){
+funeralMessage.textContent="Organization access is unavailable.";
+return;
+}
 
-  if(deathDate&&burialDate&&burialDate<deathDate){
-    funeralMessage.textContent=
-      "Burial date cannot be earlier than death date.";
-    return;
-  }
+const deathDate=$("deathDate").value;
+const burialDate=$("burialDate").value;
 
-  funeralSaveBtn.disabled=true;
-  funeralSaveBtn.textContent="Saving...";
+if(deathDate&&burialDate&&burialDate<deathDate){
+funeralMessage.textContent="Burial date cannot be earlier than death date.";
+return;
+}
 
-  try{
-    await addDoc(collection(db,"funerals"),{
-      organizationId,
-      deceasedName:$("deceasedName").value.trim(),
-      deathDate,
-      burialDate,
-      burialLocation:$("burialLocation").value.trim(),
-      reportedBy:$("reportedBy").value.trim(),
-      reporterPhone:$("reporterPhone").value.trim(),
-      createdAt:serverTimestamp()
-    });
+funeralSaveBtn.disabled=true;
+funeralSaveBtn.textContent="Saving...";
 
-    funeralForm.reset();
-    funeralMessage.style.color="green";
-    funeralMessage.textContent="Funeral record saved successfully.";
+try{
 
-    await loadDashboard();
-
-  }catch(error){
-    console.error(error);
-    funeralMessage.style.color="red";
-    funeralMessage.textContent="Error: "+error.message;
-
-  }finally{
-    funeralSaveBtn.disabled=false;
-    funeralSaveBtn.textContent="Save Funeral";
-  }
+await addDoc(collection(db,"funerals"),{
+organizationId,
+deceasedName:$("deceasedName").value.trim(),
+deathDate,
+burialDate,
+burialLocation:$("burialLocation").value.trim(),
+reportedBy:$("reportedBy").value.trim(),
+reporterPhone:$("reporterPhone").value.trim(),
+createdAt:serverTimestamp()
 });
+
+funeralForm.reset();
+funeralMessage.style.color="green";
+funeralMessage.textContent="Funeral record saved successfully.";
+
+await loadDashboard();
+
+}catch(error){
+
+console.error(error);
+funeralMessage.style.color="red";
+funeralMessage.textContent="Error: "+error.message;
+
+}finally{
+
+funeralSaveBtn.disabled=false;
+funeralSaveBtn.textContent="Save Funeral";
+
+}
+
+});
+
 
 // SAVE CONTRIBUTION
+
 contributionForm.addEventListener("submit",async(e)=>{
-  e.preventDefault();
 
-  if(!organizationId){
-    contributionMessage.textContent="Organization not loaded.";
-    return;
-  }
+e.preventDefault();
 
-  const funeralId=$("contributionFuneral").value;
-  const memberId=$("contributionMember").value;
-  const amount=Number($("contributionAmount").value);
-  const paymentDate=$("paymentDate").value;
-  const paymentMethod=$("paymentMethod").value;
+if(!organizationId||accessBlocked){
+contributionMessage.textContent="Organization access is unavailable.";
+return;
+}
 
-  if(!funeralId||!memberId){
-    contributionMessage.textContent=
-      "Select a funeral and a member.";
-    return;
-  }
+const funeralId=$("contributionFuneral").value;
+const memberId=$("contributionMember").value;
+const amount=Number($("contributionAmount").value);
+const paymentDate=$("paymentDate").value;
+const paymentMethod=$("paymentMethod").value;
 
-  if(!Number.isFinite(amount)||amount<=0){
-    contributionMessage.textContent="Enter a valid amount.";
-    return;
-  }
+if(!funeralId||!memberId){
+contributionMessage.textContent="Select a funeral and a member.";
+return;
+}
 
-  const selectedFuneral=funeralCache.find(f=>f.id===funeralId);
-  const selectedMember=memberCache.find(m=>m.id===memberId);
+if(!Number.isFinite(amount)||amount<=0){
+contributionMessage.textContent="Enter a valid amount.";
+return;
+}
 
-  if(!selectedFuneral||!selectedMember){
-    contributionMessage.textContent=
-      "Selected record not found. Refresh and try again.";
-    return;
-  }
+const selectedFuneral=funeralCache.find(f=>f.id===funeralId);
+const selectedMember=memberCache.find(m=>m.id===memberId);
 
-  contributionSaveBtn.disabled=true;
-  contributionSaveBtn.textContent="Saving...";
+if(!selectedFuneral||!selectedMember){
+contributionMessage.textContent="Selected record not found. Refresh and try again.";
+return;
+}
 
-  try{
-    await addDoc(collection(db,"contributions"),{
-      organizationId,
-      funeralId,
-      deceasedName:selectedFuneral.deceasedName||"",
-      memberId,
-      memberName:selectedMember.name||"",
-      amount,
-      paymentDate,
-      paymentMethod,
-      paymentReference:$("paymentReference").value.trim(),
-      notes:$("contributionNotes").value.trim(),
-      createdAt:serverTimestamp()
-    });
+contributionSaveBtn.disabled=true;
+contributionSaveBtn.textContent="Saving...";
 
-    contributionForm.reset();
-    contributionMessage.style.color="green";
-    contributionMessage.textContent=
-      "Contribution recorded successfully.";
+try{
 
-    await loadDashboard();
-
-  }catch(error){
-    console.error(error);
-    contributionMessage.style.color="red";
-    contributionMessage.textContent="Error: "+error.message;
-
-  }finally{
-    contributionSaveBtn.disabled=false;
-    contributionSaveBtn.textContent="Save Contribution";
-  }
+await addDoc(collection(db,"contributions"),{
+organizationId,
+funeralId,
+deceasedName:selectedFuneral.deceasedName||"",
+memberId,
+memberName:selectedMember.name||"",
+amount,
+paymentDate,
+paymentMethod,
+paymentReference:$("paymentReference").value.trim(),
+notes:$("contributionNotes").value.trim(),
+createdAt:serverTimestamp()
 });
+
+contributionForm.reset();
+contributionMessage.style.color="green";
+contributionMessage.textContent="Contribution recorded successfully.";
+
+await loadDashboard();
+
+}catch(error){
+
+console.error(error);
+contributionMessage.style.color="red";
+contributionMessage.textContent="Error: "+error.message;
+
+}finally{
+
+contributionSaveBtn.disabled=false;
+contributionSaveBtn.textContent="Save Contribution";
+
+}
+
+});
+
 
 // SAVE EXPENSE
+
 expenseForm.addEventListener("submit",async(e)=>{
-  e.preventDefault();
 
-  if(!organizationId){
-    expenseMessage.textContent="Organization not loaded.";
-    return;
-  }
+e.preventDefault();
 
-  const funeralId=$("expenseFuneral").value;
-  const category=$("expenseCategory").value.trim();
-  const amount=Number($("expenseAmount").value);
-  const expenseDate=$("expenseDate").value;
-  const paymentMethod=$("expenseMethod").value;
+if(!organizationId||accessBlocked){
+expenseMessage.textContent="Organization access is unavailable.";
+return;
+}
 
-  if(!funeralId||!category||!expenseDate||!paymentMethod){
-    expenseMessage.textContent=
-      "Please complete all required fields.";
-    return;
-  }
+const funeralId=$("expenseFuneral").value;
+const category=$("expenseCategory").value.trim();
+const amount=Number($("expenseAmount").value);
+const expenseDate=$("expenseDate").value;
+const paymentMethod=$("expenseMethod").value;
 
-  if(!Number.isFinite(amount)||amount<=0){
-    expenseMessage.textContent="Enter a valid amount.";
-    return;
-  }
+if(!funeralId||!category||!expenseDate||!paymentMethod){
+expenseMessage.textContent="Please complete all required fields.";
+return;
+}
 
-  const selectedFuneral=funeralCache.find(f=>f.id===funeralId);
+if(!Number.isFinite(amount)||amount<=0){
+expenseMessage.textContent="Enter a valid amount.";
+return;
+}
 
-  if(!selectedFuneral){
-    expenseMessage.textContent="Selected funeral was not found.";
-    return;
-  }
+const selectedFuneral=funeralCache.find(f=>f.id===funeralId);
 
-  expenseSaveBtn.disabled=true;
-  expenseSaveBtn.textContent="Saving...";
+if(!selectedFuneral){
+expenseMessage.textContent="Selected funeral was not found.";
+return;
+}
 
-  try{
-    await addDoc(collection(db,"expenses"),{
-      organizationId,
-      funeralId,
-      deceasedName:selectedFuneral.deceasedName||"",
-      category,
-      amount,
-      expenseDate,
-      paidTo:$("expensePaidTo").value.trim(),
-      paymentMethod,
-      paymentReference:$("expenseReference").value.trim(),
-      notes:$("expenseNotes").value.trim(),
-      createdAt:serverTimestamp()
-    });
+expenseSaveBtn.disabled=true;
+expenseSaveBtn.textContent="Saving...";
 
-    expenseForm.reset();
-    expenseMessage.style.color="green";
-    expenseMessage.textContent="Expense recorded successfully.";
+try{
 
-    await loadDashboard();
-
-  }catch(error){
-    console.error(error);
-    expenseMessage.style.color="red";
-    expenseMessage.textContent="Error: "+error.message;
-
-  }finally{
-    expenseSaveBtn.disabled=false;
-    expenseSaveBtn.textContent="Save Expense";
-  }
+await addDoc(collection(db,"expenses"),{
+organizationId,
+funeralId,
+deceasedName:selectedFuneral.deceasedName||"",
+category,
+amount,
+expenseDate,
+paidTo:$("expensePaidTo").value.trim(),
+paymentMethod,
+paymentReference:$("expenseReference").value.trim(),
+notes:$("expenseNotes").value.trim(),
+createdAt:serverTimestamp()
 });
+
+expenseForm.reset();
+expenseMessage.style.color="green";
+expenseMessage.textContent="Expense recorded successfully.";
+
+await loadDashboard();
+
+}catch(error){
+
+console.error(error);
+expenseMessage.style.color="red";
+expenseMessage.textContent="Error: "+error.message;
+
+}finally{
+
+expenseSaveBtn.disabled=false;
+expenseSaveBtn.textContent="Save Expense";
+
+}
+
+});
+
 
 // LOGOUT
+
 $("logoutBtn").addEventListener("click",async()=>{
-  try{
-    await signOut(auth);
-    window.location.href="org-login.html";
-  }catch(error){
-    alert("Logout failed: "+error.message);
-  }
+
+try{
+
+if(organizationListener){
+organizationListener();
+organizationListener=null;
+}
+
+await signOut(auth);
+window.location.href="org-login.html";
+
+}catch(error){
+
+alert("Logout failed: "+error.message);
+
+}
+
 });
 
+
 // CHECK ORGANIZATION ADMIN
+
 onAuthStateChanged(auth,async(user)=>{
-  if(!user){
-    window.location.href="org-login.html";
-    return;
-  }
 
-  try{
-    const userSnapshot=await getDoc(doc(db,"Users",user.uid));
+if(!user){
+window.location.href="org-login.html";
+return;
+}
 
-    if(!userSnapshot.exists()){
-      alert("User profile not found.");
-      await signOut(auth);
-      window.location.href="org-login.html";
-      return;
-    }
+try{
 
-    const profile=userSnapshot.data();
+const userSnapshot=await getDoc(doc(db,"Users",user.uid));
 
-    if(
-      profile.role!=="orgAdmin"||
-      profile.active!==true||
-      !profile.organizationId
-    ){
-      alert("Access denied. Organization administrator account required.");
-      await signOut(auth);
-      window.location.href="org-login.html";
-      return;
-    }
+if(!userSnapshot.exists()){
+alert("User profile not found.");
+await signOut(auth);
+window.location.href="org-login.html";
+return;
+}
 
-    organizationId=profile.organizationId;
+const profile=userSnapshot.data();
 
-    const organizationSnapshot=await getDoc(
-      doc(db,"organizations",organizationId)
-    );
+if(
+profile.role!=="orgAdmin"||
+profile.active!==true||
+!profile.organizationId
+){
 
-    if(!organizationSnapshot.exists()){
-      alert("Organization record not found.");
-      await signOut(auth);
-      window.location.href="org-login.html";
-      return;
-    }
+alert("Access denied. Organization administrator account required.");
+await signOut(auth);
+window.location.href="org-login.html";
+return;
 
-    const organization=organizationSnapshot.data();
+}
 
-    if(organization.status!=="approved"){
-      alert("Your organization has not been approved.");
-      await signOut(auth);
-      window.location.href="org-login.html";
-      return;
-    }
+organizationId=profile.organizationId;
 
-    organizationName=organization.name||"Organization";
-    $("organizationHeading").textContent=organizationName;
+const organizationSnapshot=await getDoc(
+doc(db,"organizations",organizationId)
+);
 
-    await loadDashboard();
+if(!organizationSnapshot.exists()){
+alert("Organization record not found.");
+await signOut(auth);
+window.location.href="org-login.html";
+return;
+}
 
-  }catch(error){
-    console.error(error);
-    alert("Dashboard error: "+error.message);
-  }
+const organization=organizationSnapshot.data();
+
+if(organization.status!=="approved"){
+alert("Your organization has not been approved.");
+await signOut(auth);
+window.location.href="org-login.html";
+return;
+}
+
+
+// CHECK SUBSCRIPTION STATUS
+
+if(organization.subscriptionStatus==="suspended"){
+
+alert(
+"ACCESS SUSPENDED: Your organization's subscription has been suspended. Please contact the Super Administrator."
+);
+
+await signOut(auth);
+window.location.href="org-login.html";
+return;
+
+}
+
+
+// START LIVE ORGANIZATION MONITORING
+
+organizationName=organization.name||"Organization";
+$("organizationHeading").textContent=organizationName;
+
+watchOrganizationStatus();
+
+await loadDashboard();
+
+}catch(error){
+
+console.error(error);
+alert("Dashboard error: "+error.message);
+
+}
+
 });
 
 </script>
