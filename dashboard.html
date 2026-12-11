@@ -7,46 +7,125 @@
 <title>BRAZAH Funeral Management - Super Admin</title>
 
 <style>
+:root{
+  --navy:#102744;
+  --gold:#d4a017;
+  --gold-light:#f5d77a;
+  --white:#fff;
+  --bg:#f5f6fa;
+  --text:#26364a;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f4f8;color:#24344d}
-header{background:#102b50;color:white;padding:20px}
-header h2{margin:0 0 6px}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header{
+  background:var(--navy);
+  color:white;
+  padding:20px;
+  border-bottom:4px solid var(--gold);
+}
+header h2{margin:0 0 6px;color:var(--gold-light)}
 header p{margin:5px 0}
 .container{max-width:1200px;margin:auto;padding:18px}
-.section{background:white;padding:18px;margin-bottom:20px;border-radius:10px;box-shadow:0 2px 8px #00000010}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.stat{background:white;padding:18px;border-radius:10px;box-shadow:0 2px 8px #00000010}
-.stat h3{margin:0;color:#102b50;font-size:25px}
+.section,.stat{
+  background:white;
+  padding:18px;
+  margin-bottom:20px;
+  border-radius:10px;
+  box-shadow:0 2px 8px #00000010;
+}
+.section h2{color:var(--navy)}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+  margin-bottom:20px;
+}
+.stat h3{margin:0;color:var(--navy);font-size:25px}
 .stat p{margin:8px 0 0;color:#64748b}
-input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccd4df;font-size:15px}
-button{border:none;background:#174b7a;color:white;cursor:pointer;font-weight:bold}
+input,button{
+  width:100%;
+  padding:12px;
+  margin:6px 0;
+  border-radius:6px;
+  border:1px solid #ccd4df;
+  font-size:15px;
+}
+button{
+  border:none;
+  background:var(--navy);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:hover{opacity:.9}
-.logout{background:#b42318;width:auto;float:right}
+.logout{
+  background:#b42318;
+  width:auto;
+  float:right;
+}
 .approve,.reactivate{background:#16834a}
 .reject,.suspend{background:#b42318}
 .payment{background:#087e8b}
 .search{margin-bottom:12px}
-.card{border:1px solid #dce3ec;border-radius:8px;padding:15px;margin:12px 0;background:#fff}
-.card h3{margin-top:0;color:#102b50}
+.card{
+  border:1px solid #dce3ec;
+  border-radius:8px;
+  padding:15px;
+  margin:12px 0;
+  background:white;
+}
+.card h3{margin-top:0;color:var(--navy)}
 .card p{margin:7px 0;overflow-wrap:anywhere}
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.actions{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:8px;
+  margin-top:12px;
+}
 .actions button{margin:0}
-.status{display:inline-block;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold}
-.pending{background:#fff1c2;color:#805500}
-.approved{background:#d8f5e3;color:#126b38}
-.rejected{background:#fee2e2;color:#991b1b}
-.subscription-active{background:#d8f5e3;color:#126b38}
-.subscription-suspended{background:#fee2e2;color:#991b1b}
-.subscription-overdue{background:#fff1c2;color:#805500}
+.status{
+  display:inline-block;
+  padding:5px 9px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:bold;
+}
+.pending,.subscription-overdue{background:#fff1c2;color:#805500}
+.approved,.subscription-active{background:#d8f5e3;color:#126b38}
+.rejected,.subscription-suspended{background:#fee2e2;color:#991b1b}
 .message{margin-top:10px;font-weight:bold}
 .empty{color:#64748b;padding:12px}
 hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
-.admin-box{background:#f1f6fb;padding:12px;border-radius:7px;margin-top:12px}
-.admin-box strong{color:#102b50}
+.admin-box{
+  background:#f1f6fb;
+  padding:12px;
+  border-radius:7px;
+  margin-top:12px;
+}
+.admin-box strong{color:var(--navy)}
+.fee-box{
+  background:#fff8e6;
+  border:1px solid var(--gold);
+  border-radius:8px;
+  padding:16px;
+  margin:12px 0;
+}
+.fee-box h2{color:#9a7000;margin:5px 0}
+.brand{
+  text-align:center;
+  padding:20px;
+  color:var(--navy);
+}
+.brand strong{color:#a77b00}
 @media(max-width:600px){
- .container{padding:10px}
- .section{padding:14px}
+  .container{padding:10px}
+  .section{padding:14px}
 }
 </style>
 </head>
@@ -54,84 +133,95 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 <body>
 
 <header>
-<button class="logout" id="logoutBtn">Logout</button>
-<h2>BRAZAH FUNERAL MANAGEMENT</h2>
-<p>Super Administrator Control Panel</p>
-<p id="adminStatus">Checking administrator...</p>
-<div style="clear:both"></div>
+  <button class="logout" id="logoutBtn">Logout</button>
+  <h2>♛ BRAZAH FUNERAL MANAGEMENT</h2>
+  <p>Super Administrator Control Panel</p>
+  <p id="adminStatus">Checking administrator...</p>
+  <div style="clear:both"></div>
 </header>
 
 <div class="container">
 
-<div class="stats">
- <div class="stat"><h3 id="orgCount">0</h3><p>Organizations</p></div>
- <div class="stat"><h3 id="memberCount">0</h3><p>Members</p></div>
- <div class="stat"><h3 id="funeralCount">0</h3><p>Funeral Records</p></div>
- <div class="stat"><h3 id="subscriptionCount">0</h3><p>Subscription Records</p></div>
- <div class="stat"><h3 id="requestCount">0</h3><p>Pending Admin Requests</p></div>
- <div class="stat"><h3 id="newOrgRequestCount">0</h3><p>Pending New Organization Requests</p></div>
+  <div class="stats">
+    <div class="stat"><h3 id="orgCount">0</h3><p>Organizations</p></div>
+    <div class="stat"><h3 id="memberCount">0</h3><p>Members</p></div>
+    <div class="stat"><h3 id="funeralCount">0</h3><p>Funeral Records</p></div>
+    <div class="stat"><h3 id="subscriptionCount">0</h3><p>Subscription Records</p></div>
+    <div class="stat"><h3 id="requestCount">0</h3><p>Pending Admin Requests</p></div>
+    <div class="stat"><h3 id="newOrgRequestCount">0</h3><p>Pending Organization Requests</p></div>
+  </div>
+
+  <div class="section">
+    <h2>Subscription Management</h2>
+    <div class="fee-box">
+      <p>Monthly subscription fee per organization:</p>
+      <h2>KSh 1,000</h2>
+      <p>Subscription period: One month</p>
+      <p>Grace period: 7 days</p>
+    </div>
+    <p>Payments are recorded manually by Super Admin after verifying receipt.</p>
+    <p>Suspension and reactivation are controlled by Super Admin.</p>
+  </div>
+
+  <div class="section">
+    <h2>Register New Organization</h2>
+    <form id="organizationForm">
+      <input id="orgName" placeholder="Organization Name" required>
+      <input id="registrationNumber" placeholder="Registration Number" required>
+      <input id="contactPerson" placeholder="Contact Person" required>
+      <input id="phone" placeholder="Phone Number" required>
+      <input id="orgEmail" type="email" placeholder="Email Address">
+      <input id="location" placeholder="Organization Location" required>
+      <button type="submit" id="registerBtn">Register Organization</button>
+    </form>
+    <p id="formMessage" class="message"></p>
+  </div>
+
+  <div class="section">
+    <h2>New Organization Requests</h2>
+    <p>Review applications submitted by organizations.</p>
+    <div id="newOrganizationRequestList">
+      <p class="empty">Loading requests...</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Organization Admin Registration Requests</h2>
+    <p>Review applications before approving an Organization Admin.</p>
+    <div id="registrationRequestList">
+      <p class="empty">Loading registration requests...</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Organization Approvals</h2>
+    <p>Approve or reject pending organizations.</p>
+    <div id="pendingList">
+      <p class="empty">Loading...</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>All Organizations</h2>
+    <input class="search" id="searchOrg" placeholder="Search organization...">
+    <div id="organizationList">
+      <p class="empty">Loading organizations...</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Platform Management</h2>
+    <p>BRAZAH Funeral Management</p>
+    <p>Multi-Organization Funeral Management System</p>
+    <p>Monthly subscription: <strong>KSh 1,000</strong></p>
+    <p>Powered by BRAZAH BRANDING — Be Bold. Be You.</p>
+  </div>
+
 </div>
 
-<div class="section">
-<h2>Register New Organization</h2>
-
-<form id="organizationForm">
-<input id="orgName" placeholder="Organization Name" required>
-<input id="registrationNumber" placeholder="Registration Number" required>
-<input id="contactPerson" placeholder="Contact Person" required>
-<input id="phone" placeholder="Phone Number" required>
-<input id="orgEmail" type="email" placeholder="Email Address">
-<input id="location" placeholder="Organization Location" required>
-<button type="submit" id="registerBtn">Register Organization</button>
-</form>
-
-<p id="formMessage" class="message"></p>
-</div>
-
-<!-- NEW ORGANIZATION REQUESTS -->
-<div class="section">
-<h2>New Organization Requests</h2>
-<p>Review applications submitted by organizations before approving them.</p>
-<div id="newOrganizationRequestList">
-<p class="empty">Loading new organization requests...</p>
-</div>
-</div>
-
-<!-- ORGANIZATION ADMIN REQUESTS -->
-<div class="section">
-<h2>Organization Admin Registration Requests</h2>
-<p>Review every application before approving an Organization Admin account.</p>
-<div id="registrationRequestList">
-<p class="empty">Loading registration requests...</p>
-</div>
-</div>
-
-<div class="section">
-<h2>Organization Approvals</h2>
-<p>Pending organizations can be approved or rejected. Rejected organizations can also be approved again.</p>
-<div id="pendingList"><p class="empty">Loading...</p></div>
-</div>
-
-<div class="section">
-<h2>All Organizations</h2>
-<input class="search" id="searchOrg" placeholder="Search organization...">
-<div id="organizationList"><p class="empty">Loading organizations...</p></div>
-</div>
-
-<div class="section">
-<h2>Subscription Management</h2>
-<p>Monthly subscription fee: <strong>KSh 1,500 per organization</strong></p>
-<p>Payment is recorded manually by the Super Admin after confirming receipt.</p>
-<p>Grace period: 7 days. Suspension is currently controlled manually by the Super Admin.</p>
-</div>
-
-<div class="section">
-<h2>Platform Management</h2>
-<p>BRAZAH Funeral Management</p>
-<p>Multi-Organization Funeral Management System</p>
-<p>Subscription: KSh 1,500 monthly</p>
-</div>
-
+<div class="brand">
+  <strong>♛ B — BRAZAH BRANDING</strong>
+  <p>Be Bold. Be You.</p>
 </div>
 
 <script type="module">
@@ -139,24 +229,26 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 import {auth,db} from "./firebase-config.js";
 
 import {
- onAuthStateChanged,
- signOut
+  onAuthStateChanged,
+  signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
- doc,
- collection,
- getDoc,
- getDocs,
- getCountFromServer,
- addDoc,
- updateDoc,
- setDoc,
- serverTimestamp,
- runTransaction
+  doc,
+  collection,
+  getDoc,
+  getDocs,
+  getCountFromServer,
+  addDoc,
+  updateDoc,
+  setDoc,
+  serverTimestamp,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const SUPER_ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
+const MONTHLY_FEE=1000;
+const GRACE_DAYS=7;
 
 const organizationForm=document.getElementById("organizationForm");
 const formMessage=document.getElementById("formMessage");
@@ -177,51 +269,48 @@ let currentAdmin=null;
 
 onAuthStateChanged(auth,async(user)=>{
 
- if(!user){
-  window.location.href="login.html";
-  return;
- }
-
- if(user.uid!==SUPER_ADMIN_UID){
-  alert("Access denied. Super Admin only.");
-  await signOut(auth);
-  window.location.href="login.html";
-  return;
- }
-
- try{
-
-  const profileSnap=await getDoc(doc(db,"Users",user.uid));
-
-  if(!profileSnap.exists()){
-   alert("Super Admin profile not found.");
-   await signOut(auth);
-   window.location.href="login.html";
-   return;
+  if(!user){
+    window.location.href="login.html";
+    return;
   }
 
-  const profile=profileSnap.data();
-
-  if(profile.role!=="superAdmin" || profile.active!==true){
-   alert("Your Super Admin account is not active.");
-   await signOut(auth);
-   window.location.href="login.html";
-   return;
+  if(user.uid!==SUPER_ADMIN_UID){
+    alert("Access denied. Super Admin only.");
+    await signOut(auth);
+    window.location.href="login.html";
+    return;
   }
 
-  currentAdmin=user;
+  try{
 
-  document.getElementById("adminStatus").textContent=
-   "Logged in as Super Administrator";
+    const profileSnap=await getDoc(doc(db,"Users",user.uid));
 
-  await loadDashboard();
+    if(!profileSnap.exists()){
+      alert("Super Admin profile not found.");
+      await signOut(auth);
+      window.location.href="login.html";
+      return;
+    }
 
- }catch(error){
+    const profile=profileSnap.data();
 
-  console.error(error);
-  alert("Unable to load dashboard: "+error.message);
+    if(profile.role!=="superAdmin" || profile.active!==true){
+      alert("Your Super Admin account is not active.");
+      await signOut(auth);
+      window.location.href="login.html";
+      return;
+    }
 
- }
+    currentAdmin=user;
+    document.getElementById("adminStatus").textContent=
+      "Logged in as Super Administrator";
+
+    await loadDashboard();
+
+  }catch(error){
+    console.error(error);
+    alert("Unable to load dashboard: "+error.message);
+  }
 
 });
 
@@ -230,12 +319,12 @@ onAuthStateChanged(auth,async(user)=>{
 
 async function loadDashboard(){
 
- await Promise.all([
-  loadOrganizations(),
-  loadStatistics(),
-  loadRegistrationRequests(),
-  loadNewOrganizationRequests()
- ]);
+  await Promise.all([
+    loadOrganizations(),
+    loadStatistics(),
+    loadRegistrationRequests(),
+    loadNewOrganizationRequests()
+  ]);
 
 }
 
@@ -244,39 +333,35 @@ async function loadDashboard(){
 
 async function loadStatistics(){
 
- try{
+  try{
 
-  const orgCount=await getCountFromServer(collection(db,"organizations"));
-  const memberCount=await getCountFromServer(collection(db,"members"));
-  const funeralCount=await getCountFromServer(collection(db,"funerals"));
-  const subscriptionCount=await getCountFromServer(collection(db,"subscriptions"));
+    const orgCount=await getCountFromServer(collection(db,"organizations"));
+    const memberCount=await getCountFromServer(collection(db,"members"));
+    const funeralCount=await getCountFromServer(collection(db,"funerals"));
+    const subscriptionCount=await getCountFromServer(collection(db,"subscriptions"));
 
-  document.getElementById("orgCount").textContent=orgCount.data().count;
-  document.getElementById("memberCount").textContent=memberCount.data().count;
-  document.getElementById("funeralCount").textContent=funeralCount.data().count;
-  document.getElementById("subscriptionCount").textContent=subscriptionCount.data().count;
+    document.getElementById("orgCount").textContent=orgCount.data().count;
+    document.getElementById("memberCount").textContent=memberCount.data().count;
+    document.getElementById("funeralCount").textContent=funeralCount.data().count;
+    document.getElementById("subscriptionCount").textContent=subscriptionCount.data().count;
 
- }catch(error){
-
-  console.error("Statistics error:",error);
-
- }
+  }catch(error){
+    console.error("Statistics error:",error);
+  }
 
 }
 
 
-// ESCAPE HTML
+// SAFE HTML
 
 function escapeHTML(value){
-
- return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#039;"
- })[char]);
-
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
 }
 
 
@@ -284,13 +369,13 @@ function escapeHTML(value){
 
 function formatDate(value){
 
- if(!value)return "Not recorded";
+  if(!value)return "Not recorded";
 
- const date=value.toDate?value.toDate():new Date(value);
+  const date=value.toDate?value.toDate():new Date(value);
 
- if(isNaN(date.getTime()))return "Not recorded";
+  if(isNaN(date.getTime()))return "Not recorded";
 
- return date.toLocaleDateString();
+  return date.toLocaleDateString();
 
 }
 
@@ -299,108 +384,94 @@ function formatDate(value){
 
 async function loadOrganizations(){
 
- organizationList.innerHTML='<p class="empty">Loading organizations...</p>';
- pendingList.innerHTML='<p class="empty">Loading...</p>';
+  organizationList.innerHTML='<p class="empty">Loading organizations...</p>';
+  pendingList.innerHTML='<p class="empty">Loading...</p>';
 
- try{
+  try{
 
-  const results=await Promise.all([
-   getDocs(collection(db,"organizations")),
-   getDocs(collection(db,"Users"))
-  ]);
+    const results=await Promise.all([
+      getDocs(collection(db,"organizations")),
+      getDocs(collection(db,"Users"))
+    ]);
 
-  organizationCache=[];
-  adminCache=[];
+    organizationCache=[];
+    adminCache=[];
 
-  results[0].forEach(item=>{
-
-   organizationCache.push({
-    id:item.id,
-    ...item.data()
-   });
-
-  });
-
-  results[1].forEach(item=>{
-
-   const data=item.data();
-
-   if(data.role==="orgAdmin"){
-
-    adminCache.push({
-     uid:item.id,
-     ...data
+    results[0].forEach(item=>{
+      organizationCache.push({
+        id:item.id,
+        ...item.data()
+      });
     });
 
-   }
+    results[1].forEach(item=>{
 
-  });
+      const data=item.data();
 
-  renderOrganizations();
-  renderPendingOrganizations();
+      if(data.role==="orgAdmin"){
+        adminCache.push({
+          uid:item.id,
+          ...data
+        });
+      }
 
-  // Refresh admin request organization names
-  renderRegistrationRequests();
+    });
 
- }catch(error){
+    renderOrganizations();
+    renderPendingOrganizations();
+    renderRegistrationRequests();
 
-  console.error(error);
+  }catch(error){
 
-  organizationList.innerHTML=
-   '<p class="empty">Could not load organizations: '+escapeHTML(error.message)+'</p>';
+    console.error(error);
 
-  pendingList.innerHTML=
-   '<p class="empty">Could not load approvals.</p>';
+    organizationList.innerHTML=
+      '<p class="empty">Could not load organizations: '+escapeHTML(error.message)+'</p>';
 
- }
+    pendingList.innerHTML=
+      '<p class="empty">Could not load approvals.</p>';
+
+  }
 
 }
 
 
-// LOAD NEW ORGANIZATION REQUESTS
+// NEW ORGANIZATION REQUESTS
 
 async function loadNewOrganizationRequests(){
 
- newOrganizationRequestList.innerHTML=
-  '<p class="empty">Loading new organization requests...</p>';
-
- try{
-
-  const snapshot=await getDocs(
-   collection(db,"organizationRequests")
-  );
-
-  newOrganizationRequestCache=[];
-
-  snapshot.forEach(item=>{
-
-   newOrganizationRequestCache.push({
-    id:item.id,
-    ...item.data()
-   });
-
-  });
-
-  newOrganizationRequestCache.sort((a,b)=>{
-
-   const dateA=a.createdAt?.toMillis?.()||0;
-   const dateB=b.createdAt?.toMillis?.()||0;
-
-   return dateB-dateA;
-
-  });
-
-  renderNewOrganizationRequests();
-
- }catch(error){
-
-  console.error("New organization requests error:",error);
-
   newOrganizationRequestList.innerHTML=
-   '<p class="empty">Could not load new organization requests: '+
-   escapeHTML(error.message)+'</p>';
+    '<p class="empty">Loading new organization requests...</p>';
 
- }
+  try{
+
+    const snapshot=await getDocs(collection(db,"organizationRequests"));
+
+    newOrganizationRequestCache=[];
+
+    snapshot.forEach(item=>{
+      newOrganizationRequestCache.push({
+        id:item.id,
+        ...item.data()
+      });
+    });
+
+    newOrganizationRequestCache.sort((a,b)=>{
+      const dateA=a.createdAt?.toMillis?.()||0;
+      const dateB=b.createdAt?.toMillis?.()||0;
+      return dateB-dateA;
+    });
+
+    renderNewOrganizationRequests();
+
+  }catch(error){
+
+    console.error(error);
+
+    newOrganizationRequestList.innerHTML=
+      '<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
+
+  }
 
 }
 
@@ -409,103 +480,64 @@ async function loadNewOrganizationRequests(){
 
 function renderNewOrganizationRequests(){
 
- newOrganizationRequestList.innerHTML="";
+  newOrganizationRequestList.innerHTML="";
 
- const pending=newOrganizationRequestCache.filter(request=>
-  request.status==="pending"
- );
+  const pending=newOrganizationRequestCache.filter(
+    request=>request.status==="pending"
+  );
 
- document.getElementById("newOrgRequestCount").textContent=pending.length;
+  document.getElementById("newOrgRequestCount").textContent=pending.length;
 
- if(newOrganizationRequestCache.length===0){
-
-  newOrganizationRequestList.innerHTML=
-   '<p class="empty">No new organization applications found.</p>';
-
-  return;
-
- }
-
- newOrganizationRequestCache.forEach(request=>{
-
-  const card=document.createElement("div");
-
-  card.className="card";
-
-  card.innerHTML=`
-
-   <h3>${escapeHTML(request.organizationName||"Unnamed Organization")}</h3>
-
-   <p><strong>Applicant:</strong>
-   ${escapeHTML(request.applicantName||"-")}</p>
-
-   <p><strong>Phone:</strong>
-   ${escapeHTML(request.phone||"-")}</p>
-
-   <p><strong>Email:</strong>
-   ${escapeHTML(request.email||"-")}</p>
-
-   <p><strong>Location:</strong>
-   ${escapeHTML(request.location||"-")}</p>
-
-   <p><strong>Additional Details:</strong>
-   ${escapeHTML(request.details||"-")}</p>
-
-   <p><strong>Request ID:</strong>
-   ${escapeHTML(request.id)}</p>
-
-   <p><strong>Submitted:</strong>
-   ${formatDate(request.createdAt)}</p>
-
-   <p><strong>Status:</strong>
-   ${approvalLabel(request.status)}</p>
-
-   <div class="actions"></div>
-
-  `;
-
-  const actions=card.querySelector(".actions");
-
-  if(request.status==="pending"){
-
-   addActionButton(
-    actions,
-    "Approve Organization",
-    "approve",
-    ()=>approveNewOrganization(request)
-   );
-
-   addActionButton(
-    actions,
-    "Reject Request",
-    "reject",
-    ()=>rejectNewOrganization(request)
-   );
-
-  }else{
-
-   const note=document.createElement("p");
-   note.className="empty";
-
-   if(request.status==="approved"){
-
-    note.textContent=
-     "Organization approved. Organization ID: "+
-     (request.organizationId||"Not recorded");
-
-   }else{
-
-    note.textContent="This application has been rejected.";
-
-   }
-
-   card.appendChild(note);
-
+  if(newOrganizationRequestCache.length===0){
+    newOrganizationRequestList.innerHTML=
+      '<p class="empty">No new organization applications found.</p>';
+    return;
   }
 
-  newOrganizationRequestList.appendChild(card);
+  newOrganizationRequestCache.forEach(request=>{
 
- });
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.innerHTML=`
+      <h3>${escapeHTML(request.organizationName||"Unnamed Organization")}</h3>
+      <p><strong>Applicant:</strong> ${escapeHTML(request.applicantName||"-")}</p>
+      <p><strong>Phone:</strong> ${escapeHTML(request.phone||"-")}</p>
+      <p><strong>Email:</strong> ${escapeHTML(request.email||"-")}</p>
+      <p><strong>Location:</strong> ${escapeHTML(request.location||"-")}</p>
+      <p><strong>Details:</strong> ${escapeHTML(request.details||"-")}</p>
+      <p><strong>Request ID:</strong> ${escapeHTML(request.id)}</p>
+      <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
+      <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
+      <div class="actions"></div>
+    `;
+
+    const actions=card.querySelector(".actions");
+
+    if(request.status==="pending"){
+
+      addActionButton(actions,"Approve Organization","approve",
+        ()=>approveNewOrganization(request));
+
+      addActionButton(actions,"Reject Request","reject",
+        ()=>rejectNewOrganization(request));
+
+    }else{
+
+      const note=document.createElement("p");
+      note.className="empty";
+
+      note.textContent=request.status==="approved"
+        ? "Organization approved. Organization ID: "+(request.organizationId||"Not recorded")
+        : "This application has been rejected.";
+
+      card.appendChild(note);
+
+    }
+
+    newOrganizationRequestList.appendChild(card);
+
+  });
 
 }
 
@@ -514,115 +546,84 @@ function renderNewOrganizationRequests(){
 
 async function approveNewOrganization(request){
 
- if(!currentAdmin)return;
+  if(!currentAdmin)return;
 
- if(request.status!=="pending"){
+  if(request.status!=="pending"){
+    alert("This application has already been processed.");
+    return;
+  }
 
-  alert("This application has already been processed.");
+  if(!confirm(
+    "Approve this organization?\n\n"+
+    "Organization: "+request.organizationName+"\n"+
+    "Applicant: "+request.applicantName
+  ))return;
 
-  return;
+  try{
 
- }
+    const organizationRef=doc(collection(db,"organizations"));
+    const requestRef=doc(db,"organizationRequests",request.id);
 
- const confirmed=confirm(
+    await runTransaction(db,async(transaction)=>{
 
-  "Approve this new organization?\n\n"+
-  "Organization: "+request.organizationName+"\n"+
-  "Applicant: "+request.applicantName+"\n"+
-  "Phone: "+request.phone+"\n\n"+
-  "A new Organization ID will be created."
+      const latestRequest=await transaction.get(requestRef);
 
- );
+      if(!latestRequest.exists()){
+        throw new Error("The application no longer exists.");
+      }
 
- if(!confirmed)return;
+      const latestData=latestRequest.data();
 
- try{
+      if(latestData.status!=="pending"){
+        throw new Error("This application has already been processed.");
+      }
 
-  // Generate a new Firestore organization ID
-  const organizationRef=doc(collection(db,"organizations"));
+      transaction.set(organizationRef,{
 
-  const requestRef=doc(
-   db,
-   "organizationRequests",
-   request.id
-  );
+        name:latestData.organizationName,
+        registrationNumber:"",
+        contactPerson:latestData.applicantName,
+        phone:latestData.phone,
+        email:latestData.email,
+        location:latestData.location,
 
-  await runTransaction(db,async(transaction)=>{
+        subscriptionFee:MONTHLY_FEE,
+        subscriptionPeriod:"monthly",
+        subscriptionStatus:"notSet",
 
-   const latestRequest=await transaction.get(requestRef);
+        status:"approved",
+        createdAt:serverTimestamp(),
+        createdBy:currentAdmin.uid,
+        approvedAt:serverTimestamp(),
+        approvedBy:currentAdmin.uid
 
-   if(!latestRequest.exists()){
+      });
 
-    throw new Error("The application no longer exists.");
+      transaction.update(requestRef,{
 
-   }
+        status:"approved",
+        organizationId:organizationRef.id,
+        reviewedAt:serverTimestamp(),
+        reviewedBy:currentAdmin.uid
 
-   const latestData=latestRequest.data();
+      });
 
-   if(latestData.status!=="pending"){
+    });
 
-    throw new Error("This application has already been processed.");
+    alert(
+      "Organization approved successfully!\n\n"+
+      "Organization: "+request.organizationName+"\n"+
+      "Organization ID: "+organizationRef.id
+    );
 
-   }
+    await loadDashboard();
 
-   // CREATE ORGANIZATION
-   transaction.set(organizationRef,{
+  }catch(error){
 
-    name:latestData.organizationName,
-    registrationNumber:"",
-    contactPerson:latestData.applicantName,
-    phone:latestData.phone,
-    email:latestData.email,
-    location:latestData.location,
+    console.error(error);
+    alert("Organization approval failed: "+error.message);
 
-    subscriptionFee:1500,
-    subscriptionPeriod:"monthly",
-    subscriptionStatus:"notSet",
-
-    status:"approved",
-
-    createdAt:serverTimestamp(),
-    createdBy:currentAdmin.uid,
-
-    approvedAt:serverTimestamp(),
-    approvedBy:currentAdmin.uid
-
-   });
-
-   // UPDATE APPLICATION
-   transaction.update(requestRef,{
-
-    status:"approved",
-    organizationId:organizationRef.id,
-    reviewedAt:serverTimestamp(),
-    reviewedBy:currentAdmin.uid
-
-   });
-
-  });
-
-
-  alert(
-
-   "Organization approved successfully!\n\n"+
-   "Organization: "+request.organizationName+"\n"+
-   "New Organization ID:\n"+
-   organizationRef.id+
-   "\n\nShare this ID with the applicant."
-
-  );
-
-  await loadDashboard();
-
- }catch(error){
-
-  console.error(error);
-
-  alert(
-   "Organization approval failed: "+error.message
-  );
-
- }
+  }
 
 }
 
@@ -631,46 +632,30 @@ async function approveNewOrganization(request){
 
 async function rejectNewOrganization(request){
 
- if(request.status!=="pending"){
+  if(request.status!=="pending"){
+    alert("This application has already been processed.");
+    return;
+  }
 
-  alert("This application has already been processed.");
+  if(!confirm("Reject this organization application?\n\n"+request.organizationName))return;
 
-  return;
+  try{
 
- }
+    await updateDoc(doc(db,"organizationRequests",request.id),{
+      status:"rejected",
+      reviewedAt:serverTimestamp(),
+      reviewedBy:currentAdmin.uid
+    });
 
- if(!confirm(
+    alert("Organization application rejected.");
+    await loadNewOrganizationRequests();
 
-  "Reject this organization application?\n\n"+
-  request.organizationName
+  }catch(error){
 
- ))return;
+    console.error(error);
+    alert("Rejection failed: "+error.message);
 
- try{
-
-  await updateDoc(
-
-   doc(db,"organizationRequests",request.id),
-
-   {
-    status:"rejected",
-    reviewedAt:serverTimestamp(),
-    reviewedBy:currentAdmin.uid
-   }
-
-  );
-
-  alert("Organization application rejected.");
-
-  await loadNewOrganizationRequests();
-
- }catch(error){
-
-  console.error(error);
-
-  alert("Rejection failed: "+error.message);
-
- }
+  }
 
 }
 
@@ -679,45 +664,37 @@ async function rejectNewOrganization(request){
 
 async function loadRegistrationRequests(){
 
- requestList.innerHTML=
-  '<p class="empty">Loading registration requests...</p>';
+  requestList.innerHTML='<p class="empty">Loading registration requests...</p>';
 
- try{
+  try{
 
-  const snapshot=await getDocs(
-   collection(db,"registrationRequests")
-  );
+    const snapshot=await getDocs(collection(db,"registrationRequests"));
 
-  requestCache=[];
+    requestCache=[];
 
-  snapshot.forEach(item=>{
+    snapshot.forEach(item=>{
+      requestCache.push({
+        uid:item.id,
+        ...item.data()
+      });
+    });
 
-   requestCache.push({
-    uid:item.id,
-    ...item.data()
-   });
+    requestCache.sort((a,b)=>{
+      const dateA=a.createdAt?.toMillis?.()||0;
+      const dateB=b.createdAt?.toMillis?.()||0;
+      return dateB-dateA;
+    });
 
-  });
+    renderRegistrationRequests();
 
-  requestCache.sort((a,b)=>{
+  }catch(error){
 
-   const dateA=a.createdAt?.toMillis?.()||0;
-   const dateB=b.createdAt?.toMillis?.()||0;
+    console.error(error);
 
-   return dateB-dateA;
+    requestList.innerHTML=
+      '<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
 
-  });
-
-  renderRegistrationRequests();
-
- }catch(error){
-
-  console.error("Registration request error:",error);
-
-  requestList.innerHTML=
-   '<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
-
- }
+  }
 
 }
 
@@ -726,83 +703,61 @@ async function loadRegistrationRequests(){
 
 function renderRegistrationRequests(){
 
- requestList.innerHTML="";
+  requestList.innerHTML="";
 
- const pending=requestCache.filter(request=>
-  request.status==="pending"
- );
-
- document.getElementById("requestCount").textContent=pending.length;
-
- if(requestCache.length===0){
-
-  requestList.innerHTML=
-   '<p class="empty">No registration requests found.</p>';
-
-  return;
-
- }
-
- requestCache.forEach(request=>{
-
-  const org=organizationCache.find(item=>
-   item.id===request.organizationId
+  const pending=requestCache.filter(
+    request=>request.status==="pending"
   );
 
-  const card=document.createElement("div");
-  card.className="card";
+  document.getElementById("requestCount").textContent=pending.length;
 
-  card.innerHTML=`
-
-   <h3>${escapeHTML(request.fullName||"Unnamed Applicant")}</h3>
-
-   <p><strong>Email:</strong>
-   ${escapeHTML(request.email||"-")}</p>
-
-   <p><strong>Applicant UID:</strong>
-   ${escapeHTML(request.uid)}</p>
-
-   <p><strong>Organization:</strong>
-   ${escapeHTML(org?.name||"Organization not found")}</p>
-
-   <p><strong>Organization ID:</strong>
-   ${escapeHTML(request.organizationId||"-")}</p>
-
-   <p><strong>Submitted:</strong>
-   ${formatDate(request.createdAt)}</p>
-
-   <p><strong>Request Status:</strong>
-   ${approvalLabel(request.status)}</p>
-
-   <div class="actions"></div>
-
-  `;
-
-  const actions=card.querySelector(".actions");
-
-  if(request.status==="pending"){
-
-   addActionButton(actions,"Approve Admin","approve",
-    ()=>approveAdminRequest(request));
-
-   addActionButton(actions,"Reject Request","reject",
-    ()=>rejectAdminRequest(request));
-
-  }else{
-
-   const note=document.createElement("p");
-
-   note.className="empty";
-
-   note.textContent="This request has already been processed.";
-
-   card.appendChild(note);
-
+  if(requestCache.length===0){
+    requestList.innerHTML='<p class="empty">No registration requests found.</p>';
+    return;
   }
 
-  requestList.appendChild(card);
+  requestCache.forEach(request=>{
 
- });
+    const org=organizationCache.find(
+      item=>item.id===request.organizationId
+    );
+
+    const card=document.createElement("div");
+    card.className="card";
+
+    card.innerHTML=`
+      <h3>${escapeHTML(request.fullName||"Unnamed Applicant")}</h3>
+      <p><strong>Email:</strong> ${escapeHTML(request.email||"-")}</p>
+      <p><strong>Applicant UID:</strong> ${escapeHTML(request.uid)}</p>
+      <p><strong>Organization:</strong> ${escapeHTML(org?.name||"Organization not found")}</p>
+      <p><strong>Organization ID:</strong> ${escapeHTML(request.organizationId||"-")}</p>
+      <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
+      <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
+      <div class="actions"></div>
+    `;
+
+    const actions=card.querySelector(".actions");
+
+    if(request.status==="pending"){
+
+      addActionButton(actions,"Approve Admin","approve",
+        ()=>approveAdminRequest(request));
+
+      addActionButton(actions,"Reject Request","reject",
+        ()=>rejectAdminRequest(request));
+
+    }else{
+
+      const note=document.createElement("p");
+      note.className="empty";
+      note.textContent="This request has already been processed.";
+      card.appendChild(note);
+
+    }
+
+    requestList.appendChild(card);
+
+  });
 
 }
 
@@ -811,110 +766,80 @@ function renderRegistrationRequests(){
 
 async function approveAdminRequest(request){
 
- if(!currentAdmin)return;
+  if(!currentAdmin)return;
 
- if(request.status!=="pending"){
-
-  alert("This request has already been processed.");
-
-  return;
-
- }
-
- const org=organizationCache.find(item=>
-  item.id===request.organizationId
- );
-
- if(!org){
-
-  alert("Organization not found. Cannot approve this request.");
-
-  return;
-
- }
-
- if(org.status!=="approved"){
-
-  alert("This organization has not been approved yet.");
-
-  return;
-
- }
-
- if(org.subscriptionStatus==="suspended"){
-
-  alert("This organization is suspended.");
-
-  return;
-
- }
-
- const confirmed=confirm(
-  "Approve this Organization Admin?\n\n"+
-  "Name: "+request.fullName+"\n"+
-  "Email: "+request.email+"\n"+
-  "Organization: "+org.name+"\n\n"+
-  "The applicant will receive Organization Admin access."
- );
-
- if(!confirmed)return;
-
- try{
-
-  const userRef=doc(db,"Users",request.uid);
-
-  const existingUser=await getDoc(userRef);
-
-  if(existingUser.exists()){
-
-   alert(
-    "A Users profile already exists for this account. "+
-    "Please inspect it before making changes."
-   );
-
-   return;
-
+  if(request.status!=="pending"){
+    alert("This request has already been processed.");
+    return;
   }
 
-  await setDoc(userRef,{
-
-   fullName:request.fullName,
-   email:request.email,
-   role:"orgAdmin",
-   active:true,
-   organizationId:request.organizationId,
-   createdAt:serverTimestamp(),
-   approvedAt:serverTimestamp(),
-   approvedBy:currentAdmin.uid
-
-  });
-
-  await updateDoc(
-   doc(db,"registrationRequests",request.uid),
-   {
-    status:"approved",
-    approvedAt:serverTimestamp(),
-    approvedBy:currentAdmin.uid
-   }
+  const org=organizationCache.find(
+    item=>item.id===request.organizationId
   );
 
-  alert(
-   "Organization Admin approved successfully!\n\n"+
-   "The applicant can now log in using their email and password."
-  );
+  if(!org){
+    alert("Organization not found.");
+    return;
+  }
 
-  await loadDashboard();
+  if(org.status!=="approved"){
+    alert("This organization has not been approved yet.");
+    return;
+  }
 
- }catch(error){
+  if(org.subscriptionStatus==="suspended"){
+    alert("This organization is suspended.");
+    return;
+  }
 
-  console.error(error);
+  if(!confirm(
+    "Approve this Organization Admin?\n\n"+
+    "Name: "+request.fullName+"\n"+
+    "Email: "+request.email+"\n"+
+    "Organization: "+org.name
+  ))return;
 
-  alert(
-   "Approval failed: "+error.message+
-   "\n\nCheck Firestore Rules and try again."
-  );
+  try{
 
- }
+    const userRef=doc(db,"Users",request.uid);
+    const existingUser=await getDoc(userRef);
+
+    if(existingUser.exists()){
+      alert("A Users profile already exists for this account. Please inspect it first.");
+      return;
+    }
+
+    await setDoc(userRef,{
+
+      fullName:request.fullName,
+      email:request.email,
+      role:"orgAdmin",
+      active:true,
+      organizationId:request.organizationId,
+      createdAt:serverTimestamp(),
+      approvedAt:serverTimestamp(),
+      approvedBy:currentAdmin.uid
+
+    });
+
+    await updateDoc(doc(db,"registrationRequests",request.uid),{
+
+      status:"approved",
+      approvedAt:serverTimestamp(),
+      approvedBy:currentAdmin.uid
+
+    });
+
+    alert("Organization Admin approved successfully!");
+
+    await loadDashboard();
+
+  }catch(error){
+
+    console.error(error);
+    alert("Approval failed: "+error.message);
+
+  }
 
 }
 
@@ -923,33 +848,27 @@ async function approveAdminRequest(request){
 
 async function rejectAdminRequest(request){
 
- if(!confirm(
-  "Reject registration request from "+
-  request.fullName+"?"
- ))return;
+  if(!confirm("Reject registration request from "+request.fullName+"?"))return;
 
- try{
+  try{
 
-  await updateDoc(
-   doc(db,"registrationRequests",request.uid),
-   {
-    status:"rejected",
-    rejectedAt:serverTimestamp(),
-    rejectedBy:currentAdmin.uid
-   }
-  );
+    await updateDoc(doc(db,"registrationRequests",request.uid),{
 
-  alert("Registration request rejected.");
+      status:"rejected",
+      rejectedAt:serverTimestamp(),
+      rejectedBy:currentAdmin.uid
 
-  await loadDashboard();
+    });
 
- }catch(error){
+    alert("Registration request rejected.");
+    await loadDashboard();
 
-  console.error(error);
+  }catch(error){
 
-  alert("Rejection failed: "+error.message);
+    console.error(error);
+    alert("Rejection failed: "+error.message);
 
- }
+  }
 
 }
 
@@ -958,13 +877,11 @@ async function rejectAdminRequest(request){
 
 function approvalLabel(status){
 
- const value=status||"pending";
+  const value=status||"pending";
+  const allowed=["pending","approved","rejected"];
+  const css=allowed.includes(value)?value:"pending";
 
- const allowed=["pending","approved","rejected"];
-
- const css=allowed.includes(value)?value:"pending";
-
- return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
+  return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
 
 }
 
@@ -973,81 +890,68 @@ function approvalLabel(status){
 
 function subscriptionLabel(org){
 
- const status=org.subscriptionStatus||"notSet";
+  const status=org.subscriptionStatus||"notSet";
 
- let css="subscription-overdue";
- let label="NOT SET";
+  let css="subscription-overdue";
+  let label="NOT SET";
 
- if(status==="active"){
-  css="subscription-active";
-  label="ACTIVE";
- }
+  if(status==="active"){
+    css="subscription-active";
+    label="ACTIVE";
+  }
 
- if(status==="suspended"){
-  css="subscription-suspended";
-  label="SUSPENDED";
- }
+  if(status==="suspended"){
+    css="subscription-suspended";
+    label="SUSPENDED";
+  }
 
- return `<span class="status ${css}">${label}</span>`;
+  return `<span class="status ${css}">${label}</span>`;
 
 }
 
 
-// FIND ORGANIZATION ADMINS
+// ORGANIZATION ADMIN DETAILS
 
 function getOrganizationAdmins(orgId){
 
- return adminCache.filter(admin=>
-  admin.organizationId===orgId
- );
+  return adminCache.filter(admin=>admin.organizationId===orgId);
 
 }
 
 
-// DISPLAY ADMIN DETAILS
-
 function renderAdminDetails(org){
 
- const admins=getOrganizationAdmins(org.id);
+  const admins=getOrganizationAdmins(org.id);
 
- if(admins.length===0){
+  if(admins.length===0){
+
+    return `
+      <div class="admin-box">
+        <strong>Organization Admin:</strong>
+        <p>No admin profile linked to this organization.</p>
+      </div>
+    `;
+
+  }
 
   return `
-   <div class="admin-box">
-    <strong>Organization Admin:</strong>
-    <p>No admin profile linked to this organization.</p>
-   </div>
+    <div class="admin-box">
+      <strong>Organization Admin Details</strong>
+
+      ${admins.map(admin=>`
+
+        <hr>
+
+        <p><strong>Name:</strong> ${escapeHTML(admin.fullName||"-")}</p>
+        <p><strong>Email:</strong> ${escapeHTML(admin.email||"Not saved")}</p>
+        <p><strong>Admin UID:</strong> ${escapeHTML(admin.uid)}</p>
+        <p><strong>Role:</strong> ${escapeHTML(admin.role||"-")}</p>
+        <p><strong>Account Active:</strong> ${admin.active===true?"YES":"NO"}</p>
+
+      `).join("")}
+
+    </div>
   `;
-
- }
-
- return `
-  <div class="admin-box">
-   <strong>Organization Admin Details</strong>
-
-   ${admins.map(admin=>`
-
-    <hr>
-
-    <p><strong>Name:</strong>
-    ${escapeHTML(admin.fullName||"-")}</p>
-
-    <p><strong>Admin Email:</strong>
-    ${escapeHTML(admin.email||"Not saved in Users")}</p>
-
-    <p><strong>Admin UID:</strong>
-    ${escapeHTML(admin.uid)}</p>
-
-    <p><strong>Role:</strong>
-    ${escapeHTML(admin.role||"-")}</p>
-
-    <p><strong>Account Active:</strong>
-    ${admin.active===true?"YES":"NO"}</p>
-
-   `).join("")}
-
-  </div>
- `;
 
 }
 
@@ -1056,118 +960,93 @@ function renderAdminDetails(org){
 
 function renderOrganizations(){
 
- const search=searchOrg.value.trim().toLowerCase();
+  const search=searchOrg.value.trim().toLowerCase();
 
- const filtered=organizationCache.filter(org=>{
+  const filtered=organizationCache.filter(org=>{
 
-  const name=(org.name||"").toLowerCase();
-  const registration=(org.registrationNumber||"").toLowerCase();
-  const email=(org.email||"").toLowerCase();
+    const name=(org.name||"").toLowerCase();
+    const registration=(org.registrationNumber||"").toLowerCase();
+    const email=(org.email||"").toLowerCase();
 
-  return name.includes(search)||
-   registration.includes(search)||
-   email.includes(search);
+    return name.includes(search)||
+      registration.includes(search)||
+      email.includes(search);
 
- });
+  });
 
- organizationList.innerHTML="";
+  organizationList.innerHTML="";
 
- if(filtered.length===0){
-
-  organizationList.innerHTML=
-   '<p class="empty">No organizations found.</p>';
-
-  return;
-
- }
-
- filtered.forEach(org=>{
-
-  const card=document.createElement("div");
-
-  card.className="card";
-
-  card.innerHTML=`
-
-   <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
-
-   <p><strong>Organization ID:</strong>
-   ${escapeHTML(org.id)}</p>
-
-   <p><strong>Registration:</strong>
-   ${escapeHTML(org.registrationNumber||"-")}</p>
-
-   <p><strong>Contact Person:</strong>
-   ${escapeHTML(org.contactPerson||"-")}</p>
-
-   <p><strong>Phone:</strong>
-   ${escapeHTML(org.phone||"-")}</p>
-
-   <p><strong>Email:</strong>
-   ${escapeHTML(org.email||"-")}</p>
-
-   <p><strong>Location:</strong>
-   ${escapeHTML(org.location||"-")}</p>
-
-   <p><strong>Approval:</strong>
-   ${approvalLabel(org.status)}</p>
-
-   <p><strong>Subscription:</strong>
-   ${subscriptionLabel(org)}</p>
-
-   <p><strong>Monthly Fee:</strong>
-   KSh ${Number(org.subscriptionFee||1500).toLocaleString()}</p>
-
-   <p><strong>Last Payment:</strong>
-   ${formatDate(org.lastPaymentDate)}</p>
-
-   <p><strong>Paid Until:</strong>
-   ${formatDate(org.paidUntil)}</p>
-
-   ${renderAdminDetails(org)}
-
-   <div class="actions"></div>
-
-  `;
-
-  organizationList.appendChild(card);
-
-  const actions=card.querySelector(".actions");
-
-  if(org.status==="pending"||org.status==="rejected"){
-
-   addActionButton(actions,"Approve","approve",
-    ()=>changeOrganizationStatus(org.id,"approved"));
-
+  if(filtered.length===0){
+    organizationList.innerHTML='<p class="empty">No organizations found.</p>';
+    return;
   }
 
-  if(org.status==="pending"){
+  filtered.forEach(org=>{
 
-   addActionButton(actions,"Reject","reject",
-    ()=>changeOrganizationStatus(org.id,"rejected"));
+    const card=document.createElement("div");
+    card.className="card";
 
-  }
+    card.innerHTML=`
 
-  if(org.status==="approved"){
+      <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
 
-   addActionButton(actions,"Record Payment","payment",
-    ()=>recordSubscriptionPayment(org));
+      <p><strong>Organization ID:</strong> ${escapeHTML(org.id)}</p>
+      <p><strong>Registration:</strong> ${escapeHTML(org.registrationNumber||"-")}</p>
+      <p><strong>Contact Person:</strong> ${escapeHTML(org.contactPerson||"-")}</p>
+      <p><strong>Phone:</strong> ${escapeHTML(org.phone||"-")}</p>
+      <p><strong>Email:</strong> ${escapeHTML(org.email||"-")}</p>
+      <p><strong>Location:</strong> ${escapeHTML(org.location||"-")}</p>
+      <p><strong>Approval:</strong> ${approvalLabel(org.status)}</p>
+      <p><strong>Subscription:</strong> ${subscriptionLabel(org)}</p>
+      <p><strong>Monthly Fee:</strong> KSh ${MONTHLY_FEE.toLocaleString()}</p>
+      <p><strong>Last Payment:</strong> ${formatDate(org.lastPaymentDate)}</p>
+      <p><strong>Paid Until:</strong> ${formatDate(org.paidUntil)}</p>
+      <p><strong>Grace Until:</strong> ${formatDate(org.graceUntil)}</p>
 
-   if(org.subscriptionStatus==="suspended"){
+      ${renderAdminDetails(org)}
 
-    addActionButton(actions,"Reactivate","reactivate",
-     ()=>reactivateOrganization(org));
+      <div class="actions"></div>
 
-   }else{
+    `;
 
-    addActionButton(actions,"Suspend","suspend",
-     ()=>suspendOrganization(org));
+    organizationList.appendChild(card);
 
-   }
+    const actions=card.querySelector(".actions");
 
-  }
+    if(org.status==="pending"||org.status==="rejected"){
 
- });
+      addActionButton(actions,"Approve","approve",
+        ()=>changeOrganizationStatus(org.id,"approved"));
+
+    }
+
+    if(org.status==="pending"){
+
+      addActionButton(actions,"Reject","reject",
+        ()=>changeOrganizationStatus(org.id,"rejected"));
+
+    }
+
+    if(org.status==="approved"){
+
+      addActionButton(actions,"Record Payment","payment",
+        ()=>recordSubscriptionPayment(org));
+
+      if(org.subscriptionStatus==="suspended"){
+
+        addActionButton(actions,"Reactivate","reactivate",
+          ()=>reactivateOrganization(org));
+
+      }else{
+
+        addActionButton(actions,"Suspend","suspend",
+          ()=>suspendOrganization(org));
+
+      }
+
+    }
+
+  });
 
 }
 
@@ -1176,14 +1055,11 @@ function renderOrganizations(){
 
 function addActionButton(parent,label,className,callback){
 
- const button=document.createElement("button");
-
- button.textContent=label;
- button.className=className;
-
- button.addEventListener("click",callback);
-
- parent.appendChild(button);
+  const button=document.createElement("button");
+  button.textContent=label;
+  button.className=className;
+  button.addEventListener("click",callback);
+  parent.appendChild(button);
 
 }
 
@@ -1192,58 +1068,47 @@ function addActionButton(parent,label,className,callback){
 
 function renderPendingOrganizations(){
 
- const pending=organizationCache.filter(org=>
-  org.status==="pending"||org.status==="rejected"
- );
+  const pending=organizationCache.filter(org=>
+    org.status==="pending"||org.status==="rejected"
+  );
 
- pendingList.innerHTML="";
+  pendingList.innerHTML="";
 
- if(pending.length===0){
-
-  pendingList.innerHTML=
-   '<p class="empty">No pending or rejected organizations.</p>';
-
-  return;
-
- }
-
- pending.forEach(org=>{
-
-  const item=document.createElement("div");
-
-  item.className="card";
-
-  item.innerHTML=`
-
-   <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
-
-   <p>Registration: ${escapeHTML(org.registrationNumber||"-")}</p>
-
-   <p>Contact: ${escapeHTML(org.contactPerson||"-")}</p>
-
-   <p>Approval: ${approvalLabel(org.status)}</p>
-
-  `;
-
-  const actions=document.createElement("div");
-
-  actions.className="actions";
-
-  addActionButton(actions,"Approve","approve",
-   ()=>changeOrganizationStatus(org.id,"approved"));
-
-  if(org.status==="pending"){
-
-   addActionButton(actions,"Reject","reject",
-    ()=>changeOrganizationStatus(org.id,"rejected"));
-
+  if(pending.length===0){
+    pendingList.innerHTML=
+      '<p class="empty">No pending or rejected organizations.</p>';
+    return;
   }
 
-  item.appendChild(actions);
+  pending.forEach(org=>{
 
-  pendingList.appendChild(item);
+    const item=document.createElement("div");
+    item.className="card";
 
- });
+    item.innerHTML=`
+      <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
+      <p>Registration: ${escapeHTML(org.registrationNumber||"-")}</p>
+      <p>Contact: ${escapeHTML(org.contactPerson||"-")}</p>
+      <p>Approval: ${approvalLabel(org.status)}</p>
+    `;
+
+    const actions=document.createElement("div");
+    actions.className="actions";
+
+    addActionButton(actions,"Approve","approve",
+      ()=>changeOrganizationStatus(org.id,"approved"));
+
+    if(org.status==="pending"){
+
+      addActionButton(actions,"Reject","reject",
+        ()=>changeOrganizationStatus(org.id,"rejected"));
+
+    }
+
+    item.appendChild(actions);
+    pendingList.appendChild(item);
+
+  });
 
 }
 
@@ -1252,37 +1117,37 @@ function renderPendingOrganizations(){
 
 async function changeOrganizationStatus(id,newStatus){
 
- const message=newStatus==="approved"?
-  "Approve this organization?":"Reject this organization?";
+  const message=newStatus==="approved"
+    ?"Approve this organization?"
+    :"Reject this organization?";
 
- if(!confirm(message))return;
+  if(!confirm(message))return;
 
- try{
+  try{
 
-  await updateDoc(doc(db,"organizations",id),{
+    await updateDoc(doc(db,"organizations",id),{
 
-   status:newStatus,
-   updatedAt:serverTimestamp(),
+      status:newStatus,
+      updatedAt:serverTimestamp(),
 
-   ...(newStatus==="approved"?
-    {approvedAt:serverTimestamp(),rejectedAt:null}:
-    {rejectedAt:serverTimestamp()})
+      ...(newStatus==="approved"
+        ?{approvedAt:serverTimestamp(),rejectedAt:null}
+        :{rejectedAt:serverTimestamp()})
 
-  });
+    });
 
-  alert(newStatus==="approved"?
-   "Organization approved successfully.":
-   "Organization rejected successfully.");
+    alert(newStatus==="approved"
+      ?"Organization approved successfully."
+      :"Organization rejected successfully.");
 
-  await loadDashboard();
+    await loadDashboard();
 
- }catch(error){
+  }catch(error){
 
-  console.error(error);
+    console.error(error);
+    alert("Update failed: "+error.message);
 
-  alert("Update failed: "+error.message);
-
- }
+  }
 
 }
 
@@ -1291,70 +1156,61 @@ async function changeOrganizationStatus(id,newStatus){
 
 organizationForm.addEventListener("submit",async(event)=>{
 
- event.preventDefault();
+  event.preventDefault();
 
- if(!currentAdmin)return;
+  if(!currentAdmin)return;
 
- const registerBtn=document.getElementById("registerBtn");
+  const registerBtn=document.getElementById("registerBtn");
 
- registerBtn.disabled=true;
+  registerBtn.disabled=true;
+  registerBtn.textContent="Registering...";
+  formMessage.textContent="";
 
- registerBtn.textContent="Registering...";
+  try{
 
- formMessage.textContent="";
+    const organizationData={
 
- try{
+      name:document.getElementById("orgName").value.trim(),
+      registrationNumber:document.getElementById("registrationNumber").value.trim(),
+      contactPerson:document.getElementById("contactPerson").value.trim(),
+      phone:document.getElementById("phone").value.trim(),
+      email:document.getElementById("orgEmail").value.trim(),
+      location:document.getElementById("location").value.trim(),
 
-  const organizationData={
+      subscriptionFee:MONTHLY_FEE,
+      subscriptionPeriod:"monthly",
+      subscriptionStatus:"notSet",
 
-   name:document.getElementById("orgName").value.trim(),
+      status:"pending",
+      createdAt:serverTimestamp(),
+      createdBy:currentAdmin.uid
 
-   registrationNumber:document.getElementById("registrationNumber").value.trim(),
+    };
 
-   contactPerson:document.getElementById("contactPerson").value.trim(),
+    await addDoc(collection(db,"organizations"),organizationData);
 
-   phone:document.getElementById("phone").value.trim(),
+    formMessage.textContent=
+      "Organization registered successfully. Awaiting approval.";
 
-   email:document.getElementById("orgEmail").value.trim(),
+    formMessage.style.color="green";
 
-   location:document.getElementById("location").value.trim(),
+    organizationForm.reset();
 
-   subscriptionFee:1500,
-   subscriptionPeriod:"monthly",
-   subscriptionStatus:"notSet",
-   status:"pending",
-   createdAt:serverTimestamp(),
-   createdBy:currentAdmin.uid
+    await loadDashboard();
 
-  };
+  }catch(error){
 
-  await addDoc(collection(db,"organizations"),organizationData);
+    console.error(error);
 
-  formMessage.textContent=
-   "Organization registered successfully. Awaiting approval.";
+    formMessage.textContent="Registration failed: "+error.message;
+    formMessage.style.color="red";
 
-  formMessage.style.color="green";
+  }finally{
 
-  organizationForm.reset();
+    registerBtn.disabled=false;
+    registerBtn.textContent="Register Organization";
 
-  await loadDashboard();
-
- }catch(error){
-
-  console.error(error);
-
-  formMessage.textContent=
-   "Registration failed: "+error.message;
-
-  formMessage.style.color="red";
-
- }finally{
-
-  registerBtn.disabled=false;
-
-  registerBtn.textContent="Register Organization";
-
- }
+  }
 
 });
 
@@ -1363,77 +1219,72 @@ organizationForm.addEventListener("submit",async(event)=>{
 
 async function recordSubscriptionPayment(org){
 
- const amount=1500;
+  const amount=MONTHLY_FEE;
 
- const confirmed=confirm(
-  "Have you verified receipt of KSh 1,500 from "+org.name+
-  "?\n\nOnly continue if payment has actually been received."
- );
+  const confirmed=confirm(
+    "Have you verified receipt of KSh 1,000 from "+org.name+
+    "?\n\nOnly continue if payment has actually been received."
+  );
 
- if(!confirmed)return;
+  if(!confirmed)return;
 
- const reference=prompt("Enter payment reference or receipt number:");
+  const reference=prompt("Enter payment reference or receipt number:");
 
- if(reference===null)return;
+  if(reference===null)return;
 
- if(!reference.trim()){
+  if(!reference.trim()){
+    alert("A payment reference is required.");
+    return;
+  }
 
-  alert("A payment reference is required.");
+  try{
 
-  return;
+    const now=new Date();
 
- }
+    const paidUntil=new Date(now);
+    paidUntil.setDate(paidUntil.getDate()+30);
 
- try{
+    const graceUntil=new Date(paidUntil);
+    graceUntil.setDate(graceUntil.getDate()+GRACE_DAYS);
 
-  const now=new Date();
+    await addDoc(collection(db,"subscriptions"),{
 
-  const paidUntil=new Date(now);
+      organizationId:org.id,
+      organizationName:org.name,
+      amount:amount,
+      paymentMethod:"Manual",
+      paymentReference:reference.trim(),
+      paymentStatus:"confirmed",
+      paymentDate:serverTimestamp(),
+      paidUntil:paidUntil,
+      graceUntil:graceUntil,
+      recordedBy:currentAdmin.uid,
+      createdAt:serverTimestamp()
 
-  paidUntil.setDate(paidUntil.getDate()+30);
+    });
 
-  const graceUntil=new Date(paidUntil);
+    await updateDoc(doc(db,"organizations",org.id),{
 
-  graceUntil.setDate(graceUntil.getDate()+7);
+      subscriptionStatus:"active",
+      subscriptionFee:MONTHLY_FEE,
+      subscriptionPeriod:"monthly",
+      lastPaymentDate:serverTimestamp(),
+      paidUntil:paidUntil,
+      graceUntil:graceUntil,
+      updatedAt:serverTimestamp()
 
-  await addDoc(collection(db,"subscriptions"),{
+    });
 
-   organizationId:org.id,
-   organizationName:org.name,
-   amount:amount,
-   paymentMethod:"Manual",
-   paymentReference:reference.trim(),
-   paymentStatus:"confirmed",
-   paymentDate:serverTimestamp(),
-   paidUntil:paidUntil,
-   recordedBy:currentAdmin.uid,
-   createdAt:serverTimestamp()
+    alert("KSh 1,000 payment record saved successfully.");
 
-  });
+    await loadDashboard();
 
-  await updateDoc(doc(db,"organizations",org.id),{
+  }catch(error){
 
-   subscriptionStatus:"active",
-   subscriptionFee:1500,
-   subscriptionPeriod:"monthly",
-   lastPaymentDate:serverTimestamp(),
-   paidUntil:paidUntil,
-   graceUntil:graceUntil,
-   updatedAt:serverTimestamp()
+    console.error(error);
+    alert("Payment recording failed: "+error.message);
 
-  });
-
-  alert("Payment record saved successfully.");
-
-  await loadDashboard();
-
- }catch(error){
-
-  console.error(error);
-
-  alert("Payment recording failed: "+error.message);
-
- }
+  }
 
 }
 
@@ -1442,32 +1293,31 @@ async function recordSubscriptionPayment(org){
 
 async function suspendOrganization(org){
 
- if(!confirm(
-  "Suspend "+org.name+"?\n\nIts administrators will lose access."
- ))return;
+  if(!confirm(
+    "Suspend "+org.name+"?\n\nIts administrators will lose access."
+  ))return;
 
- try{
+  try{
 
-  await updateDoc(doc(db,"organizations",org.id),{
+    await updateDoc(doc(db,"organizations",org.id),{
 
-   subscriptionStatus:"suspended",
-   suspendedAt:serverTimestamp(),
-   suspendedBy:currentAdmin.uid,
-   updatedAt:serverTimestamp()
+      subscriptionStatus:"suspended",
+      suspendedAt:serverTimestamp(),
+      suspendedBy:currentAdmin.uid,
+      updatedAt:serverTimestamp()
 
-  });
+    });
 
-  alert("Organization suspended.");
+    alert("Organization suspended.");
 
-  await loadDashboard();
+    await loadDashboard();
 
- }catch(error){
+  }catch(error){
 
-  console.error(error);
+    console.error(error);
+    alert("Suspension failed: "+error.message);
 
-  alert("Suspension failed: "+error.message);
-
- }
+  }
 
 }
 
@@ -1476,53 +1326,47 @@ async function suspendOrganization(org){
 
 async function reactivateOrganization(org){
 
- if(org.subscriptionStatus!=="suspended")return;
+  if(org.subscriptionStatus!=="suspended")return;
 
- if(!org.paidUntil){
+  if(!org.paidUntil){
+    alert("No valid payment period is recorded. Record a new verified payment first.");
+    return;
+  }
 
-  alert("No valid payment period is recorded. Record a new verified payment first.");
+  const paidUntil=org.paidUntil.toDate
+    ?org.paidUntil.toDate()
+    :new Date(org.paidUntil);
 
-  return;
+  if(isNaN(paidUntil.getTime())||paidUntil<=new Date()){
+    alert("The recorded payment period has expired. Record a new verified payment first.");
+    return;
+  }
 
- }
+  if(!confirm(
+    "Reactivate "+org.name+"?\n\nConfirm that its subscription payment is valid."
+  ))return;
 
- const paidUntil=org.paidUntil.toDate?
-  org.paidUntil.toDate():new Date(org.paidUntil);
+  try{
 
- if(isNaN(paidUntil.getTime())||paidUntil<=new Date()){
+    await updateDoc(doc(db,"organizations",org.id),{
 
-  alert("The recorded payment period has expired. Record a new verified payment first.");
+      subscriptionStatus:"active",
+      reactivatedAt:serverTimestamp(),
+      reactivatedBy:currentAdmin.uid,
+      updatedAt:serverTimestamp()
 
-  return;
+    });
 
- }
+    alert("Organization reactivated.");
 
- if(!confirm(
-  "Reactivate "+org.name+"?\n\nConfirm that its subscription payment is valid."
- ))return;
+    await loadDashboard();
 
- try{
+  }catch(error){
 
-  await updateDoc(doc(db,"organizations",org.id),{
+    console.error(error);
+    alert("Reactivation failed: "+error.message);
 
-   subscriptionStatus:"active",
-   reactivatedAt:serverTimestamp(),
-   reactivatedBy:currentAdmin.uid,
-   updatedAt:serverTimestamp()
-
-  });
-
-  alert("Organization reactivated.");
-
-  await loadDashboard();
-
- }catch(error){
-
-  console.error(error);
-
-  alert("Reactivation failed: "+error.message);
-
- }
+  }
 
 }
 
@@ -1536,14 +1380,14 @@ searchOrg.addEventListener("input",renderOrganizations);
 
 document.getElementById("logoutBtn").addEventListener("click",async()=>{
 
- if(!confirm("Are you sure you want to logout?"))return;
+  if(!confirm("Are you sure you want to logout?"))return;
 
- await signOut(auth);
-
- window.location.href="login.html";
+  await signOut(auth);
+  window.location.href="login.html";
 
 });
 
 </script>
+
 </body>
 </html>
