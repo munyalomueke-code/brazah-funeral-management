@@ -16,125 +16,45 @@
   --text:#26364a;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-header{
-  background:var(--navy);
-  color:white;
-  padding:20px;
-  border-bottom:4px solid var(--gold);
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:20px;border-bottom:4px solid var(--gold)}
 header h2{margin:0 0 6px;color:var(--gold-light)}
 header p{margin:5px 0}
 .container{max-width:1200px;margin:auto;padding:18px}
-.section,.stat{
-  background:white;
-  padding:18px;
-  margin-bottom:20px;
-  border-radius:10px;
-  box-shadow:0 2px 8px #00000010;
-}
+.section,.stat{background:white;padding:18px;margin-bottom:20px;border-radius:10px;box-shadow:0 2px 8px #00000010}
 .section h2{color:var(--navy)}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-  gap:12px;
-  margin-bottom:20px;
-}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}
 .stat h3{margin:0;color:var(--navy);font-size:25px}
 .stat p{margin:8px 0 0;color:#64748b}
-input,button{
-  width:100%;
-  padding:12px;
-  margin:6px 0;
-  border-radius:6px;
-  border:1px solid #ccd4df;
-  font-size:15px;
-}
-button{
-  border:none;
-  background:var(--navy);
-  color:white;
-  cursor:pointer;
-  font-weight:bold;
-}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccd4df;font-size:15px}
+button{border:none;background:var(--navy);color:white;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:hover{opacity:.9}
-.logout{
-  background:#b42318;
-  width:auto;
-  float:right;
-}
+.logout{background:#b42318;width:auto;float:right}
 .approve,.reactivate{background:#16834a}
 .reject,.suspend,.delete-org{background:#b42318}
 .payment{background:#087e8b}
 .search{margin-bottom:12px}
-.card{
-  border:1px solid #dce3ec;
-  border-radius:8px;
-  padding:15px;
-  margin:12px 0;
-  background:white;
-}
+.card{border:1px solid #dce3ec;border-radius:8px;padding:15px;margin:12px 0;background:white}
 .card h3{margin-top:0;color:var(--navy)}
 .card p{margin:7px 0;overflow-wrap:anywhere}
-.actions{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:8px;
-  margin-top:12px;
-}
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
 .actions button{margin:0}
-.status{
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:15px;
-  font-size:12px;
-  font-weight:bold;
-}
+.status{display:inline-block;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold}
 .pending,.subscription-overdue{background:#fff1c2;color:#805500}
 .approved,.subscription-active{background:#d8f5e3;color:#126b38}
 .rejected,.subscription-suspended{background:#fee2e2;color:#991b1b}
 .message{margin-top:10px;font-weight:bold}
 .empty{color:#64748b;padding:12px}
 hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
-.admin-box{
-  background:#f1f6fb;
-  padding:12px;
-  border-radius:7px;
-  margin-top:12px;
-}
+.admin-box{background:#f1f6fb;padding:12px;border-radius:7px;margin-top:12px}
 .admin-box strong{color:var(--navy)}
-.fee-box{
-  background:#fff8e6;
-  border:1px solid var(--gold);
-  border-radius:8px;
-  padding:16px;
-  margin:12px 0;
-}
+.fee-box{background:#fff8e6;border:1px solid var(--gold);border-radius:8px;padding:16px;margin:12px 0}
 .fee-box h2{color:#9a7000;margin:5px 0}
-.brand{
-  text-align:center;
-  padding:20px;
-  color:var(--navy);
-}
+.brand{text-align:center;padding:20px;color:var(--navy)}
 .brand strong{color:#a77b00}
-.delete-warning{
-  background:#fff1f1;
-  border:1px solid #efb4b4;
-  color:#991b1b;
-  padding:12px;
-  border-radius:7px;
-  margin-top:12px;
-}
-@media(max-width:600px){
-  .container{padding:10px}
-  .section{padding:14px}
-}
+.delete-warning{background:#fff1f1;border:1px solid #efb4b4;color:#991b1b;padding:12px;border-radius:7px;margin-top:12px}
+@media(max-width:600px){.container{padding:10px}.section{padding:14px}}
 </style>
 </head>
 
@@ -188,37 +108,28 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
   <div class="section">
     <h2>New Organization Requests</h2>
     <p>Review applications submitted by organizations.</p>
-    <div id="newOrganizationRequestList">
-      <p class="empty">Loading requests...</p>
-    </div>
+    <div id="newOrganizationRequestList"><p class="empty">Loading requests...</p></div>
   </div>
 
   <div class="section">
     <h2>Organization Admin Registration Requests</h2>
     <p>Review applications before approving an Organization Admin.</p>
-    <div id="registrationRequestList">
-      <p class="empty">Loading registration requests...</p>
-    </div>
+    <div id="registrationRequestList"><p class="empty">Loading registration requests...</p></div>
   </div>
 
   <div class="section">
     <h2>Organization Approvals</h2>
     <p>Approve or reject pending organizations.</p>
-    <div id="pendingList">
-      <p class="empty">Loading...</p>
-    </div>
+    <div id="pendingList"><p class="empty">Loading...</p></div>
   </div>
 
   <div class="section">
     <h2>All Organizations</h2>
     <input class="search" id="searchOrg" placeholder="Search organization...">
-    <div id="organizationList">
-      <p class="empty">Loading organizations...</p>
-    </div>
+    <div id="organizationList"><p class="empty">Loading organizations...</p></div>
     <div class="delete-warning">
-      <strong>Test organization deletion:</strong>
-      Only the designated test organization can be deleted using the
-      special delete button. Other organizations are protected.
+      <strong>Permanent deletion:</strong>
+      Every organization has a delete button. Deletion removes its linked records and organization-admin accounts. Always verify the organization name before confirming.
     </div>
   </div>
 
@@ -256,20 +167,21 @@ import {
   updateDoc,
   setDoc,
   serverTimestamp,
-  runTransaction,
-  query,
-  where,
-  writeBatch
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+import {
+  getFunctions,
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-functions.js";
 
 
 const SUPER_ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
-
 const MONTHLY_FEE=1000;
 const GRACE_DAYS=7;
 
-// Only this organization can be deleted using the special button.
-const TEST_ORGANIZATION_ID="eN7FRLLjJL153vePfGUq";
+const functions=getFunctions(auth.app);
+const deleteOrganizationCall=httpsCallable(functions,"deleteOrganization");
 
 const organizationForm=document.getElementById("organizationForm");
 const formMessage=document.getElementById("formMessage");
@@ -323,17 +235,13 @@ onAuthStateChanged(auth,async(user)=>{
     }
 
     currentAdmin=user;
-
-    document.getElementById("adminStatus").textContent=
-      "Logged in as Super Administrator";
+    document.getElementById("adminStatus").textContent="Logged in as Super Administrator";
 
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Unable to load dashboard: "+error.message);
-
   }
 
 });
@@ -370,9 +278,7 @@ async function loadStatistics(){
     document.getElementById("subscriptionCount").textContent=subscriptionCount.data().count;
 
   }catch(error){
-
     console.error("Statistics error:",error);
-
   }
 
 }
@@ -383,11 +289,7 @@ async function loadStatistics(){
 function escapeHTML(value){
 
   return String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   })[char]);
 
 }
@@ -426,27 +328,14 @@ async function loadOrganizations(){
     adminCache=[];
 
     results[0].forEach(item=>{
-
-      organizationCache.push({
-        id:item.id,
-        ...item.data()
-      });
-
+      organizationCache.push({id:item.id,...item.data()});
     });
 
     results[1].forEach(item=>{
-
       const data=item.data();
-
       if(data.role==="orgAdmin"){
-
-        adminCache.push({
-          uid:item.id,
-          ...data
-        });
-
+        adminCache.push({uid:item.id,...data});
       }
-
     });
 
     renderOrganizations();
@@ -456,12 +345,8 @@ async function loadOrganizations(){
   }catch(error){
 
     console.error(error);
-
-    organizationList.innerHTML=
-      '<p class="empty">Could not load organizations: '+escapeHTML(error.message)+'</p>';
-
-    pendingList.innerHTML=
-      '<p class="empty">Could not load approvals.</p>';
+    organizationList.innerHTML='<p class="empty">Could not load organizations: '+escapeHTML(error.message)+'</p>';
+    pendingList.innerHTML='<p class="empty">Could not load approvals.</p>';
 
   }
 
@@ -472,31 +357,21 @@ async function loadOrganizations(){
 
 async function loadNewOrganizationRequests(){
 
-  newOrganizationRequestList.innerHTML=
-    '<p class="empty">Loading new organization requests...</p>';
+  newOrganizationRequestList.innerHTML='<p class="empty">Loading new organization requests...</p>';
 
   try{
 
     const snapshot=await getDocs(collection(db,"organizationRequests"));
-
     newOrganizationRequestCache=[];
 
     snapshot.forEach(item=>{
-
-      newOrganizationRequestCache.push({
-        id:item.id,
-        ...item.data()
-      });
-
+      newOrganizationRequestCache.push({id:item.id,...item.data()});
     });
 
     newOrganizationRequestCache.sort((a,b)=>{
-
       const dateA=a.createdAt?.toMillis?.()||0;
       const dateB=b.createdAt?.toMillis?.()||0;
-
       return dateB-dateA;
-
     });
 
     renderNewOrganizationRequests();
@@ -504,9 +379,7 @@ async function loadNewOrganizationRequests(){
   }catch(error){
 
     console.error(error);
-
-    newOrganizationRequestList.innerHTML=
-      '<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
+    newOrganizationRequestList.innerHTML='<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
 
   }
 
@@ -519,19 +392,12 @@ function renderNewOrganizationRequests(){
 
   newOrganizationRequestList.innerHTML="";
 
-  const pending=newOrganizationRequestCache.filter(
-    request=>request.status==="pending"
-  );
-
+  const pending=newOrganizationRequestCache.filter(request=>request.status==="pending");
   document.getElementById("newOrgRequestCount").textContent=pending.length;
 
   if(newOrganizationRequestCache.length===0){
-
-    newOrganizationRequestList.innerHTML=
-      '<p class="empty">No new organization applications found.</p>';
-
+    newOrganizationRequestList.innerHTML='<p class="empty">No new organization applications found.</p>';
     return;
-
   }
 
   newOrganizationRequestCache.forEach(request=>{
@@ -540,7 +406,6 @@ function renderNewOrganizationRequests(){
     card.className="card";
 
     card.innerHTML=`
-
       <h3>${escapeHTML(request.organizationName||"Unnamed Organization")}</h3>
       <p><strong>Applicant:</strong> ${escapeHTML(request.applicantName||"-")}</p>
       <p><strong>Phone:</strong> ${escapeHTML(request.phone||"-")}</p>
@@ -551,28 +416,22 @@ function renderNewOrganizationRequests(){
       <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
       <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
       <div class="actions"></div>
-
     `;
 
     const actions=card.querySelector(".actions");
 
     if(request.status==="pending"){
 
-      addActionButton(actions,"Approve Organization","approve",
-        ()=>approveNewOrganization(request));
-
-      addActionButton(actions,"Reject Request","reject",
-        ()=>rejectNewOrganization(request));
+      addActionButton(actions,"Approve Organization","approve",()=>approveNewOrganization(request));
+      addActionButton(actions,"Reject Request","reject",()=>rejectNewOrganization(request));
 
     }else{
 
       const note=document.createElement("p");
       note.className="empty";
-
       note.textContent=request.status==="approved"
-        ? "Organization approved. Organization ID: "+(request.organizationId||"Not recorded")
-        : "This application has been rejected.";
-
+        ?"Organization approved. Organization ID: "+(request.organizationId||"Not recorded")
+        :"This application has been rejected.";
       card.appendChild(note);
 
     }
@@ -595,11 +454,7 @@ async function approveNewOrganization(request){
     return;
   }
 
-  if(!confirm(
-    "Approve this organization?\n\n"+
-    "Organization: "+request.organizationName+"\n"+
-    "Applicant: "+request.applicantName
-  ))return;
+  if(!confirm("Approve this organization?\n\nOrganization: "+request.organizationName+"\nApplicant: "+request.applicantName))return;
 
   try{
 
@@ -610,15 +465,11 @@ async function approveNewOrganization(request){
 
       const latestRequest=await transaction.get(requestRef);
 
-      if(!latestRequest.exists()){
-        throw new Error("The application no longer exists.");
-      }
+      if(!latestRequest.exists())throw new Error("The application no longer exists.");
 
       const latestData=latestRequest.data();
 
-      if(latestData.status!=="pending"){
-        throw new Error("This application has already been processed.");
-      }
+      if(latestData.status!=="pending")throw new Error("This application has already been processed.");
 
       transaction.set(organizationRef,{
 
@@ -628,11 +479,9 @@ async function approveNewOrganization(request){
         phone:latestData.phone,
         email:latestData.email,
         location:latestData.location,
-
         subscriptionFee:MONTHLY_FEE,
         subscriptionPeriod:"monthly",
         subscriptionStatus:"notSet",
-
         status:"approved",
         createdAt:serverTimestamp(),
         createdBy:currentAdmin.uid,
@@ -642,29 +491,20 @@ async function approveNewOrganization(request){
       });
 
       transaction.update(requestRef,{
-
         status:"approved",
         organizationId:organizationRef.id,
         reviewedAt:serverTimestamp(),
         reviewedBy:currentAdmin.uid
-
       });
 
     });
 
-    alert(
-      "Organization approved successfully!\n\n"+
-      "Organization: "+request.organizationName+"\n"+
-      "Organization ID: "+organizationRef.id
-    );
-
+    alert("Organization approved successfully!\n\nOrganization: "+request.organizationName+"\nOrganization ID: "+organizationRef.id);
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Organization approval failed: "+error.message);
-
   }
 
 }
@@ -684,22 +524,17 @@ async function rejectNewOrganization(request){
   try{
 
     await updateDoc(doc(db,"organizationRequests",request.id),{
-
       status:"rejected",
       reviewedAt:serverTimestamp(),
       reviewedBy:currentAdmin.uid
-
     });
 
     alert("Organization application rejected.");
-
     await loadNewOrganizationRequests();
 
   }catch(error){
-
     console.error(error);
     alert("Rejection failed: "+error.message);
-
   }
 
 }
@@ -714,25 +549,16 @@ async function loadRegistrationRequests(){
   try{
 
     const snapshot=await getDocs(collection(db,"registrationRequests"));
-
     requestCache=[];
 
     snapshot.forEach(item=>{
-
-      requestCache.push({
-        uid:item.id,
-        ...item.data()
-      });
-
+      requestCache.push({uid:item.id,...item.data()});
     });
 
     requestCache.sort((a,b)=>{
-
       const dateA=a.createdAt?.toMillis?.()||0;
       const dateB=b.createdAt?.toMillis?.()||0;
-
       return dateB-dateA;
-
     });
 
     renderRegistrationRequests();
@@ -740,9 +566,7 @@ async function loadRegistrationRequests(){
   }catch(error){
 
     console.error(error);
-
-    requestList.innerHTML=
-      '<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
+    requestList.innerHTML='<p class="empty">Could not load requests: '+escapeHTML(error.message)+'</p>';
 
   }
 
@@ -755,30 +579,21 @@ function renderRegistrationRequests(){
 
   requestList.innerHTML="";
 
-  const pending=requestCache.filter(
-    request=>request.status==="pending"
-  );
-
+  const pending=requestCache.filter(request=>request.status==="pending");
   document.getElementById("requestCount").textContent=pending.length;
 
   if(requestCache.length===0){
-
     requestList.innerHTML='<p class="empty">No registration requests found.</p>';
     return;
-
   }
 
   requestCache.forEach(request=>{
 
-    const org=organizationCache.find(
-      item=>item.id===request.organizationId
-    );
-
+    const org=organizationCache.find(item=>item.id===request.organizationId);
     const card=document.createElement("div");
     card.className="card";
 
     card.innerHTML=`
-
       <h3>${escapeHTML(request.fullName||"Unnamed Applicant")}</h3>
       <p><strong>Email:</strong> ${escapeHTML(request.email||"-")}</p>
       <p><strong>Applicant UID:</strong> ${escapeHTML(request.uid)}</p>
@@ -787,26 +602,18 @@ function renderRegistrationRequests(){
       <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
       <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
       <div class="actions"></div>
-
     `;
 
     const actions=card.querySelector(".actions");
 
     if(request.status==="pending"){
-
-      addActionButton(actions,"Approve Admin","approve",
-        ()=>approveAdminRequest(request));
-
-      addActionButton(actions,"Reject Request","reject",
-        ()=>rejectAdminRequest(request));
-
+      addActionButton(actions,"Approve Admin","approve",()=>approveAdminRequest(request));
+      addActionButton(actions,"Reject Request","reject",()=>rejectAdminRequest(request));
     }else{
-
       const note=document.createElement("p");
       note.className="empty";
       note.textContent="This request has already been processed.";
       card.appendChild(note);
-
     }
 
     requestList.appendChild(card);
@@ -827,9 +634,7 @@ async function approveAdminRequest(request){
     return;
   }
 
-  const org=organizationCache.find(
-    item=>item.id===request.organizationId
-  );
+  const org=organizationCache.find(item=>item.id===request.organizationId);
 
   if(!org){
     alert("Organization not found.");
@@ -846,12 +651,7 @@ async function approveAdminRequest(request){
     return;
   }
 
-  if(!confirm(
-    "Approve this Organization Admin?\n\n"+
-    "Name: "+request.fullName+"\n"+
-    "Email: "+request.email+"\n"+
-    "Organization: "+org.name
-  ))return;
+  if(!confirm("Approve this Organization Admin?\n\nName: "+request.fullName+"\nEmail: "+request.email+"\nOrganization: "+org.name))return;
 
   try{
 
@@ -864,7 +664,6 @@ async function approveAdminRequest(request){
     }
 
     await setDoc(userRef,{
-
       fullName:request.fullName,
       email:request.email,
       role:"orgAdmin",
@@ -873,26 +672,20 @@ async function approveAdminRequest(request){
       createdAt:serverTimestamp(),
       approvedAt:serverTimestamp(),
       approvedBy:currentAdmin.uid
-
     });
 
     await updateDoc(doc(db,"registrationRequests",request.uid),{
-
       status:"approved",
       approvedAt:serverTimestamp(),
       approvedBy:currentAdmin.uid
-
     });
 
     alert("Organization Admin approved successfully!");
-
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Approval failed: "+error.message);
-
   }
 
 }
@@ -907,22 +700,17 @@ async function rejectAdminRequest(request){
   try{
 
     await updateDoc(doc(db,"registrationRequests",request.uid),{
-
       status:"rejected",
       rejectedAt:serverTimestamp(),
       rejectedBy:currentAdmin.uid
-
     });
 
     alert("Registration request rejected.");
-
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Rejection failed: "+error.message);
-
   }
 
 }
@@ -950,15 +738,8 @@ function subscriptionLabel(org){
   let css="subscription-overdue";
   let label="NOT SET";
 
-  if(status==="active"){
-    css="subscription-active";
-    label="ACTIVE";
-  }
-
-  if(status==="suspended"){
-    css="subscription-suspended";
-    label="SUSPENDED";
-  }
+  if(status==="active"){css="subscription-active";label="ACTIVE";}
+  if(status==="suspended"){css="subscription-suspended";label="SUSPENDED";}
 
   return `<span class="status ${css}">${label}</span>`;
 
@@ -968,9 +749,7 @@ function subscriptionLabel(org){
 // ORGANIZATION ADMIN DETAILS
 
 function getOrganizationAdmins(orgId){
-
   return adminCache.filter(admin=>admin.organizationId===orgId);
-
 }
 
 
@@ -979,32 +758,20 @@ function renderAdminDetails(org){
   const admins=getOrganizationAdmins(org.id);
 
   if(admins.length===0){
-
-    return `
-      <div class="admin-box">
-        <strong>Organization Admin:</strong>
-        <p>No admin profile linked to this organization.</p>
-      </div>
-    `;
-
+    return `<div class="admin-box"><strong>Organization Admin:</strong><p>No admin profile linked to this organization.</p></div>`;
   }
 
   return `
     <div class="admin-box">
       <strong>Organization Admin Details</strong>
-
       ${admins.map(admin=>`
-
         <hr>
-
         <p><strong>Name:</strong> ${escapeHTML(admin.fullName||"-")}</p>
         <p><strong>Email:</strong> ${escapeHTML(admin.email||"Not saved")}</p>
         <p><strong>Admin UID:</strong> ${escapeHTML(admin.uid)}</p>
         <p><strong>Role:</strong> ${escapeHTML(admin.role||"-")}</p>
         <p><strong>Account Active:</strong> ${admin.active===true?"YES":"NO"}</p>
-
       `).join("")}
-
     </div>
   `;
 
@@ -1023,19 +790,15 @@ function renderOrganizations(){
     const registration=(org.registrationNumber||"").toLowerCase();
     const email=(org.email||"").toLowerCase();
 
-    return name.includes(search)||
-      registration.includes(search)||
-      email.includes(search);
+    return name.includes(search)||registration.includes(search)||email.includes(search);
 
   });
 
   organizationList.innerHTML="";
 
   if(filtered.length===0){
-
     organizationList.innerHTML='<p class="empty">No organizations found.</p>';
     return;
-
   }
 
   filtered.forEach(org=>{
@@ -1044,9 +807,7 @@ function renderOrganizations(){
     card.className="card";
 
     card.innerHTML=`
-
       <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
-
       <p><strong>Organization ID:</strong> ${escapeHTML(org.id)}</p>
       <p><strong>Registration:</strong> ${escapeHTML(org.registrationNumber||"-")}</p>
       <p><strong>Contact Person:</strong> ${escapeHTML(org.contactPerson||"-")}</p>
@@ -1059,62 +820,41 @@ function renderOrganizations(){
       <p><strong>Last Payment:</strong> ${formatDate(org.lastPaymentDate)}</p>
       <p><strong>Paid Until:</strong> ${formatDate(org.paidUntil)}</p>
       <p><strong>Grace Until:</strong> ${formatDate(org.graceUntil)}</p>
-
       ${renderAdminDetails(org)}
-
       <div class="actions"></div>
-
     `;
 
     organizationList.appendChild(card);
-
     const actions=card.querySelector(".actions");
 
     if(org.status==="pending"||org.status==="rejected"){
-
-      addActionButton(actions,"Approve","approve",
-        ()=>changeOrganizationStatus(org.id,"approved"));
-
+      addActionButton(actions,"Approve","approve",()=>changeOrganizationStatus(org.id,"approved"));
     }
 
     if(org.status==="pending"){
-
-      addActionButton(actions,"Reject","reject",
-        ()=>changeOrganizationStatus(org.id,"rejected"));
-
+      addActionButton(actions,"Reject","reject",()=>changeOrganizationStatus(org.id,"rejected"));
     }
 
     if(org.status==="approved"){
 
-      addActionButton(actions,"Record Payment","payment",
-        ()=>recordSubscriptionPayment(org));
+      addActionButton(actions,"Record Payment","payment",()=>recordSubscriptionPayment(org));
 
       if(org.subscriptionStatus==="suspended"){
-
-        addActionButton(actions,"Reactivate","reactivate",
-          ()=>reactivateOrganization(org));
-
+        addActionButton(actions,"Reactivate","reactivate",()=>reactivateOrganization(org));
       }else{
-
-        addActionButton(actions,"Suspend","suspend",
-          ()=>suspendOrganization(org));
-
+        addActionButton(actions,"Suspend","suspend",()=>suspendOrganization(org));
       }
 
     }
 
-    // SPECIAL DELETE BUTTON FOR THE TEST ORGANIZATION ONLY
+    // DELETE BUTTON FOR EVERY ORGANIZATION
 
-    if(org.id===TEST_ORGANIZATION_ID){
-
-      addActionButton(
-        actions,
-        "DELETE TEST ORGANISATION",
-        "delete-org",
-        ()=>deleteTestOrganization(org)
-      );
-
-    }
+    addActionButton(
+      actions,
+      "DELETE GROUP",
+      "delete-org",
+      ()=>deleteOrganization(org)
+    );
 
   });
 
@@ -1126,132 +866,90 @@ function renderOrganizations(){
 function addActionButton(parent,label,className,callback){
 
   const button=document.createElement("button");
-
   button.textContent=label;
   button.className=className;
   button.addEventListener("click",callback);
-
   parent.appendChild(button);
 
 }
 
 
-// DELETE TEST ORGANIZATION
+// DELETE ANY ORGANIZATION THROUGH CLOUD FUNCTION
 
-async function deleteTestOrganization(org){
+async function deleteOrganization(org){
 
   if(!currentAdmin || currentAdmin.uid!==SUPER_ADMIN_UID){
     alert("Only Super Admin can delete an organization.");
     return;
   }
 
-  if(org.id!==TEST_ORGANIZATION_ID){
-    alert("This delete button is only for the designated test organization.");
+  const organizationName=String(org.name||"").trim();
+
+  if(!organizationName){
+    alert("This organization has no name. Deletion stopped.");
     return;
   }
 
-  if(org.name!=="Brazah"){
-    alert("The organization name does not match the expected test organization. Deletion stopped.");
-    return;
-  }
-
-  const confirmation=prompt(
-    "PERMANENT DELETION\n\n"+
-    "Organization: "+org.name+
-    "\nOrganization ID: "+org.id+
-    "\n\nType DELETE to continue."
+  const typedName=prompt(
+    "PERMANENT GROUP DELETION\n\n"+
+    "Organization: "+organizationName+
+    "\n\nThis will remove the organization and its linked records.\n\n"+
+    "Type the exact organization name to continue:"
   );
 
-  if(confirmation!=="DELETE"){
-    alert("Deletion cancelled.");
+  if(typedName===null)return;
+
+  if(typedName.trim()!==organizationName){
+    alert("Organization name does not match. Nothing was deleted.");
     return;
   }
 
   const finalConfirm=confirm(
     "FINAL WARNING!\n\n"+
-    "This operation will delete Firestore records linked to this test organization, "+
-    "including members, funerals, contributions, expenses, subscriptions, "+
-    "and linked admin profiles and requests.\n\n"+
-    "This cannot be undone. Continue?"
+    "You are about to permanently delete:\n"+organizationName+
+    "\n\nMembers, funerals, contributions, expenses, subscriptions, "+
+    "linked admin profiles and their Firebase Authentication accounts "+
+    "will also be deleted.\n\nContinue?"
   );
 
   if(!finalConfirm)return;
 
+  const button=Array.from(document.querySelectorAll(".delete-org"))
+    .find(item=>item.closest(".card")?.textContent.includes(org.id));
+
+  if(button){
+    button.disabled=true;
+    button.textContent="DELETING...";
+  }
+
   try{
 
-    const collectionsToClean=[
-      "members",
-      "funerals",
-      "contributions",
-      "expenses",
-      "subscriptions",
-      "Users",
-      "registrationRequests",
-      "organizationRequests"
-    ];
-
-    for(const collectionName of collectionsToClean){
-
-      const q=query(
-        collection(db,collectionName),
-        where("organizationId","==",org.id)
-      );
-
-      const snapshot=await getDocs(q);
-
-      for(let i=0;i<snapshot.docs.length;i+=450){
-
-        const batch=writeBatch(db);
-        const group=snapshot.docs.slice(i,i+450);
-
-        group.forEach(item=>{
-          batch.delete(item.ref);
-        });
-
-        await batch.commit();
-
-      }
-
-    }
-
-    // Delete the organization document last.
-
-    const organizationRef=doc(db,"organizations",org.id);
-
-    await runTransaction(db,async(transaction)=>{
-
-      const latest=await transaction.get(organizationRef);
-
-      if(!latest.exists()){
-        throw new Error("Organization was not found.");
-      }
-
-      const latestData=latest.data();
-
-      if(latestData.name!=="Brazah"){
-        throw new Error("Organization name changed. Deletion stopped.");
-      }
-
-      transaction.delete(organizationRef);
-
+    const result=await deleteOrganizationCall({
+      organizationId:org.id,
+      confirmName:typedName.trim()
     });
 
     alert(
-      "The test organization's Firestore records and organization document have been deleted."
+      result.data.message+
+      "\nLinked admin accounts deleted: "+
+      result.data.deletedAdminAccounts
     );
 
     await loadDashboard();
 
   }catch(error){
 
-    console.error("Organization deletion error:",error);
+    console.error("Delete organization error:",error);
 
     alert(
-      "Deletion did not finish successfully.\n\n"+
-      error.message+
-      "\n\nSome records may already have been deleted. "+
-      "Please inspect Firestore before trying again."
+      "Deletion failed: "+(error.message||"Unknown error")+
+      "\n\nPlease do not assume the group was fully deleted. Check the dashboard and try again if appropriate."
     );
+
+    if(button){
+      button.disabled=false;
+      button.textContent="DELETE GROUP";
+    }
 
   }
 
@@ -1262,19 +960,12 @@ async function deleteTestOrganization(org){
 
 function renderPendingOrganizations(){
 
-  const pending=organizationCache.filter(org=>
-    org.status==="pending"||org.status==="rejected"
-  );
-
+  const pending=organizationCache.filter(org=>org.status==="pending"||org.status==="rejected");
   pendingList.innerHTML="";
 
   if(pending.length===0){
-
-    pendingList.innerHTML=
-      '<p class="empty">No pending or rejected organizations.</p>';
-
+    pendingList.innerHTML='<p class="empty">No pending or rejected organizations.</p>';
     return;
-
   }
 
   pending.forEach(org=>{
@@ -1283,25 +974,19 @@ function renderPendingOrganizations(){
     item.className="card";
 
     item.innerHTML=`
-
       <h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
       <p>Registration: ${escapeHTML(org.registrationNumber||"-")}</p>
       <p>Contact: ${escapeHTML(org.contactPerson||"-")}</p>
       <p>Approval: ${approvalLabel(org.status)}</p>
-
     `;
 
     const actions=document.createElement("div");
     actions.className="actions";
 
-    addActionButton(actions,"Approve","approve",
-      ()=>changeOrganizationStatus(org.id,"approved"));
+    addActionButton(actions,"Approve","approve",()=>changeOrganizationStatus(org.id,"approved"));
 
     if(org.status==="pending"){
-
-      addActionButton(actions,"Reject","reject",
-        ()=>changeOrganizationStatus(org.id,"rejected"));
-
+      addActionButton(actions,"Reject","reject",()=>changeOrganizationStatus(org.id,"rejected"));
     }
 
     item.appendChild(actions);
@@ -1316,36 +1001,26 @@ function renderPendingOrganizations(){
 
 async function changeOrganizationStatus(id,newStatus){
 
-  const message=newStatus==="approved"
-    ?"Approve this organization?"
-    :"Reject this organization?";
+  const message=newStatus==="approved"?"Approve this organization?":"Reject this organization?";
 
   if(!confirm(message))return;
 
   try{
 
     await updateDoc(doc(db,"organizations",id),{
-
       status:newStatus,
       updatedAt:serverTimestamp(),
-
       ...(newStatus==="approved"
         ?{approvedAt:serverTimestamp(),rejectedAt:null}
         :{rejectedAt:serverTimestamp()})
-
     });
 
-    alert(newStatus==="approved"
-      ?"Organization approved successfully."
-      :"Organization rejected successfully.");
-
+    alert(newStatus==="approved"?"Organization approved successfully.":"Organization rejected successfully.");
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Update failed: "+error.message);
-
   }
 
 }
@@ -1356,11 +1031,9 @@ async function changeOrganizationStatus(id,newStatus){
 organizationForm.addEventListener("submit",async(event)=>{
 
   event.preventDefault();
-
   if(!currentAdmin)return;
 
   const registerBtn=document.getElementById("registerBtn");
-
   registerBtn.disabled=true;
   registerBtn.textContent="Registering...";
   formMessage.textContent="";
@@ -1388,11 +1061,8 @@ organizationForm.addEventListener("submit",async(event)=>{
 
     await addDoc(collection(db,"organizations"),organizationData);
 
-    formMessage.textContent=
-      "Organization registered successfully. Awaiting approval.";
-
+    formMessage.textContent="Organization registered successfully. Awaiting approval.";
     formMessage.style.color="green";
-
     organizationForm.reset();
 
     await loadDashboard();
@@ -1400,7 +1070,6 @@ organizationForm.addEventListener("submit",async(event)=>{
   }catch(error){
 
     console.error(error);
-
     formMessage.textContent="Registration failed: "+error.message;
     formMessage.style.color="red";
 
@@ -1428,7 +1097,6 @@ async function recordSubscriptionPayment(org){
   if(!confirmed)return;
 
   const reference=prompt("Enter payment reference or receipt number:");
-
   if(reference===null)return;
 
   if(!reference.trim()){
@@ -1439,7 +1107,6 @@ async function recordSubscriptionPayment(org){
   try{
 
     const now=new Date();
-
     const paidUntil=new Date(now);
     paidUntil.setDate(paidUntil.getDate()+30);
 
@@ -1475,14 +1142,11 @@ async function recordSubscriptionPayment(org){
     });
 
     alert("KSh 1,000 payment record saved successfully.");
-
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Payment recording failed: "+error.message);
-
   }
 
 }
@@ -1492,30 +1156,23 @@ async function recordSubscriptionPayment(org){
 
 async function suspendOrganization(org){
 
-  if(!confirm(
-    "Suspend "+org.name+"?\n\nIts administrators will lose access."
-  ))return;
+  if(!confirm("Suspend "+org.name+"?\n\nIts administrators will lose access."))return;
 
   try{
 
     await updateDoc(doc(db,"organizations",org.id),{
-
       subscriptionStatus:"suspended",
       suspendedAt:serverTimestamp(),
       suspendedBy:currentAdmin.uid,
       updatedAt:serverTimestamp()
-
     });
 
     alert("Organization suspended.");
-
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Suspension failed: "+error.message);
-
   }
 
 }
@@ -1532,39 +1189,30 @@ async function reactivateOrganization(org){
     return;
   }
 
-  const paidUntil=org.paidUntil.toDate
-    ?org.paidUntil.toDate()
-    :new Date(org.paidUntil);
+  const paidUntil=org.paidUntil.toDate?org.paidUntil.toDate():new Date(org.paidUntil);
 
   if(isNaN(paidUntil.getTime())||paidUntil<=new Date()){
     alert("The recorded payment period has expired. Record a new verified payment first.");
     return;
   }
 
-  if(!confirm(
-    "Reactivate "+org.name+"?\n\nConfirm that its subscription payment is valid."
-  ))return;
+  if(!confirm("Reactivate "+org.name+"?\n\nConfirm that its subscription payment is valid."))return;
 
   try{
 
     await updateDoc(doc(db,"organizations",org.id),{
-
       subscriptionStatus:"active",
       reactivatedAt:serverTimestamp(),
       reactivatedBy:currentAdmin.uid,
       updatedAt:serverTimestamp()
-
     });
 
     alert("Organization reactivated.");
-
     await loadDashboard();
 
   }catch(error){
-
     console.error(error);
     alert("Reactivation failed: "+error.message);
-
   }
 
 }
@@ -1587,6 +1235,5 @@ document.getElementById("logoutBtn").addEventListener("click",async()=>{
 });
 
 </script>
-
 </body>
 </html>
