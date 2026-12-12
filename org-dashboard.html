@@ -118,6 +118,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .actions button{margin:0}
 .message{font-weight:bold;margin-top:10px}
 .empty{color:#64748b}
+.deceased-card{
+  border-left:5px solid var(--red);
+}
+.active-card{
+  border-left:5px solid var(--green);
+}
+.mark-button{background:#a51d24}
+.restore-button{background:var(--green)}
 footer{
   background:var(--navy);
   color:white;
@@ -152,26 +160,42 @@ footer strong{color:var(--gold-light)}
       <h3 id="memberCount">0</h3>
       <p>Total Members</p>
     </div>
+
+    <div class="stat">
+      <h3 id="activeMemberCount">0</h3>
+      <p>Active Members</p>
+    </div>
+
+    <div class="stat">
+      <h3 id="deceasedMemberCount">0</h3>
+      <p>Deceased Members</p>
+    </div>
+
     <div class="stat">
       <h3 id="funeralCount">0</h3>
       <p>Funeral Records</p>
     </div>
+
     <div class="stat">
       <h3 id="contributionCount">0</h3>
       <p>Contribution Records</p>
     </div>
+
     <div class="stat">
       <h3 id="expenseCount">0</h3>
       <p>Expense Records</p>
     </div>
+
     <div class="stat">
       <h3 id="totalCollected">KSh 0</h3>
       <p>Total Collected</p>
     </div>
+
     <div class="stat">
       <h3 id="totalExpenses">KSh 0</h3>
       <p>Total Expenses</p>
     </div>
+
     <div class="stat">
       <h3 id="totalBalance">KSh 0</h3>
       <p>Overall Balance</p>
@@ -230,7 +254,6 @@ footer strong{color:var(--gold-light)}
     <h2>Register New Member</h2>
 
     <form id="memberForm">
-
       <input id="memberName"
         placeholder="Member Full Name" required>
 
@@ -246,7 +269,6 @@ footer strong{color:var(--gold-light)}
       <button type="submit" id="memberBtn">
         Register Member
       </button>
-
     </form>
 
     <p id="memberMessage" class="message"></p>
@@ -256,7 +278,10 @@ footer strong{color:var(--gold-light)}
 
   <div class="section">
     <h2>Registered Members</h2>
-    <input id="memberSearch" placeholder="Search members...">
+
+    <input id="memberSearch"
+      placeholder="Search members...">
+
     <div id="memberList">
       <p class="empty">Loading members...</p>
     </div>
@@ -303,7 +328,9 @@ footer strong{color:var(--gold-light)}
 
   <div class="section">
     <h2>Funeral Records</h2>
-    <input id="funeralSearch" placeholder="Search funeral records...">
+    <input id="funeralSearch"
+      placeholder="Search funeral records...">
+
     <div id="funeralList">
       <p class="empty">Loading funeral records...</p>
     </div>
@@ -395,24 +422,27 @@ footer strong{color:var(--gold-light)}
   <div class="section">
     <h2>Financial Summary Per Funeral</h2>
     <p>Collections and expenses are calculated separately for each funeral.</p>
+
     <div id="financialSummary">
       <p class="empty">Loading financial information...</p>
     </div>
   </div>
 
-  <!-- RECENT CONTRIBUTIONS -->
+  <!-- CONTRIBUTIONS HISTORY -->
 
   <div class="section">
     <h2>Contribution Records</h2>
+
     <div id="contributionList">
       <p class="empty">Loading contributions...</p>
     </div>
   </div>
 
-  <!-- RECENT EXPENSES -->
+  <!-- EXPENSE HISTORY -->
 
   <div class="section">
     <h2>Expense Records</h2>
+
     <div id="expenseList">
       <p class="empty">Loading expenses...</p>
     </div>
@@ -445,6 +475,7 @@ import {
   query,
   where,
   addDoc,
+  updateDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
@@ -741,11 +772,35 @@ async function loadAllData(){
 }
 
 
+// MEMBER STATUS
+
+function isDeceased(member){
+
+  return member.status==="deceased";
+
+}
+
+
 // RENDER EVERYTHING
 
 function renderEverything(){
 
+  const activeMembers=members.filter(
+    member=>!isDeceased(member)
+  );
+
+  const deceasedMembers=members.filter(
+    member=>isDeceased(member)
+  );
+
   $("memberCount").textContent=members.length;
+
+  $("activeMemberCount").textContent=
+    activeMembers.length;
+
+  $("deceasedMemberCount").textContent=
+    deceasedMembers.length;
+
   $("funeralCount").textContent=funerals.length;
   $("contributionCount").textContent=contributions.length;
   $("expenseCount").textContent=expenses.length;
@@ -792,6 +847,8 @@ $("memberForm").addEventListener("submit",async event=>{
       memberNumber:$("memberNumber").value.trim(),
       location:$("memberLocation").value.trim(),
 
+      status:"active",
+
       createdAt:serverTimestamp(),
       createdBy:currentUser.uid
 
@@ -832,23 +889,77 @@ function renderMembers(){
   $("memberList").innerHTML="";
 
   if(filtered.length===0){
+
     $("memberList").innerHTML=
       '<p class="empty">No members found.</p>';
+
     return;
   }
 
   filtered.forEach(member=>{
 
+    const deceased=isDeceased(member);
+
     const card=document.createElement("div");
-    card.className="card";
+
+    card.className="card "+(
+      deceased?"deceased-card":"active-card"
+    );
 
     card.innerHTML=`
+
       <h3>${escapeHTML(member.name)}</h3>
-      <p><strong>Membership No:</strong> ${escapeHTML(member.memberNumber)}</p>
-      <p><strong>Phone:</strong> ${escapeHTML(member.phone)}</p>
-      <p><strong>Location:</strong> ${escapeHTML(member.location)}</p>
-      <p><strong>Registered:</strong> ${formatDate(member.createdAt)}</p>
+
+      <p><strong>Membership No:</strong>
+        ${escapeHTML(member.memberNumber)}</p>
+
+      <p><strong>Phone:</strong>
+        ${escapeHTML(member.phone)}</p>
+
+      <p><strong>Location:</strong>
+        ${escapeHTML(member.location)}</p>
+
+      <p><strong>Registered:</strong>
+        ${formatDate(member.createdAt)}</p>
+
+      <p><strong>Status:</strong>
+        <span class="status ${deceased?"suspended":"active"}">
+          ${deceased?"DECEASED":"ACTIVE"}
+        </span>
+      </p>
+
+      ${
+        deceased
+        ? `
+          <p><strong>Date marked:</strong>
+            ${formatDate(member.deceasedAt)}</p>
+
+          <button class="restore-button">
+            RESTORE MEMBER
+          </button>
+        `
+        : `
+          <button class="mark-button">
+            MARK AS DECEASED
+          </button>
+        `
+      }
+
     `;
+
+    if(deceased){
+
+      card.querySelector(".restore-button").onclick=()=>{
+        restoreMember(member.id);
+      };
+
+    }else{
+
+      card.querySelector(".mark-button").onclick=()=>{
+        markMemberDeceased(member.id);
+      };
+
+    }
 
     $("memberList").appendChild(card);
 
@@ -857,6 +968,97 @@ function renderMembers(){
 }
 
 $("memberSearch").addEventListener("input",renderMembers);
+
+
+// MARK MEMBER AS DECEASED
+
+async function markMemberDeceased(memberId){
+
+  const member=members.find(m=>m.id===memberId);
+
+  if(!member || isDeceased(member))return;
+
+  const confirmed=confirm(
+    "Confirm that "+member.name+
+    " has passed away?\n\n"+
+    "Their contributions and funeral records will NOT be deleted."
+  );
+
+  if(!confirmed)return;
+
+  try{
+
+    await updateDoc(doc(db,"members",memberId),{
+
+      status:"deceased",
+      deceasedAt:serverTimestamp(),
+      deceasedBy:currentUser.uid
+
+    });
+
+    alert(
+      member.name+
+      " has been moved to Deceased Members. "+
+      "Their history has been preserved."
+    );
+
+    await loadAllData();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "Could not update member: "+error.message+
+      "\nPlease check your Firestore security rules."
+    );
+
+  }
+
+}
+
+
+// RESTORE MEMBER
+
+async function restoreMember(memberId){
+
+  const member=members.find(m=>m.id===memberId);
+
+  if(!member || !isDeceased(member))return;
+
+  const confirmed=confirm(
+    "Restore "+member.name+
+    " to Active Members?"
+  );
+
+  if(!confirmed)return;
+
+  try{
+
+    await updateDoc(doc(db,"members",memberId),{
+
+      status:"active",
+      deceasedAt:null,
+      deceasedBy:null
+
+    });
+
+    alert("Member successfully restored.");
+
+    await loadAllData();
+
+  }catch(error){
+
+    console.error(error);
+
+    alert(
+      "Could not restore member: "+error.message+
+      "\nPlease check your Firestore security rules."
+    );
+
+  }
+
+}
 
 
 // REGISTER FUNERAL
@@ -930,8 +1132,10 @@ function renderFunerals(){
   $("funeralList").innerHTML="";
 
   if(filtered.length===0){
+
     $("funeralList").innerHTML=
       '<p class="empty">No funeral records found.</p>';
+
     return;
   }
 
@@ -941,14 +1145,30 @@ function renderFunerals(){
     card.className="card";
 
     card.innerHTML=`
+
       <h3>🕊️ ${escapeHTML(funeral.deceasedName)}</h3>
-      <p><strong>Reported By:</strong> ${escapeHTML(funeral.reportedBy)}</p>
-      <p><strong>Phone:</strong> ${escapeHTML(funeral.reporterPhone)}</p>
-      <p><strong>Date of Death:</strong> ${formatDate(funeral.deathDate)}</p>
-      <p><strong>Date of Burial:</strong> ${formatDate(funeral.burialDate)}</p>
-      <p><strong>Burial Location:</strong> ${escapeHTML(funeral.burialLocation)}</p>
-      <p><strong>Details:</strong> ${escapeHTML(funeral.details)}</p>
-      <p><strong>Status:</strong> ${escapeHTML(funeral.status)}</p>
+
+      <p><strong>Reported By:</strong>
+        ${escapeHTML(funeral.reportedBy)}</p>
+
+      <p><strong>Phone:</strong>
+        ${escapeHTML(funeral.reporterPhone)}</p>
+
+      <p><strong>Date of Death:</strong>
+        ${formatDate(funeral.deathDate)}</p>
+
+      <p><strong>Date of Burial:</strong>
+        ${formatDate(funeral.burialDate)}</p>
+
+      <p><strong>Burial Location:</strong>
+        ${escapeHTML(funeral.burialLocation)}</p>
+
+      <p><strong>Details:</strong>
+        ${escapeHTML(funeral.details)}</p>
+
+      <p><strong>Status:</strong>
+        ${escapeHTML(funeral.status)}</p>
+
     `;
 
     $("funeralList").appendChild(card);
@@ -979,8 +1199,11 @@ function renderFuneralOptions(){
     funerals.forEach(funeral=>{
 
       const option=document.createElement("option");
+
       option.value=funeral.id;
-      option.textContent=funeral.deceasedName+" - "+formatDate(funeral.burialDate);
+
+      option.textContent=
+        funeral.deceasedName+" - "+formatDate(funeral.burialDate);
 
       select.appendChild(option);
 
@@ -1120,7 +1343,10 @@ function renderFinancialSummary(){
   container.innerHTML="";
 
   if(funerals.length===0){
-    container.innerHTML='<p class="empty">No funeral records available.</p>';
+
+    container.innerHTML=
+      '<p class="empty">No funeral records available.</p>';
+
     return;
   }
 
@@ -1148,16 +1374,30 @@ function renderFinancialSummary(){
     card.className="card";
 
     card.innerHTML=`
+
       <h3>🕊️ ${escapeHTML(funeral.deceasedName)}</h3>
 
       <div class="summary">
-        <p><strong>Total Collections:</strong> ${money(collected)}</p>
-        <p><strong>Total Expenses:</strong> ${money(spent)}</p>
-        <p><strong>Balance:</strong> ${money(balance)}</p>
+
+        <p><strong>Total Collections:</strong>
+          ${money(collected)}</p>
+
+        <p><strong>Total Expenses:</strong>
+          ${money(spent)}</p>
+
+        <p><strong>Balance:</strong>
+          ${money(balance)}</p>
+
         <hr>
-        <p>Contribution records: ${funeralContributions.length}</p>
-        <p>Expense records: ${funeralExpenses.length}</p>
+
+        <p>Contribution records:
+          ${funeralContributions.length}</p>
+
+        <p>Expense records:
+          ${funeralExpenses.length}</p>
+
       </div>
+
     `;
 
     container.appendChild(card);
@@ -1175,7 +1415,10 @@ function renderContributions(){
   container.innerHTML="";
 
   if(contributions.length===0){
-    container.innerHTML='<p class="empty">No contributions recorded.</p>';
+
+    container.innerHTML=
+      '<p class="empty">No contributions recorded.</p>';
+
     return;
   }
 
@@ -1189,12 +1432,24 @@ function renderContributions(){
       card.className="card";
 
       card.innerHTML=`
+
         <h3>${escapeHTML(item.memberName)}</h3>
-        <p><strong>Funeral:</strong> ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
-        <p><strong>Amount:</strong> ${money(item.amount)}</p>
-        <p><strong>Phone:</strong> ${escapeHTML(item.phone||"-")}</p>
-        <p><strong>Date:</strong> ${formatDate(item.contributionDate)}</p>
-        <p><strong>Details:</strong> ${escapeHTML(item.details||"-")}</p>
+
+        <p><strong>Funeral:</strong>
+          ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
+
+        <p><strong>Amount:</strong>
+          ${money(item.amount)}</p>
+
+        <p><strong>Phone:</strong>
+          ${escapeHTML(item.phone||"-")}</p>
+
+        <p><strong>Date:</strong>
+          ${formatDate(item.contributionDate)}</p>
+
+        <p><strong>Details:</strong>
+          ${escapeHTML(item.details||"-")}</p>
+
       `;
 
       container.appendChild(card);
@@ -1212,7 +1467,10 @@ function renderExpenses(){
   container.innerHTML="";
 
   if(expenses.length===0){
-    container.innerHTML='<p class="empty">No expenses recorded.</p>';
+
+    container.innerHTML=
+      '<p class="empty">No expenses recorded.</p>';
+
     return;
   }
 
@@ -1226,11 +1484,21 @@ function renderExpenses(){
       card.className="card";
 
       card.innerHTML=`
+
         <h3>${escapeHTML(item.category)}</h3>
-        <p><strong>Funeral:</strong> ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
-        <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
-        <p><strong>Amount:</strong> ${money(item.amount)}</p>
-        <p><strong>Date:</strong> ${formatDate(item.expenseDate)}</p>
+
+        <p><strong>Funeral:</strong>
+          ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
+
+        <p><strong>Description:</strong>
+          ${escapeHTML(item.description)}</p>
+
+        <p><strong>Amount:</strong>
+          ${money(item.amount)}</p>
+
+        <p><strong>Date:</strong>
+          ${formatDate(item.expenseDate)}</p>
+
       `;
 
       container.appendChild(card);
@@ -1263,6 +1531,7 @@ $("logoutBtn").addEventListener("click",async()=>{
   if(!confirm("Are you sure you want to logout?"))return;
 
   await signOut(auth);
+
   window.location.href="org-login.html";
 
 });
