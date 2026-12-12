@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Welfare Management System - Registration</title>
+<title>BRAZAH Welfare Management - Registration</title>
 
 <style>
 :root{
@@ -12,7 +12,6 @@
  --gold:#d4a017;
  --goldLight:#f5d77a;
  --bg:#f3f5f9;
- --white:#fff;
 }
 *{box-sizing:border-box}
 body{
@@ -47,10 +46,7 @@ header p{margin:6px;color:var(--goldLight)}
  border-radius:15px;
  box-shadow:0 3px 15px #0001;
 }
-h3{
- text-align:center;
- color:var(--navy);
-}
+h3{text-align:center;color:var(--navy)}
 label{
  display:block;
  margin-top:17px;
@@ -66,10 +62,7 @@ input,textarea,select{
  font-size:16px;
  background:white;
 }
-textarea{
- min-height:100px;
- resize:vertical;
-}
+textarea{min-height:100px}
 button{
  width:100%;
  padding:15px;
@@ -97,7 +90,10 @@ button:disabled{
  font-size:13px;
  background:#65748a;
 }
-.tabs button.active{background:var(--gold);color:var(--navy)}
+.tabs button.active{
+ background:var(--gold);
+ color:var(--navy);
+}
 .panel{display:none}
 .panel.active{display:block}
 .message{
@@ -108,8 +104,16 @@ button:disabled{
  line-height:1.5;
  overflow-wrap:anywhere;
 }
-.success{display:block;background:#e5f7eb;color:#176b35}
-.error{display:block;background:#fdeaea;color:#a32121}
+.message.success{
+ display:block;
+ background:#e5f7eb;
+ color:#176b35;
+}
+.message.error{
+ display:block;
+ background:#fdeaea;
+ color:#a32121;
+}
 .info{
  background:#edf3fb;
  padding:15px;
@@ -164,7 +168,6 @@ Choose the service you need below.
  <button type="button" id="existingTab" class="active">
  EXISTING ORGANIZATION
  </button>
-
  <button type="button" id="newTab">
  NEW ORGANIZATION
  </button>
@@ -223,7 +226,7 @@ Already registered?
 
 </div>
 
-<!-- NEW ORGANIZATION REQUEST -->
+<!-- NEW ORGANIZATION -->
 
 <div id="newPanel" class="panel">
 
@@ -302,8 +305,6 @@ SUBMIT NEW ORGANIZATION REQUEST
 
 <script type="module">
 
-// FIREBASE IMPORTS
-
 import {auth,db} from "./firebase-config.js";
 
 import {
@@ -321,67 +322,86 @@ import {
  addDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-// CHECK FIREBASE
+const $ = id => document.getElementById(id);
 
-if(!auth || !db){
- throw new Error("Firebase connection failed. Check firebase-config.js");
+const existingTab=$("existingTab");
+const newTab=$("newTab");
+const existingPanel=$("existingPanel");
+const newPanel=$("newPanel");
+
+function showPanel(panel){
+ const isExisting=panel==="existing";
+ existingPanel.classList.toggle("active",isExisting);
+ newPanel.classList.toggle("active",!isExisting);
+ existingTab.classList.toggle("active",isExisting);
+ newTab.classList.toggle("active",!isExisting);
 }
 
-// TABS
-
-const existingTab=document.getElementById("existingTab");
-const newTab=document.getElementById("newTab");
-
-const existingPanel=document.getElementById("existingPanel");
-const newPanel=document.getElementById("newPanel");
-
-existingTab.addEventListener("click",()=>{
- existingTab.classList.add("active");
- newTab.classList.remove("active");
- existingPanel.classList.add("active");
- newPanel.classList.remove("active");
-});
-
-newTab.addEventListener("click",()=>{
- newTab.classList.add("active");
- existingTab.classList.remove("active");
- newPanel.classList.add("active");
- existingPanel.classList.remove("active");
-});
-
-// MESSAGE FUNCTION
+existingTab.addEventListener("click",()=>showPanel("existing"));
+newTab.addEventListener("click",()=>showPanel("new"));
 
 function showMessage(element,message,type){
  element.textContent=message;
  element.className="message "+type;
 }
 
-// EXISTING ORGANIZATION REGISTRATION
+function friendlyError(error){
+ console.error(error);
 
-const registerForm=document.getElementById("registerForm");
-const registerBtn=document.getElementById("registerBtn");
-const registerMessage=document.getElementById("registerMessage");
+ if(error.code==="auth/email-already-in-use")
+  return "This email is already registered. Please use another email or login.";
+
+ if(error.code==="auth/invalid-email")
+  return "Please enter a valid email address.";
+
+ if(error.code==="auth/weak-password")
+  return "Password is too weak. Use at least 6 characters.";
+
+ if(error.code==="permission-denied" ||
+    error.code==="firestore/permission-denied")
+  return "Firestore permission denied. Please contact Super Admin.";
+
+ if(error.code==="auth/network-request-failed")
+  return "Network error. Check your internet connection and try again.";
+
+ if(error.code==="auth/too-many-requests")
+  return "Too many attempts. Please wait before trying again.";
+
+ return error.message || "An unexpected error occurred.";
+}
+
+// =====================================
+// EXISTING ORGANIZATION REGISTRATION
+// =====================================
+
+const registerForm=$("registerForm");
+const registerBtn=$("registerBtn");
+const registerMessage=$("registerMessage");
 
 registerForm.addEventListener("submit",async(e)=>{
 
  e.preventDefault();
 
+ if(registerBtn.disabled)return;
+
  registerBtn.disabled=true;
  registerBtn.textContent="PLEASE WAIT...";
+ registerMessage.className="message";
 
- let newUser=null;
+ let createdUser=null;
+ let registrationSaved=false;
 
  try{
 
-  const fullName=document.getElementById("fullName").value.trim();
+  if(!auth || !db){
+   throw new Error("Firebase connection is not available.");
+  }
 
-  const email=document.getElementById("email").value.trim().toLowerCase();
-
-  const organizationId=document.getElementById("organizationId").value.trim();
-
-  const password=document.getElementById("password").value;
-
-  const confirmPassword=document.getElementById("confirmPassword").value;
+  const fullName=$("fullName").value.trim();
+  const email=$("email").value.trim().toLowerCase();
+  const organizationId=$("organizationId").value.trim();
+  const password=$("password").value;
+  const confirmPassword=$("confirmPassword").value;
 
   if(password!==confirmPassword){
    throw new Error("Passwords do not match.");
@@ -391,96 +411,104 @@ registerForm.addEventListener("submit",async(e)=>{
    throw new Error("Password must have at least 6 characters.");
   }
 
-  // VERIFY ORGANIZATION
+  // Check the public registration lookup record.
+  // This document must be created by Super Admin.
 
-  const orgRef=doc(db,"organizations",organizationId);
-
-  const orgSnapshot=await getDoc(orgRef);
-
-  if(!orgSnapshot.exists()){
-   throw new Error("Organization ID was not found.");
-  }
-
-  const orgData=orgSnapshot.data();
-
-  if(orgData.status!=="approved"){
-   throw new Error("This organization has not been approved.");
-  }
-
-  if(orgData.subscriptionStatus==="suspended"){
-   throw new Error("This organization is suspended.");
-  }
-
-  // CREATE AUTH ACCOUNT
-
-  const userCredential=await createUserWithEmailAndPassword(
-   auth,email,password
+  const lookupRef=doc(
+   db,
+   "organizationRegistrationLookup",
+   organizationId
   );
 
-  newUser=userCredential.user;
+  const lookupSnapshot=await getDoc(lookupRef);
 
-  // SAVE REGISTRATION REQUEST
+  if(!lookupSnapshot.exists()){
+   throw new Error(
+    "Organization ID was not found. Confirm the ID with Super Admin."
+   );
+  }
 
-  await setDoc(doc(db,"registrationRequests",newUser.uid),{
+  const lookup=lookupSnapshot.data();
 
-   fullName:fullName,
-   email:email,
-   organizationId:organizationId,
-   status:"pending",
-   createdAt:serverTimestamp()
+  if(lookup.status!=="approved"){
+   throw new Error(
+    "This organization is not currently accepting admin registrations."
+   );
+  }
 
-  });
+  if(lookup.subscriptionStatus==="suspended"){
+   throw new Error(
+    "This organization is suspended. Contact Super Admin."
+   );
+  }
+
+  // Create Authentication account.
+
+  const credential=await createUserWithEmailAndPassword(
+   auth,
+   email,
+   password
+  );
+
+  createdUser=credential.user;
+
+  // Create a pending registration request.
+
+  await setDoc(
+   doc(db,"registrationRequests",createdUser.uid),
+   {
+    fullName:fullName,
+    email:email,
+    organizationId:organizationId,
+    status:"pending",
+    createdAt:serverTimestamp()
+   }
+  );
+
+  registrationSaved=true;
 
   showMessage(
    registerMessage,
-   "Registration submitted successfully! Wait for Super Admin approval.",
+   "Registration submitted successfully! Your account is pending Super Admin approval. You will be able to log in after approval.",
    "success"
   );
 
   registerForm.reset();
 
-  await signOut(auth);
+  // Sign out after successful submission.
 
-  newUser=null;
+  await signOut(auth);
+  createdUser=null;
 
  }catch(error){
 
-  console.error("Registration error:",error);
+  console.error("Existing organization registration:",error);
 
-  if(newUser){
+  // Remove newly created Auth account if saving the request failed.
+
+  if(createdUser && !registrationSaved){
+
    try{
-    await deleteUser(newUser);
+    await deleteUser(createdUser);
+    createdUser=null;
    }catch(cleanupError){
     console.error("Account cleanup error:",cleanupError);
+    await signOut(auth).catch(()=>{});
 
     showMessage(
      registerMessage,
-     "Registration could not be completed. Please contact Super Admin.",
+     "Registration could not be completed. Contact Super Admin before trying again with this email.",
      "error"
     );
     return;
    }
   }
 
-  let errorText=error.message;
-
-  if(error.code==="auth/email-already-in-use"){
-   errorText="This email is already registered.";
-  }
-
-  if(error.code==="auth/invalid-email"){
-   errorText="Please enter a valid email address.";
-  }
-
-  if(error.code==="auth/weak-password"){
-   errorText="Please use a stronger password.";
-  }
-
-  if(error.code==="permission-denied"){
-   errorText="Permission denied. Please contact Super Admin.";
-  }
-
-  showMessage(registerMessage,errorText,"error");
+  showMessage(
+   registerMessage,
+   friendlyError(error),
+   "error"
+  );
 
  }finally{
 
@@ -491,37 +519,34 @@ registerForm.addEventListener("submit",async(e)=>{
 
 });
 
+
+// =====================================
 // NEW ORGANIZATION REQUEST
+// =====================================
 
-const organizationRequestForm=
-document.getElementById("organizationRequestForm");
-
-const requestBtn=document.getElementById("requestBtn");
-
-const requestMessage=document.getElementById("requestMessage");
+const organizationRequestForm=$("organizationRequestForm");
+const requestBtn=$("requestBtn");
+const requestMessage=$("requestMessage");
 
 organizationRequestForm.addEventListener("submit",async(e)=>{
 
  e.preventDefault();
 
+ if(requestBtn.disabled)return;
+
  requestBtn.disabled=true;
  requestBtn.textContent="SENDING REQUEST...";
+ requestMessage.className="message";
 
  try{
 
-  const orgName=document.getElementById("newOrgName").value.trim();
-
-  const welfareCategory=document.getElementById("welfareCategory").value;
-
-  const applicantName=document.getElementById("applicantName").value.trim();
-
-  const phone=document.getElementById("applicantPhone").value.trim();
-
-  const email=document.getElementById("applicantEmail").value.trim().toLowerCase();
-
-  const location=document.getElementById("orgLocation").value.trim();
-
-  const details=document.getElementById("orgDetails").value.trim();
+  const orgName=$("newOrgName").value.trim();
+  const welfareCategory=$("welfareCategory").value;
+  const applicantName=$("applicantName").value.trim();
+  const phone=$("applicantPhone").value.trim();
+  const email=$("applicantEmail").value.trim().toLowerCase();
+  const location=$("orgLocation").value.trim();
+  const details=$("orgDetails").value.trim();
 
   if(orgName.length<2 || applicantName.length<2){
    throw new Error("Please enter valid names.");
@@ -534,12 +559,6 @@ organizationRequestForm.addEventListener("submit",async(e)=>{
   if(!phone || !email || !location){
    throw new Error("Please complete all required fields.");
   }
-
-  // FIRESTORE DATABASE
-
-  console.log("Firebase project:",db.app.options.projectId);
-
-  // SUBMIT ORGANIZATION REQUEST
 
   const requestRef=await addDoc(
    collection(db,"organizationRequests"),
@@ -556,11 +575,11 @@ organizationRequestForm.addEventListener("submit",async(e)=>{
    }
   );
 
-  console.log("Request submitted:",requestRef.id);
+  console.log("New organization request:",requestRef.id);
 
   showMessage(
    requestMessage,
-   "Your welfare organization request has been submitted successfully. Super Admin will review your details.",
+   "Your organization request has been submitted successfully. Super Admin will review your application.",
    "success"
   );
 
@@ -568,17 +587,9 @@ organizationRequestForm.addEventListener("submit",async(e)=>{
 
  }catch(error){
 
-  console.error("Organization request error:",error);
-
-  let errorText=error.message;
-
-  if(error.code==="permission-denied"){
-   errorText="Permission denied by Firestore Rules. The Super Admin must update the organization request rules.";
-  }
-
   showMessage(
    requestMessage,
-   "Request failed: "+errorText,
+   "Request failed: "+friendlyError(error),
    "error"
   );
 
