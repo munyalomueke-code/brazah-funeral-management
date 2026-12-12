@@ -8,14 +8,9 @@
 
 <style>
 :root{
-  --navy:#102744;
-  --gold:#d4a017;
-  --gold-light:#f5d77a;
-  --white:#fff;
-  --bg:#f5f6fa;
-  --text:#26364a;
-  --green:#16834a;
-  --red:#b42318;
+--navy:#102744;--gold:#d4a017;--gold-light:#f5d77a;
+--white:#fff;--bg:#f5f6fa;--text:#26364a;
+--green:#16834a;--red:#b42318;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -28,7 +23,7 @@ header p{margin:5px 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}
 .stat h3{margin:0;color:var(--navy);font-size:25px}
 .stat p{margin:8px 0 0;color:#64748b}
-input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccd4df;font-size:15px}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;border-radius:6px;border:1px solid #ccd4df;font-size:15px}
 button{border:none;background:var(--navy);color:white;cursor:pointer;font-weight:bold}
 button:disabled{opacity:.5;cursor:not-allowed}
 button:hover{opacity:.9}
@@ -36,6 +31,7 @@ button:hover{opacity:.9}
 .approve,.reactivate{background:#16834a}
 .reject,.suspend,.remove-org{background:#b42318}
 .payment{background:#087e8b}
+.save{background:#16834a}
 .search{margin-bottom:12px}
 .card{border:1px solid #dce3ec;border-radius:8px;padding:15px;margin:12px 0;background:white}
 .card h3{margin-top:0;color:var(--navy)}
@@ -64,10 +60,11 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 .member-number.active-count{border-left:3px solid var(--green)}
 .member-number.deceased-count{border-left:3px solid var(--red)}
 .category{display:inline-block;background:#fff4d6;color:#765300;border:1px solid #e8c45b;padding:5px 9px;border-radius:15px;font-size:12px;font-weight:bold}
-@media(max-width:600px){
-  .container{padding:10px}
-  .section{padding:14px}
-}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.setting-card{background:#f8fafc;border:1px solid #dce3ec;padding:14px;border-radius:8px}
+.setting-card h3{color:var(--navy);margin-top:0}
+.hint{font-size:13px;color:#64748b;line-height:1.5}
+@media(max-width:600px){.container{padding:10px}.section{padding:14px}}
 </style>
 </head>
 
@@ -94,13 +91,56 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 <div class="stat"><h3 id="newOrgRequestCount">0</h3><p>Pending Organization Requests</p></div>
 </div>
 
+<!-- SUBSCRIPTION SETTINGS -->
+<div class="section">
+<h2>Subscription Settings</h2>
+<p>Set monthly subscription fees for each welfare category.</p>
+
+<div class="fee-box">
+<strong>Church Welfare Calculation Method</strong>
+<select id="churchMode">
+<option value="perMember">Charge per active member</option>
+<option value="tiers">Charge according to member-number ranges</option>
+</select>
+
+<div id="perMemberBox">
+<label>Church fee per active member (KSh)</label>
+<input type="number" id="churchPerMember" min="0" step="1" placeholder="Enter amount per member">
+</div>
+
+<div id="tierBox" style="display:none">
+<label>Church member-number tiers</label>
+<textarea id="churchTiers" rows="5" placeholder="Example:
+1-100=500
+101-300=1000
+301-500=1500
+501-999999=2000"></textarea>
+<p class="hint">
+Enter one range per line using the format minimum-maximum=monthly fee.
+Example: 1-100=500 means KSh 500 per month for an organization with 1 to 100 active members.
+Ranges must not overlap.
+</p>
+</div>
+</div>
+
+<h3>Other Welfare Categories</h3>
+<div class="settings-grid" id="categoryFeeSettings"></div>
+
+<p class="hint">
+These are monthly fees. Set the amount to 0 if you do not want to charge that category yet.
+The 7-day grace period is retained.
+</p>
+
+<button class="save" id="saveRatesBtn">Save Subscription Settings</button>
+<p id="ratesMessage" class="message"></p>
+</div>
+
 <div class="section">
 <h2>Subscription Management</h2>
 <div class="fee-box">
-<p>Monthly subscription fee per organization:</p>
-<h2>KSh 1,000</h2>
 <p>Subscription period: One month</p>
-<p>Grace period: 7 days</p>
+<h2>7 Days Grace Period</h2>
+<p>Each organization's fee is calculated using its welfare category and current active member count.</p>
 </div>
 <p>Payments are recorded manually by Super Admin after verifying receipt.</p>
 <p>Suspension and reactivation are controlled by Super Admin.</p>
@@ -108,21 +148,19 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 
 <div class="section">
 <h2>Register New Organization</h2>
-
 <form id="organizationForm">
-
 <input id="orgName" placeholder="Organization Name" required>
 
-<label for="orgCategory">Welfare Category</label>
+<label>Welfare Category</label>
 <select id="orgCategory" required>
 <option value="">Select Welfare Category</option>
-<option value="Funeral Welfare">Funeral Welfare</option>
-<option value="Community Welfare">Community Welfare</option>
-<option value="Church Welfare">Church Welfare</option>
-<option value="Chamas and Savings">Chamas and Savings</option>
-<option value="Staff Welfare">Staff Welfare</option>
-<option value="School Welfare">School Welfare</option>
-<option value="Other">Other</option>
+<option>Funeral Welfare</option>
+<option>Community Welfare</option>
+<option>Church Welfare</option>
+<option>Chamas and Savings</option>
+<option>Staff Welfare</option>
+<option>School Welfare</option>
+<option>Other</option>
 </select>
 
 <input id="registrationNumber" placeholder="Registration Number" required>
@@ -130,47 +168,33 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 <input id="phone" placeholder="Phone Number" required>
 <input id="orgEmail" type="email" placeholder="Email Address">
 <input id="location" placeholder="Organization Location" required>
-
 <button type="submit" id="registerBtn">Register Organization</button>
 </form>
-
 <p id="formMessage" class="message"></p>
 </div>
 
 <div class="section">
 <h2>New Organization Requests</h2>
-<p>Review applications submitted by organizations.</p>
-<div id="newOrganizationRequestList">
-<p class="empty">Loading requests...</p>
-</div>
+<div id="newOrganizationRequestList"><p class="empty">Loading requests...</p></div>
 </div>
 
 <div class="section">
 <h2>Organization Admin Registration Requests</h2>
-<p>Review applications before approving an Organization Admin.</p>
-<div id="registrationRequestList">
-<p class="empty">Loading registration requests...</p>
-</div>
+<div id="registrationRequestList"><p class="empty">Loading requests...</p></div>
 </div>
 
 <div class="section">
 <h2>Organization Approvals</h2>
-<p>Approve or reject pending organizations.</p>
-<div id="pendingList">
-<p class="empty">Loading...</p>
-</div>
+<div id="pendingList"><p class="empty">Loading...</p></div>
 </div>
 
 <div class="section">
 <h2>All Organizations</h2>
 <input class="search" id="searchOrg" placeholder="Search organization or category...">
-<div id="organizationList">
-<p class="empty">Loading organizations...</p>
-</div>
+<div id="organizationList"><p class="empty">Loading organizations...</p></div>
 <div class="delete-warning">
 <strong>Remove Organisation:</strong>
-This action removes only the selected organization's record.
-Members, funerals, contributions, expenses, subscriptions and admin accounts are not deleted.
+This removes only the selected organization's record. Related records and admin accounts remain in Firestore.
 </div>
 </div>
 
@@ -178,7 +202,7 @@ Members, funerals, contributions, expenses, subscriptions and admin accounts are
 <h2>Platform Management</h2>
 <p>BRAZAH Welfare Management System</p>
 <p>Multi-Organization Welfare Management Platform</p>
-<p>Monthly subscription: <strong>KSh 1,000</strong></p>
+<p>Subscription rates are controlled by Super Admin.</p>
 <p>Powered by BRAZAH BRANDING — Be Bold. Be You.</p>
 </div>
 
@@ -194,27 +218,29 @@ Members, funerals, contributions, expenses, subscriptions and admin accounts are
 import {auth,db} from "./firebase-config.js";
 
 import {
-onAuthStateChanged,
-signOut
+onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-doc,
-collection,
-getDoc,
-getDocs,
-getCountFromServer,
-addDoc,
-updateDoc,
-setDoc,
-deleteDoc,
-serverTimestamp,
+doc,collection,getDoc,getDocs,getCountFromServer,
+addDoc,updateDoc,setDoc,deleteDoc,serverTimestamp,
 runTransaction
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 const SUPER_ADMIN_UID="HRFLm3waJtc3FZ8EFwe5rREgw5g1";
-const MONTHLY_FEE=1000;
 const GRACE_DAYS=7;
+const SETTINGS_DOC="platformSettings";
+const SETTINGS_ID="subscriptionRates";
+
+const CATEGORIES=[
+"Funeral Welfare",
+"Community Welfare",
+"Church Welfare",
+"Chamas and Savings",
+"Staff Welfare",
+"School Welfare",
+"Other"
+];
 
 const organizationForm=document.getElementById("organizationForm");
 const formMessage=document.getElementById("formMessage");
@@ -230,6 +256,20 @@ let requestCache=[];
 let newOrganizationRequestCache=[];
 let memberCache=[];
 let currentAdmin=null;
+
+let rateSettings={
+churchMode:"perMember",
+churchPerMember:0,
+churchTiers:[],
+categoryFees:{
+"Funeral Welfare":0,
+"Community Welfare":0,
+"Chamas and Savings":0,
+"Staff Welfare":0,
+"School Welfare":0,
+"Other":0
+}
+};
 
 
 // AUTHENTICATION
@@ -249,7 +289,6 @@ return;
 }
 
 try{
-
 const profileSnap=await getDoc(doc(db,"Users",user.uid));
 
 if(!profileSnap.exists()){
@@ -271,6 +310,8 @@ return;
 currentAdmin=user;
 document.getElementById("adminStatus").textContent="Logged in as Super Administrator";
 
+await loadRateSettings();
+renderRateSettings();
 await loadDashboard();
 
 }catch(error){
@@ -279,6 +320,243 @@ alert("Unable to load dashboard: "+error.message);
 }
 
 });
+
+
+// SUBSCRIPTION SETTINGS
+
+function renderRateSettings(){
+
+document.getElementById("churchMode").value=rateSettings.churchMode;
+document.getElementById("churchPerMember").value=rateSettings.churchPerMember??0;
+
+document.getElementById("churchTiers").value=
+(rateSettings.churchTiers||[]).map(tier=>
+`${tier.min}-${tier.max}=${tier.fee}`
+).join("\n");
+
+toggleChurchMode();
+
+const container=document.getElementById("categoryFeeSettings");
+container.innerHTML="";
+
+CATEGORIES.filter(category=>category!=="Church Welfare").forEach(category=>{
+
+const card=document.createElement("div");
+card.className="setting-card";
+
+const label=document.createElement("label");
+label.textContent=category+" monthly fee (KSh)";
+
+const input=document.createElement("input");
+input.type="number";
+input.min="0";
+input.step="1";
+input.id="fee_"+CATEGORIES.indexOf(category);
+input.value=rateSettings.categoryFees[category]??0;
+
+card.appendChild(document.createElement("h3")).textContent=category;
+card.appendChild(label);
+card.appendChild(input);
+container.appendChild(card);
+
+});
+
+}
+
+function toggleChurchMode(){
+
+const mode=document.getElementById("churchMode").value;
+
+document.getElementById("perMemberBox").style.display=
+mode==="perMember"?"block":"none";
+
+document.getElementById("tierBox").style.display=
+mode==="tiers"?"block":"none";
+
+}
+
+document.getElementById("churchMode").addEventListener("change",toggleChurchMode);
+
+
+function parseChurchTiers(text){
+
+const lines=text.split("\n").map(line=>line.trim()).filter(Boolean);
+const tiers=[];
+
+for(const line of lines){
+
+const match=line.match(/^(\d+)\s*-\s*(\d+)\s*=\s*(\d+)$/);
+
+if(!match){
+throw new Error("Invalid tier line: "+line+". Use format 1-100=500.");
+}
+
+const min=Number(match[1]);
+const max=Number(match[2]);
+const fee=Number(match[3]);
+
+if(min<1 || max<min || fee<0){
+throw new Error("Check the minimum, maximum and fee in: "+line);
+}
+
+tiers.push({min,max,fee});
+
+}
+
+tiers.sort((a,b)=>a.min-b.min);
+
+for(let i=1;i<tiers.length;i++){
+if(tiers[i].min<=tiers[i-1].max){
+throw new Error("Church Welfare ranges must not overlap.");
+}
+}
+
+return tiers;
+
+}
+
+
+async function loadRateSettings(){
+
+try{
+
+const snap=await getDoc(doc(db,SETTINGS_DOC,SETTINGS_ID));
+
+if(snap.exists()){
+const saved=snap.data();
+
+rateSettings={
+churchMode:saved.churchMode||"perMember",
+churchPerMember:Number(saved.churchPerMember)||0,
+churchTiers:Array.isArray(saved.churchTiers)?saved.churchTiers:[],
+categoryFees:{
+...rateSettings.categoryFees,
+...(saved.categoryFees||{})
+}
+};
+}
+
+}catch(error){
+console.error("Subscription settings load:",error);
+throw new Error("Could not load subscription settings. Check Firestore rules: "+error.message);
+}
+
+}
+
+
+document.getElementById("saveRatesBtn").addEventListener("click",async()=>{
+
+const button=document.getElementById("saveRatesBtn");
+const message=document.getElementById("ratesMessage");
+
+button.disabled=true;
+message.textContent="";
+
+try{
+
+const mode=document.getElementById("churchMode").value;
+const perMember=Number(document.getElementById("churchPerMember").value||0);
+
+if(perMember<0)throw new Error("Church fee cannot be negative.");
+
+const tiers=parseChurchTiers(document.getElementById("churchTiers").value);
+
+const categoryFees={};
+
+CATEGORIES.filter(category=>category!=="Church Welfare").forEach(category=>{
+const input=document.getElementById("fee_"+CATEGORIES.indexOf(category));
+const amount=Number(input.value||0);
+
+if(!Number.isFinite(amount)||amount<0){
+throw new Error("Invalid fee for "+category);
+}
+
+categoryFees[category]=amount;
+});
+
+if(mode==="tiers" && tiers.length===0){
+throw new Error("Enter at least one Church Welfare member range.");
+}
+
+const newSettings={
+churchMode:mode,
+churchPerMember:perMember,
+churchTiers:tiers,
+categoryFees,
+updatedAt:serverTimestamp(),
+updatedBy:currentAdmin.uid
+};
+
+await setDoc(doc(db,SETTINGS_DOC,SETTINGS_ID),newSettings);
+
+rateSettings={
+churchMode:mode,
+churchPerMember:perMember,
+churchTiers:tiers,
+categoryFees
+};
+
+message.textContent="Subscription settings saved successfully.";
+message.style.color="green";
+
+renderOrganizations();
+
+}catch(error){
+console.error(error);
+message.textContent="Could not save settings: "+error.message;
+message.style.color="red";
+}finally{
+button.disabled=false;
+}
+
+});
+
+
+// CALCULATE ORGANIZATION FEE
+
+function getOrganizationMemberCounts(orgId){
+
+const list=memberCache.filter(member=>member.organizationId===orgId);
+
+return {
+total:list.length,
+active:list.filter(member=>member.status!=="deceased").length,
+deceased:list.filter(member=>member.status==="deceased").length
+};
+
+}
+
+
+function calculateMonthlyFee(org,activeMembers){
+
+const category=org.welfareCategory||"Other";
+
+if(category==="Church Welfare"){
+
+if(rateSettings.churchMode==="perMember"){
+return activeMembers*Number(rateSettings.churchPerMember||0);
+}
+
+const tier=(rateSettings.churchTiers||[]).find(item=>
+activeMembers>=Number(item.min)&&activeMembers<=Number(item.max)
+);
+
+return tier?Number(tier.fee):null;
+
+}
+
+return Number(rateSettings.categoryFees[category]??0);
+
+}
+
+
+function money(amount){
+
+if(amount===null||amount===undefined)return "Not configured";
+
+return "KSh "+Number(amount).toLocaleString("en-KE");
+
+}
 
 
 // LOAD DASHBOARD
@@ -299,81 +577,35 @@ renderRegistrationRequests();
 }
 
 
-// STATISTICS AND MEMBER COUNTS
+// STATISTICS
 
 async function loadStatistics(){
 
-try{
-
 const results=await Promise.all([
-
 getCountFromServer(collection(db,"organizations")),
 getDocs(collection(db,"members")),
 getCountFromServer(collection(db,"funerals")),
 getCountFromServer(collection(db,"subscriptions"))
-
 ]);
 
-const orgCount=results[0];
 const memberSnapshot=results[1];
-const funeralCount=results[2];
-const subscriptionCount=results[3];
 
 memberCache=[];
 
 memberSnapshot.forEach(item=>{
-memberCache.push({
-id:item.id,
-...item.data()
-});
+memberCache.push({id:item.id,...item.data()});
 });
 
-const totalMembers=memberCache.length;
+const total=memberCache.length;
+const active=memberCache.filter(m=>m.status!=="deceased").length;
+const deceased=memberCache.filter(m=>m.status==="deceased").length;
 
-const activeMembers=memberCache.filter(
-member=>member.status!=="deceased"
-).length;
-
-const deceasedMembers=memberCache.filter(
-member=>member.status==="deceased"
-).length;
-
-document.getElementById("orgCount").textContent=orgCount.data().count;
-document.getElementById("memberCount").textContent=totalMembers;
-document.getElementById("activeMemberCount").textContent=activeMembers;
-document.getElementById("deceasedMemberCount").textContent=deceasedMembers;
-document.getElementById("funeralCount").textContent=funeralCount.data().count;
-document.getElementById("subscriptionCount").textContent=subscriptionCount.data().count;
-
-}catch(error){
-console.error(error);
-alert("Could not load platform statistics: "+error.message);
-}
-
-}
-
-
-// MEMBER COUNTS PER ORGANIZATION
-
-function getOrganizationMemberCounts(orgId){
-
-const organizationMembers=memberCache.filter(
-member=>member.organizationId===orgId
-);
-
-const active=organizationMembers.filter(
-member=>member.status!=="deceased"
-).length;
-
-const deceased=organizationMembers.filter(
-member=>member.status==="deceased"
-).length;
-
-return {
-total:organizationMembers.length,
-active:active,
-deceased:deceased
-};
+document.getElementById("orgCount").textContent=results[0].data().count;
+document.getElementById("memberCount").textContent=total;
+document.getElementById("activeMemberCount").textContent=active;
+document.getElementById("deceasedMemberCount").textContent=deceased;
+document.getElementById("funeralCount").textContent=results[2].data().count;
+document.getElementById("subscriptionCount").textContent=results[3].data().count;
 
 }
 
@@ -383,26 +615,14 @@ deceased:deceased
 function escapeHTML(value){
 
 return String(value??"").replace(/[&<>"']/g,char=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#039;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
 })[char]);
 
 }
 
-
-// CATEGORY DISPLAY
-
 function categoryLabel(category){
-
 return escapeHTML(category||"Not specified");
-
 }
-
-
-// DATE FORMAT
 
 function formatDate(value){
 
@@ -416,13 +636,33 @@ return date.toLocaleDateString();
 
 }
 
+function approvalLabel(status){
+
+const value=status||"pending";
+const allowed=["pending","approved","rejected"];
+const css=allowed.includes(value)?value:"pending";
+
+return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
+
+}
+
+function subscriptionLabel(org){
+
+const status=org.subscriptionStatus||"notSet";
+
+if(status==="active")return '<span class="status subscription-active">ACTIVE</span>';
+if(status==="suspended")return '<span class="status subscription-suspended">SUSPENDED</span>';
+
+return '<span class="status subscription-overdue">NOT SET</span>';
+
+}
+
 
 // LOAD ORGANIZATIONS
 
 async function loadOrganizations(){
 
 organizationList.innerHTML='<p class="empty">Loading organizations...</p>';
-pendingList.innerHTML='<p class="empty">Loading...</p>';
 
 try{
 
@@ -440,21 +680,229 @@ organizationCache.push({id:item.id,...item.data()});
 
 results[1].forEach(item=>{
 const data=item.data();
+
 if(data.role==="orgAdmin"){
 adminCache.push({uid:item.id,...data});
 }
 });
 
-renderOrganizations();
-renderPendingOrganizations();
-renderRegistrationRequests();
-
 }catch(error){
 
 console.error(error);
 organizationList.innerHTML='<p class="empty">Could not load organizations: '+escapeHTML(error.message)+'</p>';
-pendingList.innerHTML='<p class="empty">Could not load approvals.</p>';
 
+}
+
+}
+
+
+// ORGANIZATION ADMIN DETAILS
+
+function getOrganizationAdmins(orgId){
+
+return adminCache.filter(admin=>admin.organizationId===orgId);
+
+}
+
+function renderAdminDetails(org){
+
+const admins=getOrganizationAdmins(org.id);
+
+if(admins.length===0){
+return `<div class="admin-box"><strong>Organization Admin:</strong><p>No admin profile linked.</p></div>`;
+}
+
+return `
+<div class="admin-box">
+<strong>Organization Admin Details</strong>
+${admins.map(admin=>`
+<hr>
+<p><strong>Name:</strong> ${escapeHTML(admin.fullName||"-")}</p>
+<p><strong>Email:</strong> ${escapeHTML(admin.email||"-")}</p>
+<p><strong>Admin UID:</strong> ${escapeHTML(admin.uid)}</p>
+<p><strong>Account Active:</strong> ${admin.active===true?"YES":"NO"}</p>
+`).join("")}
+</div>`;
+
+}
+
+
+// RENDER ORGANIZATIONS
+
+function renderOrganizations(){
+
+const search=searchOrg.value.trim().toLowerCase();
+
+const filtered=organizationCache.filter(org=>{
+
+const values=[
+org.name,org.registrationNumber,org.email,org.welfareCategory
+];
+
+return values.some(value=>
+String(value||"").toLowerCase().includes(search)
+);
+
+});
+
+organizationList.innerHTML="";
+
+if(filtered.length===0){
+organizationList.innerHTML='<p class="empty">No organizations found.</p>';
+return;
+}
+
+filtered.forEach(org=>{
+
+const counts=getOrganizationMemberCounts(org.id);
+const fee=calculateMonthlyFee(org,counts.active);
+
+const card=document.createElement("div");
+card.className="card";
+
+card.innerHTML=`
+<h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
+<p><strong>Welfare Category:</strong> <span class="category">${categoryLabel(org.welfareCategory)}</span></p>
+<p><strong>Organization ID:</strong> ${escapeHTML(org.id)}</p>
+<p><strong>Registration:</strong> ${escapeHTML(org.registrationNumber||"-")}</p>
+<p><strong>Contact Person:</strong> ${escapeHTML(org.contactPerson||"-")}</p>
+<p><strong>Phone:</strong> ${escapeHTML(org.phone||"-")}</p>
+<p><strong>Email:</strong> ${escapeHTML(org.email||"-")}</p>
+<p><strong>Location:</strong> ${escapeHTML(org.location||"-")}</p>
+<p><strong>Approval:</strong> ${approvalLabel(org.status)}</p>
+<p><strong>Subscription:</strong> ${subscriptionLabel(org)}</p>
+
+<div class="fee-box">
+<p><strong>Calculated Monthly Subscription</strong></p>
+<h2>${money(fee)}</h2>
+<p>Based on ${counts.active} active members.</p>
+${org.welfareCategory==="Church Welfare"
+?`<p>Church calculation: ${rateSettings.churchMode==="perMember"?"Per active member":"Member-number tier"}</p>`
+:""}
+</div>
+
+<p><strong>Last Payment:</strong> ${formatDate(org.lastPaymentDate)}</p>
+<p><strong>Paid Until:</strong> ${formatDate(org.paidUntil)}</p>
+<p><strong>Grace Until:</strong> ${formatDate(org.graceUntil)}</p>
+
+<div class="member-summary">
+<strong>ORGANIZATION MEMBER STATISTICS</strong>
+<div class="member-summary-grid">
+<div class="member-number"><strong>${counts.total}</strong><small>Total Members</small></div>
+<div class="member-number active-count"><strong>${counts.active}</strong><small>Active Members</small></div>
+<div class="member-number deceased-count"><strong>${counts.deceased}</strong><small>Deceased Members</small></div>
+</div>
+</div>
+
+${renderAdminDetails(org)}
+<div class="actions"></div>
+`;
+
+organizationList.appendChild(card);
+
+const actions=card.querySelector(".actions");
+
+if(org.status==="pending"||org.status==="rejected"){
+addActionButton(actions,"Approve","approve",()=>changeOrganizationStatus(org.id,"approved"));
+}
+
+if(org.status==="pending"){
+addActionButton(actions,"Reject","reject",()=>changeOrganizationStatus(org.id,"rejected"));
+}
+
+if(org.status==="approved"){
+
+addActionButton(actions,"Record Payment","payment",()=>recordSubscriptionPayment(org));
+
+if(org.subscriptionStatus==="suspended"){
+addActionButton(actions,"Reactivate","reactivate",()=>reactivateOrganization(org));
+}else{
+addActionButton(actions,"Suspend","suspend",()=>suspendOrganization(org));
+}
+
+}
+
+addActionButton(actions,"REMOVE ORGANISATION","remove-org",()=>deleteOrganization(org));
+
+});
+
+}
+
+
+function addActionButton(parent,label,className,callback){
+
+const button=document.createElement("button");
+button.textContent=label;
+button.className=className;
+button.addEventListener("click",callback);
+parent.appendChild(button);
+
+}
+
+
+// PENDING ORGANIZATIONS
+
+function renderPendingOrganizations(){
+
+const pending=organizationCache.filter(org=>
+org.status==="pending"||org.status==="rejected"
+);
+
+pendingList.innerHTML="";
+
+if(!pending.length){
+pendingList.innerHTML='<p class="empty">No pending or rejected organizations.</p>';
+return;
+}
+
+pending.forEach(org=>{
+
+const item=document.createElement("div");
+item.className="card";
+
+item.innerHTML=`
+<h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
+<p><strong>Category:</strong> ${categoryLabel(org.welfareCategory)}</p>
+<p><strong>Registration:</strong> ${escapeHTML(org.registrationNumber||"-")}</p>
+<p><strong>Contact:</strong> ${escapeHTML(org.contactPerson||"-")}</p>
+<p><strong>Approval:</strong> ${approvalLabel(org.status)}</p>
+<div class="actions"></div>
+`;
+
+const actions=item.querySelector(".actions");
+
+addActionButton(actions,"Approve","approve",()=>changeOrganizationStatus(org.id,"approved"));
+
+if(org.status==="pending"){
+addActionButton(actions,"Reject","reject",()=>changeOrganizationStatus(org.id,"rejected"));
+}
+
+pendingList.appendChild(item);
+
+});
+
+}
+
+
+// CHANGE ORGANIZATION STATUS
+
+async function changeOrganizationStatus(id,newStatus){
+
+if(!confirm(newStatus==="approved"?"Approve this organization?":"Reject this organization?"))return;
+
+try{
+
+await updateDoc(doc(db,"organizations",id),{
+status:newStatus,
+updatedAt:serverTimestamp(),
+...(newStatus==="approved"?{approvedAt:serverTimestamp(),rejectedAt:null}:{rejectedAt:serverTimestamp()})
+});
+
+alert("Organization status updated.");
+await loadDashboard();
+
+}catch(error){
+alert("Update failed: "+error.message);
 }
 
 }
@@ -464,7 +912,7 @@ pendingList.innerHTML='<p class="empty">Could not load approvals.</p>';
 
 async function loadNewOrganizationRequests(){
 
-newOrganizationRequestList.innerHTML='<p class="empty">Loading new organization requests...</p>';
+newOrganizationRequestList.innerHTML='<p class="empty">Loading requests...</p>';
 
 try{
 
@@ -475,11 +923,9 @@ snapshot.forEach(item=>{
 newOrganizationRequestCache.push({id:item.id,...item.data()});
 });
 
-newOrganizationRequestCache.sort((a,b)=>{
-const dateA=a.createdAt?.toMillis?.()||0;
-const dateB=b.createdAt?.toMillis?.()||0;
-return dateB-dateA;
-});
+newOrganizationRequestCache.sort((a,b)=>
+(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)
+);
 
 renderNewOrganizationRequests();
 
@@ -493,19 +939,14 @@ newOrganizationRequestList.innerHTML='<p class="empty">Could not load requests: 
 }
 
 
-// RENDER NEW ORGANIZATION REQUESTS
-
 function renderNewOrganizationRequests(){
 
 newOrganizationRequestList.innerHTML="";
 
-const pending=newOrganizationRequestCache.filter(
-request=>request.status==="pending"
-);
-
+const pending=newOrganizationRequestCache.filter(r=>r.status==="pending");
 document.getElementById("newOrgRequestCount").textContent=pending.length;
 
-if(newOrganizationRequestCache.length===0){
+if(!newOrganizationRequestCache.length){
 newOrganizationRequestList.innerHTML='<p class="empty">No new organization applications found.</p>';
 return;
 }
@@ -517,14 +958,12 @@ card.className="card";
 
 card.innerHTML=`
 <h3>${escapeHTML(request.organizationName||"Unnamed Organization")}</h3>
-<p><strong>Welfare Category:</strong>
-<span class="category">${categoryLabel(request.welfareCategory)}</span></p>
+<p><strong>Welfare Category:</strong> ${categoryLabel(request.welfareCategory)}</p>
 <p><strong>Applicant:</strong> ${escapeHTML(request.applicantName||"-")}</p>
 <p><strong>Phone:</strong> ${escapeHTML(request.phone||"-")}</p>
 <p><strong>Email:</strong> ${escapeHTML(request.email||"-")}</p>
 <p><strong>Location:</strong> ${escapeHTML(request.location||"-")}</p>
 <p><strong>Details:</strong> ${escapeHTML(request.details||"-")}</p>
-<p><strong>Request ID:</strong> ${escapeHTML(request.id)}</p>
 <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
 <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
 <div class="actions"></div>
@@ -533,19 +972,13 @@ card.innerHTML=`
 const actions=card.querySelector(".actions");
 
 if(request.status==="pending"){
-
 addActionButton(actions,"Approve Organization","approve",()=>approveNewOrganization(request));
 addActionButton(actions,"Reject Request","reject",()=>rejectNewOrganization(request));
-
 }else{
-
 const note=document.createElement("p");
 note.className="empty";
-note.textContent=request.status==="approved"
-?"Organization approved. Organization ID: "+(request.organizationId||"Not recorded")
-:"This application has been rejected.";
+note.textContent=request.status==="approved"?"Organization approved.":"This application has been rejected.";
 card.appendChild(note);
-
 }
 
 newOrganizationRequestList.appendChild(card);
@@ -555,25 +988,11 @@ newOrganizationRequestList.appendChild(card);
 }
 
 
-// APPROVE NEW ORGANIZATION
-
 async function approveNewOrganization(request){
 
-if(!currentAdmin)return;
+if(request.status!=="pending")return alert("Already processed.");
 
-if(request.status!=="pending"){
-alert("This application has already been processed.");
-return;
-}
-
-const category=request.welfareCategory||"Other";
-
-if(!confirm(
-"Approve this organization?\n\n"+
-"Organization: "+request.organizationName+
-"\nCategory: "+category+
-"\nApplicant: "+request.applicantName
-))return;
+if(!confirm("Approve "+request.organizationName+"?"))return;
 
 try{
 
@@ -582,28 +1001,23 @@ const requestRef=doc(db,"organizationRequests",request.id);
 
 await runTransaction(db,async(transaction)=>{
 
-const latestRequest=await transaction.get(requestRef);
+const latest=await transaction.get(requestRef);
 
-if(!latestRequest.exists()){
-throw new Error("The application no longer exists.");
-}
-
-const latestData=latestRequest.data();
-
-if(latestData.status!=="pending"){
+if(!latest.exists()||latest.data().status!=="pending"){
 throw new Error("This application has already been processed.");
 }
 
-transaction.set(organizationRef,{
+const data=latest.data();
 
-name:latestData.organizationName,
-welfareCategory:latestData.welfareCategory||"Other",
+transaction.set(organizationRef,{
+name:data.organizationName,
+welfareCategory:data.welfareCategory||"Other",
 registrationNumber:"",
-contactPerson:latestData.applicantName,
-phone:latestData.phone,
-email:latestData.email,
-location:latestData.location,
-subscriptionFee:MONTHLY_FEE,
+contactPerson:data.applicantName,
+phone:data.phone,
+email:data.email,
+location:data.location,
+subscriptionFee:0,
 subscriptionPeriod:"monthly",
 subscriptionStatus:"notSet",
 status:"approved",
@@ -611,7 +1025,6 @@ createdAt:serverTimestamp(),
 createdBy:currentAdmin.uid,
 approvedAt:serverTimestamp(),
 approvedBy:currentAdmin.uid
-
 });
 
 transaction.update(requestRef,{
@@ -623,33 +1036,19 @@ reviewedBy:currentAdmin.uid
 
 });
 
-alert(
-"Organization approved successfully!\n\n"+
-"Organization: "+request.organizationName+
-"\nCategory: "+category+
-"\nOrganization ID: "+organizationRef.id
-);
-
+alert("Organization approved. ID: "+organizationRef.id);
 await loadDashboard();
 
 }catch(error){
-console.error(error);
-alert("Organization approval failed: "+error.message);
+alert("Approval failed: "+error.message);
 }
 
 }
 
-
-// REJECT NEW ORGANIZATION
 
 async function rejectNewOrganization(request){
 
-if(request.status!=="pending"){
-alert("This application has already been processed.");
-return;
-}
-
-if(!confirm("Reject this organization application?\n\n"+request.organizationName))return;
+if(!confirm("Reject "+request.organizationName+"?"))return;
 
 try{
 
@@ -659,18 +1058,17 @@ reviewedAt:serverTimestamp(),
 reviewedBy:currentAdmin.uid
 });
 
-alert("Organization application rejected.");
+alert("Application rejected.");
 await loadNewOrganizationRequests();
 
 }catch(error){
-console.error(error);
 alert("Rejection failed: "+error.message);
 }
 
 }
 
 
-// LOAD ADMIN REGISTRATION REQUESTS
+// ADMIN REGISTRATION REQUESTS
 
 async function loadRegistrationRequests(){
 
@@ -685,11 +1083,9 @@ snapshot.forEach(item=>{
 requestCache.push({uid:item.id,...item.data()});
 });
 
-requestCache.sort((a,b)=>{
-const dateA=a.createdAt?.toMillis?.()||0;
-const dateB=b.createdAt?.toMillis?.()||0;
-return dateB-dateA;
-});
+requestCache.sort((a,b)=>
+(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0)
+);
 
 renderRegistrationRequests();
 
@@ -703,29 +1099,21 @@ requestList.innerHTML='<p class="empty">Could not load requests: '+escapeHTML(er
 }
 
 
-// RENDER ADMIN REGISTRATION REQUESTS
-
 function renderRegistrationRequests(){
 
 requestList.innerHTML="";
 
-const pending=requestCache.filter(
-request=>request.status==="pending"
-);
-
+const pending=requestCache.filter(r=>r.status==="pending");
 document.getElementById("requestCount").textContent=pending.length;
 
-if(requestCache.length===0){
+if(!requestCache.length){
 requestList.innerHTML='<p class="empty">No registration requests found.</p>';
 return;
 }
 
 requestCache.forEach(request=>{
 
-const org=organizationCache.find(
-item=>item.id===request.organizationId
-);
-
+const org=organizationCache.find(item=>item.id===request.organizationId);
 const card=document.createElement("div");
 card.className="card";
 
@@ -734,8 +1122,7 @@ card.innerHTML=`
 <p><strong>Email:</strong> ${escapeHTML(request.email||"-")}</p>
 <p><strong>Applicant UID:</strong> ${escapeHTML(request.uid)}</p>
 <p><strong>Organization:</strong> ${escapeHTML(org?.name||"Organization not found")}</p>
-<p><strong>Welfare Category:</strong>
-<span class="category">${categoryLabel(org?.welfareCategory)}</span></p>
+<p><strong>Welfare Category:</strong> ${categoryLabel(org?.welfareCategory)}</p>
 <p><strong>Organization ID:</strong> ${escapeHTML(request.organizationId||"-")}</p>
 <p><strong>Submitted:</strong> ${formatDate(request.createdAt)}</p>
 <p><strong>Status:</strong> ${approvalLabel(request.status)}</p>
@@ -761,52 +1148,24 @@ requestList.appendChild(card);
 }
 
 
-// APPROVE ORGANIZATION ADMIN
-
 async function approveAdminRequest(request){
 
-if(!currentAdmin)return;
+if(request.status!=="pending")return alert("Already processed.");
 
-if(request.status!=="pending"){
-alert("This request has already been processed.");
-return;
-}
+const org=organizationCache.find(item=>item.id===request.organizationId);
 
-const org=organizationCache.find(
-item=>item.id===request.organizationId
-);
+if(!org)return alert("Organization not found.");
+if(org.status!=="approved")return alert("Organization is not approved.");
+if(org.subscriptionStatus==="suspended")return alert("Organization is suspended.");
 
-if(!org){
-alert("Organization not found.");
-return;
-}
-
-if(org.status!=="approved"){
-alert("This organization has not been approved yet.");
-return;
-}
-
-if(org.subscriptionStatus==="suspended"){
-alert("This organization is suspended.");
-return;
-}
-
-if(!confirm(
-"Approve this Organization Admin?\n\n"+
-"Name: "+request.fullName+
-"\nEmail: "+request.email+
-"\nOrganization: "+org.name
-))return;
+if(!confirm("Approve "+request.fullName+" for "+org.name+"?"))return;
 
 try{
 
 const userRef=doc(db,"Users",request.uid);
-const existingUser=await getDoc(userRef);
+const existing=await getDoc(userRef);
 
-if(existingUser.exists()){
-alert("A Users profile already exists for this account. Please inspect it first.");
-return;
-}
+if(existing.exists())return alert("A Users profile already exists. Inspect it first.");
 
 await setDoc(userRef,{
 fullName:request.fullName,
@@ -825,18 +1184,15 @@ approvedAt:serverTimestamp(),
 approvedBy:currentAdmin.uid
 });
 
-alert("Organization Admin approved successfully!");
+alert("Organization Admin approved.");
 await loadDashboard();
 
 }catch(error){
-console.error(error);
 alert("Approval failed: "+error.message);
 }
 
 }
 
-
-// REJECT ADMIN REQUEST
 
 async function rejectAdminRequest(request){
 
@@ -854,396 +1210,7 @@ alert("Registration request rejected.");
 await loadDashboard();
 
 }catch(error){
-console.error(error);
 alert("Rejection failed: "+error.message);
-}
-
-}
-
-
-// APPROVAL LABEL
-
-function approvalLabel(status){
-
-const value=status||"pending";
-const allowed=["pending","approved","rejected"];
-const css=allowed.includes(value)?value:"pending";
-
-return `<span class="status ${css}">${escapeHTML(value.toUpperCase())}</span>`;
-
-}
-
-
-// SUBSCRIPTION LABEL
-
-function subscriptionLabel(org){
-
-const status=org.subscriptionStatus||"notSet";
-
-let css="subscription-overdue";
-let label="NOT SET";
-
-if(status==="active"){
-css="subscription-active";
-label="ACTIVE";
-}
-
-if(status==="suspended"){
-css="subscription-suspended";
-label="SUSPENDED";
-}
-
-return `<span class="status ${css}">${label}</span>`;
-
-}
-
-
-// ORGANIZATION ADMIN DETAILS
-
-function getOrganizationAdmins(orgId){
-
-return adminCache.filter(
-admin=>admin.organizationId===orgId
-);
-
-}
-
-
-function renderAdminDetails(org){
-
-const admins=getOrganizationAdmins(org.id);
-
-if(admins.length===0){
-return `
-<div class="admin-box">
-<strong>Organization Admin:</strong>
-<p>No admin profile linked to this organization.</p>
-</div>`;
-}
-
-return `
-<div class="admin-box">
-<strong>Organization Admin Details</strong>
-${admins.map(admin=>`
-<hr>
-<p><strong>Name:</strong> ${escapeHTML(admin.fullName||"-")}</p>
-<p><strong>Email:</strong> ${escapeHTML(admin.email||"Not saved")}</p>
-<p><strong>Admin UID:</strong> ${escapeHTML(admin.uid)}</p>
-<p><strong>Role:</strong> ${escapeHTML(admin.role||"-")}</p>
-<p><strong>Account Active:</strong> ${admin.active===true?"YES":"NO"}</p>
-`).join("")}
-</div>
-`;
-
-}
-
-
-// RENDER ORGANIZATIONS
-
-function renderOrganizations(){
-
-const search=searchOrg.value.trim().toLowerCase();
-
-const filtered=organizationCache.filter(org=>{
-
-const name=(org.name||"").toLowerCase();
-const registration=(org.registrationNumber||"").toLowerCase();
-const email=(org.email||"").toLowerCase();
-const category=(org.welfareCategory||"").toLowerCase();
-
-return name.includes(search)
-||registration.includes(search)
-||email.includes(search)
-||category.includes(search);
-
-});
-
-organizationList.innerHTML="";
-
-if(filtered.length===0){
-organizationList.innerHTML='<p class="empty">No organizations found.</p>';
-return;
-}
-
-filtered.forEach(org=>{
-
-const counts=getOrganizationMemberCounts(org.id);
-
-const card=document.createElement("div");
-card.className="card";
-
-card.innerHTML=`
-<h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
-
-<p><strong>Welfare Category:</strong>
-<span class="category">${categoryLabel(org.welfareCategory)}</span></p>
-
-<p><strong>Organization ID:</strong> ${escapeHTML(org.id)}</p>
-<p><strong>Registration:</strong> ${escapeHTML(org.registrationNumber||"-")}</p>
-<p><strong>Contact Person:</strong> ${escapeHTML(org.contactPerson||"-")}</p>
-<p><strong>Phone:</strong> ${escapeHTML(org.phone||"-")}</p>
-<p><strong>Email:</strong> ${escapeHTML(org.email||"-")}</p>
-<p><strong>Location:</strong> ${escapeHTML(org.location||"-")}</p>
-<p><strong>Approval:</strong> ${approvalLabel(org.status)}</p>
-<p><strong>Subscription:</strong> ${subscriptionLabel(org)}</p>
-<p><strong>Monthly Fee:</strong> KSh ${MONTHLY_FEE.toLocaleString()}</p>
-<p><strong>Last Payment:</strong> ${formatDate(org.lastPaymentDate)}</p>
-<p><strong>Paid Until:</strong> ${formatDate(org.paidUntil)}</p>
-<p><strong>Grace Until:</strong> ${formatDate(org.graceUntil)}</p>
-
-<div class="member-summary">
-<strong>ORGANIZATION MEMBER STATISTICS</strong>
-<div class="member-summary-grid">
-
-<div class="member-number">
-<strong>${counts.total}</strong>
-<small>Total Members</small>
-</div>
-
-<div class="member-number active-count">
-<strong>${counts.active}</strong>
-<small>Active Members</small>
-</div>
-
-<div class="member-number deceased-count">
-<strong>${counts.deceased}</strong>
-<small>Deceased Members</small>
-</div>
-
-</div>
-</div>
-
-${renderAdminDetails(org)}
-
-<div class="actions"></div>
-`;
-
-organizationList.appendChild(card);
-
-const actions=card.querySelector(".actions");
-
-if(org.status==="pending"||org.status==="rejected"){
-addActionButton(
-actions,
-"Approve",
-"approve",
-()=>changeOrganizationStatus(org.id,"approved")
-);
-}
-
-if(org.status==="pending"){
-addActionButton(
-actions,
-"Reject",
-"reject",
-()=>changeOrganizationStatus(org.id,"rejected")
-);
-}
-
-if(org.status==="approved"){
-
-addActionButton(
-actions,
-"Record Payment",
-"payment",
-()=>recordSubscriptionPayment(org)
-);
-
-if(org.subscriptionStatus==="suspended"){
-
-addActionButton(
-actions,
-"Reactivate",
-"reactivate",
-()=>reactivateOrganization(org)
-);
-
-}else{
-
-addActionButton(
-actions,
-"Suspend",
-"suspend",
-()=>suspendOrganization(org)
-);
-
-}
-
-}
-
-addActionButton(
-actions,
-"REMOVE ORGANISATION",
-"remove-org",
-()=>deleteOrganization(org)
-);
-
-});
-
-}
-
-
-// BUTTON CREATOR
-
-function addActionButton(parent,label,className,callback){
-
-const button=document.createElement("button");
-button.textContent=label;
-button.className=className;
-button.addEventListener("click",callback);
-parent.appendChild(button);
-
-}
-
-
-// REMOVE ORGANISATION
-
-async function deleteOrganization(org){
-
-if(!currentAdmin || currentAdmin.uid!==SUPER_ADMIN_UID){
-alert("Only Super Admin can remove an organization.");
-return;
-}
-
-const organizationName=String(org.name||"").trim();
-
-if(!organizationName){
-alert("Organization name is missing.");
-return;
-}
-
-const typedName=prompt(
-"REMOVE ORGANISATION\n\n"+
-"Organization: "+organizationName+
-"\n\nType the exact organization name to continue:"
-);
-
-if(typedName===null)return;
-
-if(typedName.trim()!==organizationName){
-alert("Organization name does not match. Nothing was removed.");
-return;
-}
-
-if(!confirm(
-"FINAL CONFIRMATION\n\n"+
-"Remove "+organizationName+" from the organization list?\n\n"+
-"IMPORTANT: Only the organization record will be removed. "+
-"Members, funerals, contributions, expenses, subscriptions and admin accounts will remain in the database."
-))return;
-
-try{
-
-await deleteDoc(doc(db,"organizations",org.id));
-
-organizationCache=organizationCache.filter(
-item=>item.id!==org.id
-);
-
-renderOrganizations();
-renderPendingOrganizations();
-renderRegistrationRequests();
-await loadStatistics();
-
-alert(organizationName+" has been removed from the organization list.");
-
-}catch(error){
-
-console.error("Remove organization error:",error);
-alert("Removal failed: "+error.message);
-
-}
-
-}
-
-
-// PENDING ORGANIZATIONS
-
-function renderPendingOrganizations(){
-
-const pending=organizationCache.filter(
-org=>org.status==="pending"||org.status==="rejected"
-);
-
-pendingList.innerHTML="";
-
-if(pending.length===0){
-pendingList.innerHTML='<p class="empty">No pending or rejected organizations.</p>';
-return;
-}
-
-pending.forEach(org=>{
-
-const item=document.createElement("div");
-item.className="card";
-
-item.innerHTML=`
-<h3>${escapeHTML(org.name||"Unnamed Organization")}</h3>
-<p><strong>Welfare Category:</strong>
-<span class="category">${categoryLabel(org.welfareCategory)}</span></p>
-<p>Registration: ${escapeHTML(org.registrationNumber||"-")}</p>
-<p>Contact: ${escapeHTML(org.contactPerson||"-")}</p>
-<p>Approval: ${approvalLabel(org.status)}</p>
-`;
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-addActionButton(
-actions,
-"Approve",
-"approve",
-()=>changeOrganizationStatus(org.id,"approved")
-);
-
-if(org.status==="pending"){
-addActionButton(
-actions,
-"Reject",
-"reject",
-()=>changeOrganizationStatus(org.id,"rejected")
-);
-}
-
-item.appendChild(actions);
-pendingList.appendChild(item);
-
-});
-
-}
-
-
-// CHANGE ORGANIZATION STATUS
-
-async function changeOrganizationStatus(id,newStatus){
-
-const message=newStatus==="approved"
-?"Approve this organization?"
-:"Reject this organization?";
-
-if(!confirm(message))return;
-
-try{
-
-await updateDoc(doc(db,"organizations",id),{
-status:newStatus,
-updatedAt:serverTimestamp(),
-...(newStatus==="approved"
-?{approvedAt:serverTimestamp(),rejectedAt:null}
-:{rejectedAt:serverTimestamp()})
-});
-
-alert(
-newStatus==="approved"
-?"Organization approved successfully."
-:"Organization rejected successfully."
-);
-
-await loadDashboard();
-
-}catch(error){
-console.error(error);
-alert("Update failed: "+error.message);
 }
 
 }
@@ -1257,67 +1224,47 @@ event.preventDefault();
 
 if(!currentAdmin)return;
 
-const registerBtn=document.getElementById("registerBtn");
-
-registerBtn.disabled=true;
-registerBtn.textContent="Registering...";
+const button=document.getElementById("registerBtn");
+button.disabled=true;
+button.textContent="Registering...";
 formMessage.textContent="";
 
 try{
 
-const organizationData={
+const category=document.getElementById("orgCategory").value;
 
+const data={
 name:document.getElementById("orgName").value.trim(),
-
-welfareCategory:document.getElementById("orgCategory").value,
-
+welfareCategory:category,
 registrationNumber:document.getElementById("registrationNumber").value.trim(),
-
 contactPerson:document.getElementById("contactPerson").value.trim(),
-
 phone:document.getElementById("phone").value.trim(),
-
 email:document.getElementById("orgEmail").value.trim(),
-
 location:document.getElementById("location").value.trim(),
-
-subscriptionFee:MONTHLY_FEE,
+subscriptionFee:0,
 subscriptionPeriod:"monthly",
 subscriptionStatus:"notSet",
-
 status:"pending",
 createdAt:serverTimestamp(),
 createdBy:currentAdmin.uid
-
 };
 
-if(!organizationData.welfareCategory){
-throw new Error("Please select a welfare category.");
-}
+if(!category)throw new Error("Please select a welfare category.");
 
-await addDoc(
-collection(db,"organizations"),
-organizationData
-);
+await addDoc(collection(db,"organizations"),data);
 
-formMessage.textContent="Organization registered successfully. Awaiting approval.";
+formMessage.textContent="Organization registered successfully.";
 formMessage.style.color="green";
 
 organizationForm.reset();
-
 await loadDashboard();
 
 }catch(error){
-
-console.error(error);
 formMessage.textContent="Registration failed: "+error.message;
 formMessage.style.color="red";
-
 }finally{
-
-registerBtn.disabled=false;
-registerBtn.textContent="Register Organization";
-
+button.disabled=false;
+button.textContent="Register Organization";
 }
 
 });
@@ -1327,11 +1274,25 @@ registerBtn.textContent="Register Organization";
 
 async function recordSubscriptionPayment(org){
 
-const amount=MONTHLY_FEE;
+const counts=getOrganizationMemberCounts(org.id);
+const amount=calculateMonthlyFee(org,counts.active);
+
+if(amount===null){
+alert("No Church Welfare tier has been configured for "+counts.active+" active members. Update Subscription Settings first.");
+return;
+}
+
+if(amount<=0){
+alert("The monthly fee for this organization is KSh 0. Set its fee in Subscription Settings first.");
+return;
+}
 
 const confirmed=confirm(
-"Have you verified receipt of KSh 1,000 from "+org.name+
-"?\n\nOnly continue if payment has actually been received."
+"Organization: "+org.name+
+"\nCategory: "+org.welfareCategory+
+"\nActive members: "+counts.active+
+"\nAmount due: "+money(amount)+
+"\n\nHave you verified receipt of this payment?"
 );
 
 if(!confirmed)return;
@@ -1339,28 +1300,22 @@ if(!confirmed)return;
 const reference=prompt("Enter payment reference or receipt number:");
 
 if(reference===null)return;
-
-if(!reference.trim()){
-alert("A payment reference is required.");
-return;
-}
+if(!reference.trim())return alert("Payment reference is required.");
 
 try{
 
 const now=new Date();
 const paidUntil=new Date(now);
-
 paidUntil.setDate(paidUntil.getDate()+30);
 
 const graceUntil=new Date(paidUntil);
-
 graceUntil.setDate(graceUntil.getDate()+GRACE_DAYS);
 
 await addDoc(collection(db,"subscriptions"),{
-
 organizationId:org.id,
 organizationName:org.name,
 welfareCategory:org.welfareCategory||"Other",
+activeMembersAtPayment:counts.active,
 amount:amount,
 paymentMethod:"Manual",
 paymentReference:reference.trim(),
@@ -1370,23 +1325,19 @@ paidUntil:paidUntil,
 graceUntil:graceUntil,
 recordedBy:currentAdmin.uid,
 createdAt:serverTimestamp()
-
 });
 
 await updateDoc(doc(db,"organizations",org.id),{
-
 subscriptionStatus:"active",
-subscriptionFee:MONTHLY_FEE,
+subscriptionFee:amount,
 subscriptionPeriod:"monthly",
 lastPaymentDate:serverTimestamp(),
 paidUntil:paidUntil,
 graceUntil:graceUntil,
 updatedAt:serverTimestamp()
-
 });
 
-alert("KSh 1,000 payment record saved successfully.");
-
+alert(money(amount)+" payment record saved successfully.");
 await loadDashboard();
 
 }catch(error){
@@ -1401,7 +1352,7 @@ alert("Payment recording failed: "+error.message);
 
 async function suspendOrganization(org){
 
-if(!confirm("Suspend "+org.name+"?\n\nIts administrators will lose access."))return;
+if(!confirm("Suspend "+org.name+"? Its administrators will lose access."))return;
 
 try{
 
@@ -1413,11 +1364,9 @@ updatedAt:serverTimestamp()
 });
 
 alert("Organization suspended.");
-
 await loadDashboard();
 
 }catch(error){
-console.error(error);
 alert("Suspension failed: "+error.message);
 }
 
@@ -1431,23 +1380,18 @@ async function reactivateOrganization(org){
 if(org.subscriptionStatus!=="suspended")return;
 
 if(!org.paidUntil){
-alert("No valid payment period is recorded. Record a new verified payment first.");
+alert("No valid payment period. Record a new payment first.");
 return;
 }
 
-const paidUntil=org.paidUntil.toDate
-?org.paidUntil.toDate()
-:new Date(org.paidUntil);
+const paidUntil=org.paidUntil.toDate?org.paidUntil.toDate():new Date(org.paidUntil);
 
 if(isNaN(paidUntil.getTime())||paidUntil<=new Date()){
-alert("The recorded payment period has expired. Record a new verified payment first.");
+alert("Payment period has expired. Record a new payment first.");
 return;
 }
 
-if(!confirm(
-"Reactivate "+org.name+
-"?\n\nConfirm that its subscription payment is valid."
-))return;
+if(!confirm("Reactivate "+org.name+"?"))return;
 
 try{
 
@@ -1459,12 +1403,45 @@ updatedAt:serverTimestamp()
 });
 
 alert("Organization reactivated.");
-
 await loadDashboard();
 
 }catch(error){
-console.error(error);
 alert("Reactivation failed: "+error.message);
+}
+
+}
+
+
+// REMOVE ORGANIZATION
+
+async function deleteOrganization(org){
+
+if(!currentAdmin||currentAdmin.uid!==SUPER_ADMIN_UID)return alert("Super Admin only.");
+
+const name=String(org.name||"").trim();
+
+const typed=prompt("Type the exact organization name to remove:\n\n"+name);
+
+if(typed===null)return;
+if(typed.trim()!==name)return alert("Name does not match. Nothing removed.");
+
+if(!confirm("Remove "+name+" from the organization list?\n\nOther related records will remain in Firestore."))return;
+
+try{
+
+await deleteDoc(doc(db,"organizations",org.id));
+
+organizationCache=organizationCache.filter(item=>item.id!==org.id);
+
+renderOrganizations();
+renderPendingOrganizations();
+renderRegistrationRequests();
+await loadStatistics();
+
+alert("Organization removed.");
+
+}catch(error){
+alert("Removal failed: "+error.message);
 }
 
 }
