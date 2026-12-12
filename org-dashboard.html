@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BRAZAH Organization Dashboard</title>
+<title>BRAZAH Welfare Management System</title>
 
 <style>
 :root{
@@ -31,7 +31,7 @@ header{
   border-bottom:4px solid var(--gold);
 }
 header h2{margin:0;color:var(--gold-light)}
-header p{margin:5px 0}
+header p{margin:6px 0}
 .container{max-width:1200px;margin:auto;padding:16px}
 .section,.stat{
   background:white;
@@ -46,7 +46,7 @@ header p{margin:5px 0}
   grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
   gap:12px;
 }
-.stat h3{font-size:25px;color:var(--navy);margin:0}
+.stat h3{font-size:23px;color:var(--navy);margin:0}
 .stat p{color:#64748b;margin:7px 0 0}
 input,select,textarea,button{
   width:100%;
@@ -64,13 +64,12 @@ button{
   cursor:pointer;
   font-weight:bold;
 }
-button:hover{opacity:.9}
 button:disabled{opacity:.5;cursor:not-allowed}
 .logout{background:var(--red);max-width:110px;float:right}
 .grid{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
-  gap:15px;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:12px;
 }
 .card{
   background:#fff;
@@ -89,7 +88,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:17px;
   margin:12px 0;
 }
-.gold-box h2{color:#946900;margin:5px 0;font-size:30px}
+.gold-box h2{color:#946900;margin:5px 0;font-size:29px}
 .status{
   display:inline-block;
   padding:5px 10px;
@@ -99,8 +98,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .active{background:#d8f5e3;color:#126b38}
 .grace{background:#fff1c2;color:#805500}
-.overdue{background:#fee2e2;color:#991b1b}
-.suspended{background:#fee2e2;color:#991b1b}
+.overdue,.suspended{background:#fee2e2;color:#991b1b}
 .pending{background:#e2e8f0;color:#475569}
 .summary{
   background:#f8fafc;
@@ -109,23 +107,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
   margin-top:12px;
   border-radius:5px;
 }
-.summary strong{color:var(--navy)}
-.actions{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
-  gap:8px;
-}
-.actions button{margin:0}
 .message{font-weight:bold;margin-top:10px}
 .empty{color:#64748b}
-.deceased-card{
-  border-left:5px solid var(--red);
-}
-.active-card{
-  border-left:5px solid var(--green);
-}
+.deceased-card{border-left:5px solid var(--red)}
+.active-card{border-left:5px solid var(--green)}
 .mark-button{background:#a51d24}
 .restore-button{background:var(--green)}
+.category-label{
+  display:inline-block;
+  background:#fff1c2;
+  color:#805500;
+  padding:6px 12px;
+  border-radius:20px;
+  font-weight:bold;
+  font-size:13px;
+}
+.hidden{display:none!important}
 footer{
   background:var(--navy);
   color:white;
@@ -145,9 +142,10 @@ footer strong{color:var(--gold-light)}
 
 <header>
   <button class="logout" id="logoutBtn">Logout</button>
-  <h2>♛ BRAZAH FUNERAL MANAGEMENT</h2>
+  <h2>♛ BRAZAH WELFARE MANAGEMENT</h2>
   <p>Organization Admin Dashboard</p>
   <p id="organizationName">Loading organization...</p>
+  <p><span class="category-label" id="categoryName">Loading category...</span></p>
   <div style="clear:both"></div>
 </header>
 
@@ -171,7 +169,7 @@ footer strong{color:var(--gold-light)}
       <p>Deceased Members</p>
     </div>
 
-    <div class="stat">
+    <div class="stat funeral-only">
       <h3 id="funeralCount">0</h3>
       <p>Funeral Records</p>
     </div>
@@ -188,7 +186,7 @@ footer strong{color:var(--gold-light)}
 
     <div class="stat">
       <h3 id="totalCollected">KSh 0</h3>
-      <p>Total Collected</p>
+      <p>Total Contributions</p>
     </div>
 
     <div class="stat">
@@ -209,8 +207,8 @@ footer strong{color:var(--gold-light)}
 
     <div class="gold-box">
       <p>Monthly Organization Subscription</p>
-      <h2>KSh 1,000</h2>
-      <p>Subscription period: One month</p>
+      <h2 id="monthlyFee">Calculating...</h2>
+      <p id="feeExplanation"></p>
       <p>Grace period: 7 days</p>
       <p>Payment verification: BRAZAH Super Admin</p>
     </div>
@@ -240,9 +238,8 @@ footer strong{color:var(--gold-light)}
     <p id="subscriptionMessage" class="message"></p>
 
     <p>
-      Please contact BRAZAH Super Admin to confirm your
-      subscription payment. Only verified payments are
-      recorded as paid.
+      Contact BRAZAH Super Admin to confirm your subscription payment.
+      Only verified payments are recorded as paid.
     </p>
 
     <button id="contactAdminBtn">Contact Super Admin</button>
@@ -254,21 +251,12 @@ footer strong{color:var(--gold-light)}
     <h2>Register New Member</h2>
 
     <form id="memberForm">
-      <input id="memberName"
-        placeholder="Member Full Name" required>
+      <input id="memberName" placeholder="Member Full Name" required>
+      <input id="memberPhone" placeholder="Phone Number" required>
+      <input id="memberNumber" placeholder="Membership Number" required>
+      <input id="memberLocation" placeholder="Member Location" required>
 
-      <input id="memberPhone"
-        placeholder="Phone Number" required>
-
-      <input id="memberNumber"
-        placeholder="Membership Number" required>
-
-      <input id="memberLocation"
-        placeholder="Member Location" required>
-
-      <button type="submit" id="memberBtn">
-        Register Member
-      </button>
+      <button type="submit" id="memberBtn">Register Member</button>
     </form>
 
     <p id="memberMessage" class="message"></p>
@@ -278,62 +266,47 @@ footer strong{color:var(--gold-light)}
 
   <div class="section">
     <h2>Registered Members</h2>
-
-    <input id="memberSearch"
-      placeholder="Search members...">
-
+    <input id="memberSearch" placeholder="Search members...">
     <div id="memberList">
       <p class="empty">Loading members...</p>
     </div>
   </div>
 
-  <!-- REGISTER FUNERAL -->
+  <!-- FUNERAL MODULE -->
 
-  <div class="section">
-    <h2>Register Funeral Information</h2>
+  <div id="funeralModule" class="funeral-only">
 
-    <form id="funeralForm">
+    <div class="section">
+      <h2>Register Funeral Information</h2>
 
-      <input id="deceasedName"
-        placeholder="Name of Deceased" required>
+      <form id="funeralForm">
+        <input id="deceasedName" placeholder="Name of Deceased" required>
+        <input id="reportedBy" placeholder="Reported By / Next of Kin" required>
+        <input id="reporterPhone" placeholder="Reporter Phone Number" required>
 
-      <input id="reportedBy"
-        placeholder="Reported By / Next of Kin" required>
+        <label>Date of Death</label>
+        <input id="deathDate" type="date" required>
 
-      <input id="reporterPhone"
-        placeholder="Reporter Phone Number" required>
+        <label>Date of Burial</label>
+        <input id="burialDate" type="date" required>
 
-      <label>Date of Death</label>
-      <input id="deathDate" type="date" required>
+        <input id="burialLocation" placeholder="Burial Location" required>
+        <textarea id="funeralDetails" placeholder="Additional Funeral Details"></textarea>
 
-      <label>Date of Burial</label>
-      <input id="burialDate" type="date" required>
+        <button type="submit" id="funeralBtn">Register Funeral</button>
+      </form>
 
-      <input id="burialLocation"
-        placeholder="Burial Location" required>
-
-      <textarea id="funeralDetails"
-        placeholder="Additional Funeral Details"></textarea>
-
-      <button type="submit" id="funeralBtn">
-        Register Funeral
-      </button>
-
-    </form>
-
-    <p id="funeralMessage" class="message"></p>
-  </div>
-
-  <!-- FUNERAL RECORDS -->
-
-  <div class="section">
-    <h2>Funeral Records</h2>
-    <input id="funeralSearch"
-      placeholder="Search funeral records...">
-
-    <div id="funeralList">
-      <p class="empty">Loading funeral records...</p>
+      <p id="funeralMessage" class="message"></p>
     </div>
+
+    <div class="section">
+      <h2>Funeral Records</h2>
+      <input id="funeralSearch" placeholder="Search funeral records...">
+      <div id="funeralList">
+        <p class="empty">Loading funeral records...</p>
+      </div>
+    </div>
+
   </div>
 
   <!-- CONTRIBUTIONS -->
@@ -343,31 +316,25 @@ footer strong{color:var(--gold-light)}
 
     <form id="contributionForm">
 
-      <label>Select Funeral</label>
-      <select id="contributionFuneral" required>
-        <option value="">Select funeral</option>
-      </select>
+      <div id="contributionFuneralBox" class="funeral-only">
+        <label>Select Funeral</label>
+        <select id="contributionFuneral">
+          <option value="">Select funeral</option>
+        </select>
+      </div>
 
-      <input id="contributorName"
-        placeholder="Contributor Name" required>
+      <input id="contributorName" placeholder="Contributor Name" required>
+      <input id="contributorPhone" placeholder="Contributor Phone">
 
-      <input id="contributorPhone"
-        placeholder="Contributor Phone">
-
-      <input id="contributionAmount"
-        type="number" min="1" step="0.01"
+      <input id="contributionAmount" type="number" min="1" step="0.01"
         placeholder="Amount (KSh)" required>
 
       <label>Contribution Date</label>
       <input id="contributionDate" type="date" required>
 
-      <textarea id="contributionDetails"
-        placeholder="Contribution Details"></textarea>
+      <textarea id="contributionDetails" placeholder="Contribution Details"></textarea>
 
-      <button type="submit" id="contributionBtn">
-        Save Contribution
-      </button>
-
+      <button type="submit" id="contributionBtn">Save Contribution</button>
     </form>
 
     <p id="contributionMessage" class="message"></p>
@@ -376,14 +343,16 @@ footer strong{color:var(--gold-light)}
   <!-- EXPENSES -->
 
   <div class="section">
-    <h2>Record Funeral Expenses</h2>
+    <h2>Record Expenses</h2>
 
     <form id="expenseForm">
 
-      <label>Select Funeral</label>
-      <select id="expenseFuneral" required>
-        <option value="">Select funeral</option>
-      </select>
+      <div id="expenseFuneralBox" class="funeral-only">
+        <label>Select Funeral</label>
+        <select id="expenseFuneral">
+          <option value="">Select funeral</option>
+        </select>
+      </div>
 
       <label>Expense Category</label>
       <select id="expenseCategory" required>
@@ -395,23 +364,20 @@ footer strong{color:var(--gold-light)}
         <option>Tent and Chairs</option>
         <option>Hospital Bills</option>
         <option>Public Address</option>
+        <option>Member Support</option>
+        <option>Administration</option>
         <option>Other</option>
       </select>
 
-      <input id="expenseDescription"
-        placeholder="Expense Description" required>
+      <input id="expenseDescription" placeholder="Expense Description" required>
 
-      <input id="expenseAmount"
-        type="number" min="1" step="0.01"
+      <input id="expenseAmount" type="number" min="1" step="0.01"
         placeholder="Amount (KSh)" required>
 
       <label>Expense Date</label>
       <input id="expenseDate" type="date" required>
 
-      <button type="submit" id="expenseBtn">
-        Save Expense
-      </button>
-
+      <button type="submit" id="expenseBtn">Save Expense</button>
     </form>
 
     <p id="expenseMessage" class="message"></p>
@@ -420,29 +386,23 @@ footer strong{color:var(--gold-light)}
   <!-- FINANCIAL SUMMARY -->
 
   <div class="section">
-    <h2>Financial Summary Per Funeral</h2>
-    <p>Collections and expenses are calculated separately for each funeral.</p>
-
+    <h2 id="financialHeading">Financial Summary</h2>
     <div id="financialSummary">
       <p class="empty">Loading financial information...</p>
     </div>
   </div>
 
-  <!-- CONTRIBUTIONS HISTORY -->
+  <!-- HISTORY -->
 
   <div class="section">
     <h2>Contribution Records</h2>
-
     <div id="contributionList">
       <p class="empty">Loading contributions...</p>
     </div>
   </div>
 
-  <!-- EXPENSE HISTORY -->
-
   <div class="section">
     <h2>Expense Records</h2>
-
     <div id="expenseList">
       <p class="empty">Loading expenses...</p>
     </div>
@@ -453,7 +413,7 @@ footer strong{color:var(--gold-light)}
 <footer>
   <strong>♛ B — BRAZAH BRANDING</strong>
   <p>Be Bold. Be You.</p>
-  <p>BRAZAH Funeral Management</p>
+  <p>BRAZAH Welfare Management System</p>
   <p>© 2026 BRAZAH. All Rights Reserved.</p>
 </footer>
 
@@ -479,12 +439,13 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-const MONTHLY_FEE=1000;
 const GRACE_DAYS=7;
 
 let currentUser=null;
 let organizationId=null;
 let organizationData=null;
+let category="";
+let monthlyFee=0;
 
 let members=[];
 let funerals=[];
@@ -494,7 +455,257 @@ let expenses=[];
 const $=id=>document.getElementById(id);
 
 
-// SECURITY AND AUTHENTICATION
+// HELPERS
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function money(value){
+  return "KSh "+Number(value||0).toLocaleString("en-KE",{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function formatDate(value){
+  if(!value)return "Not recorded";
+
+  let date;
+
+  if(value.toDate){
+    date=value.toDate();
+  }else if(value instanceof Date){
+    date=value;
+  }else{
+    date=new Date(value);
+  }
+
+  if(isNaN(date.getTime()))return "Not recorded";
+
+  return date.toLocaleDateString("en-KE");
+}
+
+function timestampValue(value){
+  if(!value)return 0;
+  if(value.toMillis)return value.toMillis();
+
+  const date=new Date(value);
+  return isNaN(date.getTime())?0:date.getTime();
+}
+
+function setMessage(id,message,success=true){
+  $(id).textContent=message;
+  $(id).style.color=success?"green":"red";
+}
+
+function isDeceased(member){
+  return member.status==="deceased";
+}
+
+function isFuneralWelfare(){
+  return category==="funeral welfare";
+}
+
+function normalizeCategory(value){
+  return String(value||"Other").trim().toLowerCase();
+}
+
+function showCategorySections(){
+  document.querySelectorAll(".funeral-only").forEach(element=>{
+    element.classList.toggle("hidden",!isFuneralWelfare());
+  });
+
+  $("financialHeading").textContent=isFuneralWelfare()
+    ?"Financial Summary Per Funeral"
+    :"Organization Financial Summary";
+}
+
+
+// SUBSCRIPTION CALCULATION
+
+function calculateSubscription(){
+
+  const customFee=Number(organizationData.customMonthlyFee);
+
+  // A custom fee set by Super Admin takes priority.
+  if(
+    organizationData.customMonthlyFee!==undefined &&
+    organizationData.customMonthlyFee!==null &&
+    Number.isFinite(customFee) &&
+    customFee>=0
+  ){
+    return {
+      fee:customFee,
+      explanation:"Special subscription rate set by BRAZAH Super Admin."
+    };
+  }
+
+  switch(category){
+
+    case "funeral welfare":
+      return {
+        fee:1000,
+        explanation:"Funeral Welfare standard monthly subscription."
+      };
+
+    case "community welfare":
+      return {
+        fee:700,
+        explanation:"Community Welfare standard monthly subscription."
+      };
+
+    case "chamas and savings":
+      return {
+        fee:500,
+        explanation:"Chamas and Savings standard monthly subscription."
+      };
+
+    case "staff welfare":
+      return {
+        fee:700,
+        explanation:"Staff Welfare standard monthly subscription."
+      };
+
+    case "school welfare":
+      return {
+        fee:1000,
+        explanation:"School Welfare standard monthly subscription."
+      };
+
+    case "church welfare":{
+
+      const total=members.length;
+
+      if(total<=50){
+        return {fee:500,explanation:"Church membership: "+total+" members. Rate: 1–50."};
+      }
+
+      if(total<=100){
+        return {fee:800,explanation:"Church membership: "+total+" members. Rate: 51–100."};
+      }
+
+      if(total<=250){
+        return {fee:1200,explanation:"Church membership: "+total+" members. Rate: 101–250."};
+      }
+
+      if(total<=500){
+        return {fee:1800,explanation:"Church membership: "+total+" members. Rate: 251–500."};
+      }
+
+      if(total<=1000){
+        return {fee:2500,explanation:"Church membership: "+total+" members. Rate: 501–1,000."};
+      }
+
+      return {
+        fee:null,
+        explanation:"Church membership: "+total+" members. Please contact Super Admin for a custom rate."
+      };
+    }
+
+    default:
+      return {
+        fee:700,
+        explanation:"Standard monthly subscription for Other Welfare."
+      };
+  }
+}
+
+
+function showSubscription(){
+
+  const org=organizationData;
+  const status=org.subscriptionStatus||"notSet";
+
+  const paidUntil=org.paidUntil
+    ?new Date(timestampValue(org.paidUntil))
+    :null;
+
+  const graceUntil=org.graceUntil
+    ?new Date(timestampValue(org.graceUntil))
+    :null;
+
+  $("lastPaymentDate").textContent=formatDate(org.lastPaymentDate);
+  $("paidUntil").textContent=formatDate(org.paidUntil);
+  $("graceUntil").textContent=formatDate(org.graceUntil);
+
+  const pricing=calculateSubscription();
+
+  monthlyFee=pricing.fee;
+
+  $("monthlyFee").textContent=
+    monthlyFee===null?"Contact Super Admin":money(monthlyFee);
+
+  $("feeExplanation").textContent=pricing.explanation;
+
+  const now=new Date();
+
+  let label="NOT SET";
+  let css="pending";
+  let message="Your subscription payment has not yet been recorded.";
+
+  if(status==="suspended"){
+
+    label="SUSPENDED";
+    css="suspended";
+    message="Your organization account is suspended. Contact Super Admin.";
+
+  }else if(
+    status==="active" &&
+    paidUntil &&
+    paidUntil>now
+  ){
+
+    label="ACTIVE";
+    css="active";
+
+    const days=Math.ceil((paidUntil-now)/(1000*60*60*24));
+
+    message="Your subscription is active. Approximately "+days+" day(s) remain.";
+
+  }else if(
+    status==="active" &&
+    paidUntil &&
+    paidUntil<=now &&
+    graceUntil &&
+    graceUntil>=now
+  ){
+
+    label="GRACE PERIOD";
+    css="grace";
+
+    const days=Math.ceil((graceUntil-now)/(1000*60*60*24));
+
+    message="Your payment period has ended. You have "+days+" grace day(s) remaining.";
+
+  }else if(status==="active" || status==="overdue"){
+
+    label="PAYMENT DUE";
+    css="overdue";
+    message="Your subscription payment is due. Contact Super Admin.";
+
+  }else{
+
+    label="AWAITING PAYMENT";
+    css="pending";
+    message="Awaiting subscription payment confirmation by Super Admin.";
+
+  }
+
+  $("subscriptionStatus").innerHTML=
+    `<span class="status ${css}">${label}</span>`;
+
+  $("subscriptionMessage").textContent=message;
+}
+
+
+// AUTHENTICATION
 
 onAuthStateChanged(auth,async user=>{
 
@@ -525,9 +736,7 @@ onAuthStateChanged(auth,async user=>{
 
     organizationId=userData.organizationId;
 
-    const orgSnap=await getDoc(
-      doc(db,"organizations",organizationId)
-    );
+    const orgSnap=await getDoc(doc(db,"organizations",organizationId));
 
     if(!orgSnap.exists()){
       throw new Error("Organization not found.");
@@ -539,17 +748,21 @@ onAuthStateChanged(auth,async user=>{
       throw new Error("Your organization has not been approved.");
     }
 
+    category=normalizeCategory(organizationData.welfareCategory);
+
     $("organizationName").textContent=
       organizationData.name||"Organization Dashboard";
 
-    showSubscription();
+    $("categoryName").textContent=
+      organizationData.welfareCategory||"Other";
+
+    showCategorySections();
 
     await loadAllData();
 
   }catch(error){
 
     console.error(error);
-
     alert(error.message);
 
     await signOut(auth);
@@ -560,72 +773,7 @@ onAuthStateChanged(auth,async user=>{
 });
 
 
-// HELPERS
-
-function escapeHTML(value){
-
-  return String(value??"").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
-
-}
-
-
-function money(value){
-
-  return "KSh "+Number(value||0).toLocaleString("en-KE",{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
-  });
-
-}
-
-
-function formatDate(value){
-
-  if(!value)return "Not recorded";
-
-  let date;
-
-  if(value.toDate){
-    date=value.toDate();
-  }else if(value instanceof Date){
-    date=value;
-  }else{
-    date=new Date(value);
-  }
-
-  if(isNaN(date.getTime()))return "Not recorded";
-
-  return date.toLocaleDateString("en-KE");
-
-}
-
-
-function timestampValue(value){
-
-  if(!value)return 0;
-
-  if(value.toMillis)return value.toMillis();
-
-  const date=new Date(value);
-
-  return isNaN(date.getTime())?0:date.getTime();
-
-}
-
-
-function setMessage(id,message,success=true){
-
-  $(id).textContent=message;
-  $(id).style.color=success?"green":"red";
-
-}
-
+// FIRESTORE DATA
 
 async function getOrganizationRecords(name){
 
@@ -635,130 +783,32 @@ async function getOrganizationRecords(name){
   );
 
   return await getDocs(q);
-
 }
 
-
-// SUBSCRIPTION DISPLAY
-
-function showSubscription(){
-
-  const org=organizationData;
-  const status=org.subscriptionStatus||"notSet";
-
-  $("lastPaymentDate").textContent=
-    formatDate(org.lastPaymentDate);
-
-  $("paidUntil").textContent=
-    formatDate(org.paidUntil);
-
-  $("graceUntil").textContent=
-    formatDate(org.graceUntil);
-
-  const now=new Date();
-
-  const paidUntil=org.paidUntil
-    ?new Date(timestampValue(org.paidUntil))
-    :null;
-
-  const graceUntil=org.graceUntil
-    ?new Date(timestampValue(org.graceUntil))
-    :null;
-
-  let label="NOT SET";
-  let css="pending";
-  let message="Your subscription payment has not yet been recorded.";
-
-  if(status==="suspended"){
-
-    label="SUSPENDED";
-    css="suspended";
-    message="Your organization account is suspended. Contact Super Admin.";
-
-  }else if(
-    status==="active" &&
-    paidUntil &&
-    paidUntil>now
-  ){
-
-    label="ACTIVE";
-    css="active";
-
-    const days=Math.ceil(
-      (paidUntil-now)/(1000*60*60*24)
-    );
-
-    message="Your subscription is active. Approximately "+days+" day(s) remain.";
-
-  }else if(
-    status==="active" &&
-    paidUntil &&
-    paidUntil<=now &&
-    graceUntil &&
-    graceUntil>=now
-  ){
-
-    label="GRACE PERIOD";
-    css="grace";
-
-    const days=Math.ceil(
-      (graceUntil-now)/(1000*60*60*24)
-    );
-
-    message="Your payment period has ended. You have "+days+" grace day(s) remaining.";
-
-  }else if(status==="active" || status==="overdue"){
-
-    label="PAYMENT DUE";
-    css="overdue";
-    message="Your subscription payment is due. Contact Super Admin.";
-
-  }else if(status==="notSet"){
-
-    label="AWAITING PAYMENT";
-    css="pending";
-    message="Awaiting subscription payment confirmation by Super Admin.";
-
-  }
-
-  $("subscriptionStatus").innerHTML=
-    `<span class="status ${css}">${label}</span>`;
-
-  $("subscriptionMessage").textContent=message;
-
-}
-
-
-// LOAD ALL ORGANIZATION DATA
 
 async function loadAllData(){
 
   try{
 
-    const results=await Promise.all([
-
+    const requests=[
       getOrganizationRecords("members"),
-      getOrganizationRecords("funerals"),
       getOrganizationRecords("contributions"),
       getOrganizationRecords("expenses")
+    ];
 
-    ]);
+    if(isFuneralWelfare()){
+      requests.push(getOrganizationRecords("funerals"));
+    }
 
-    members=results[0].docs.map(d=>({
-      id:d.id,...d.data()
-    }));
+    const results=await Promise.all(requests);
 
-    funerals=results[1].docs.map(d=>({
-      id:d.id,...d.data()
-    }));
+    members=results[0].docs.map(d=>({id:d.id,...d.data()}));
+    contributions=results[1].docs.map(d=>({id:d.id,...d.data()}));
+    expenses=results[2].docs.map(d=>({id:d.id,...d.data()}));
 
-    contributions=results[2].docs.map(d=>({
-      id:d.id,...d.data()
-    }));
-
-    expenses=results[3].docs.map(d=>({
-      id:d.id,...d.data()
-    }));
+    funerals=isFuneralWelfare()
+      ?results[3].docs.map(d=>({id:d.id,...d.data()}))
+      :[];
 
     renderEverything();
 
@@ -768,38 +818,19 @@ async function loadAllData(){
     alert("Could not load organization records: "+error.message);
 
   }
-
 }
 
 
-// MEMBER STATUS
-
-function isDeceased(member){
-
-  return member.status==="deceased";
-
-}
-
-
-// RENDER EVERYTHING
+// RENDER DASHBOARD
 
 function renderEverything(){
 
-  const activeMembers=members.filter(
-    member=>!isDeceased(member)
-  );
-
-  const deceasedMembers=members.filter(
-    member=>isDeceased(member)
-  );
+  const activeMembers=members.filter(m=>!isDeceased(m));
+  const deceasedMembers=members.filter(isDeceased);
 
   $("memberCount").textContent=members.length;
-
-  $("activeMemberCount").textContent=
-    activeMembers.length;
-
-  $("deceasedMemberCount").textContent=
-    deceasedMembers.length;
+  $("activeMemberCount").textContent=activeMembers.length;
+  $("deceasedMemberCount").textContent=deceasedMembers.length;
 
   $("funeralCount").textContent=funerals.length;
   $("contributionCount").textContent=contributions.length;
@@ -824,6 +855,7 @@ function renderEverything(){
   renderContributions();
   renderExpenses();
 
+  showSubscription();
 }
 
 
@@ -838,17 +870,24 @@ $("memberForm").addEventListener("submit",async event=>{
 
   try{
 
+    const memberNumber=$("memberNumber").value.trim();
+
+    if(members.some(m=>
+      String(m.memberNumber||"").toLowerCase()===memberNumber.toLowerCase()
+    )){
+      throw new Error("This membership number already exists.");
+    }
+
     await addDoc(collection(db,"members"),{
 
       organizationId:organizationId,
 
       name:$("memberName").value.trim(),
       phone:$("memberPhone").value.trim(),
-      memberNumber:$("memberNumber").value.trim(),
+      memberNumber:memberNumber,
       location:$("memberLocation").value.trim(),
 
       status:"active",
-
       createdAt:serverTimestamp(),
       createdBy:currentUser.uid
 
@@ -889,22 +928,16 @@ function renderMembers(){
   $("memberList").innerHTML="";
 
   if(filtered.length===0){
-
-    $("memberList").innerHTML=
-      '<p class="empty">No members found.</p>';
-
+    $("memberList").innerHTML='<p class="empty">No members found.</p>';
     return;
   }
 
   filtered.forEach(member=>{
 
     const deceased=isDeceased(member);
-
     const card=document.createElement("div");
 
-    card.className="card "+(
-      deceased?"deceased-card":"active-card"
-    );
+    card.className="card "+(deceased?"deceased-card":"active-card");
 
     card.innerHTML=`
 
@@ -930,35 +963,20 @@ function renderMembers(){
 
       ${
         deceased
-        ? `
-          <p><strong>Date marked:</strong>
-            ${formatDate(member.deceasedAt)}</p>
-
-          <button class="restore-button">
-            RESTORE MEMBER
-          </button>
-        `
-        : `
-          <button class="mark-button">
-            MARK AS DECEASED
-          </button>
-        `
+        ? `<p><strong>Date marked:</strong>${formatDate(member.deceasedAt)}</p>
+           <button class="restore-button">RESTORE MEMBER</button>`
+        : `<button class="mark-button">MARK AS DECEASED</button>`
       }
-
     `;
 
     if(deceased){
-
       card.querySelector(".restore-button").onclick=()=>{
         restoreMember(member.id);
       };
-
     }else{
-
       card.querySelector(".mark-button").onclick=()=>{
         markMemberDeceased(member.id);
       };
-
     }
 
     $("memberList").appendChild(card);
@@ -970,7 +988,7 @@ function renderMembers(){
 $("memberSearch").addEventListener("input",renderMembers);
 
 
-// MARK MEMBER AS DECEASED
+// MEMBER STATUS
 
 async function markMemberDeceased(memberId){
 
@@ -978,47 +996,31 @@ async function markMemberDeceased(memberId){
 
   if(!member || isDeceased(member))return;
 
-  const confirmed=confirm(
+  if(!confirm(
     "Confirm that "+member.name+
-    " has passed away?\n\n"+
-    "Their contributions and funeral records will NOT be deleted."
-  );
-
-  if(!confirmed)return;
+    " has passed away? Their previous records will be preserved."
+  ))return;
 
   try{
 
     await updateDoc(doc(db,"members",memberId),{
-
       status:"deceased",
       deceasedAt:serverTimestamp(),
       deceasedBy:currentUser.uid
-
     });
 
-    alert(
-      member.name+
-      " has been moved to Deceased Members. "+
-      "Their history has been preserved."
-    );
-
+    alert("Member status updated successfully.");
     await loadAllData();
 
   }catch(error){
 
     console.error(error);
-
-    alert(
-      "Could not update member: "+error.message+
-      "\nPlease check your Firestore security rules."
-    );
+    alert("Could not update member: "+error.message);
 
   }
 
 }
 
-
-// RESTORE MEMBER
 
 async function restoreMember(memberId){
 
@@ -1026,35 +1028,23 @@ async function restoreMember(memberId){
 
   if(!member || !isDeceased(member))return;
 
-  const confirmed=confirm(
-    "Restore "+member.name+
-    " to Active Members?"
-  );
-
-  if(!confirmed)return;
+  if(!confirm("Restore "+member.name+" to Active Members?"))return;
 
   try{
 
     await updateDoc(doc(db,"members",memberId),{
-
       status:"active",
       deceasedAt:null,
       deceasedBy:null
-
     });
 
     alert("Member successfully restored.");
-
     await loadAllData();
 
   }catch(error){
 
     console.error(error);
-
-    alert(
-      "Could not restore member: "+error.message+
-      "\nPlease check your Firestore security rules."
-    );
+    alert("Could not restore member: "+error.message);
 
   }
 
@@ -1071,6 +1061,10 @@ $("funeralForm").addEventListener("submit",async event=>{
   button.disabled=true;
 
   try{
+
+    if(!isFuneralWelfare()){
+      throw new Error("Funeral module is not available for this category.");
+    }
 
     const deathDate=$("deathDate").value;
     const burialDate=$("burialDate").value;
@@ -1122,6 +1116,8 @@ $("funeralForm").addEventListener("submit",async event=>{
 
 function renderFunerals(){
 
+  if(!isFuneralWelfare())return;
+
   const search=$("funeralSearch").value.toLowerCase();
 
   const filtered=funerals.filter(funeral=>
@@ -1132,10 +1128,8 @@ function renderFunerals(){
   $("funeralList").innerHTML="";
 
   if(filtered.length===0){
-
     $("funeralList").innerHTML=
       '<p class="empty">No funeral records found.</p>';
-
     return;
   }
 
@@ -1177,12 +1171,16 @@ function renderFunerals(){
 
 }
 
-$("funeralSearch").addEventListener("input",renderFunerals);
+if(isFuneralWelfare()){
+  $("funeralSearch").addEventListener("input",renderFunerals);
+}
 
 
 // FUNERAL DROPDOWNS
 
 function renderFuneralOptions(){
+
+  if(!isFuneralWelfare())return;
 
   const selects=[
     $("contributionFuneral"),
@@ -1193,15 +1191,13 @@ function renderFuneralOptions(){
 
     const previous=select.value;
 
-    select.innerHTML=
-      '<option value="">Select funeral</option>';
+    select.innerHTML='<option value="">Select funeral</option>';
 
     funerals.forEach(funeral=>{
 
       const option=document.createElement("option");
 
       option.value=funeral.id;
-
       option.textContent=
         funeral.deceasedName+" - "+formatDate(funeral.burialDate);
 
@@ -1229,10 +1225,16 @@ $("contributionForm").addEventListener("submit",async event=>{
 
   try{
 
-    const funeralId=$("contributionFuneral").value;
+    let funeralId=null;
 
-    if(!funerals.some(f=>f.id===funeralId)){
-      throw new Error("Please select a valid funeral.");
+    if(isFuneralWelfare()){
+
+      funeralId=$("contributionFuneral").value;
+
+      if(!funerals.some(f=>f.id===funeralId)){
+        throw new Error("Please select a valid funeral.");
+      }
+
     }
 
     const amount=Number($("contributionAmount").value);
@@ -1288,10 +1290,16 @@ $("expenseForm").addEventListener("submit",async event=>{
 
   try{
 
-    const funeralId=$("expenseFuneral").value;
+    let funeralId=null;
 
-    if(!funerals.some(f=>f.id===funeralId)){
-      throw new Error("Please select a valid funeral.");
+    if(isFuneralWelfare()){
+
+      funeralId=$("expenseFuneral").value;
+
+      if(!funerals.some(f=>f.id===funeralId)){
+        throw new Error("Please select a valid funeral.");
+      }
+
     }
 
     const amount=Number($("expenseAmount").value);
@@ -1335,74 +1343,87 @@ $("expenseForm").addEventListener("submit",async event=>{
 });
 
 
-// FINANCIAL SUMMARY PER FUNERAL
+// FINANCIAL SUMMARY
 
 function renderFinancialSummary(){
 
   const container=$("financialSummary");
   container.innerHTML="";
 
-  if(funerals.length===0){
+  if(isFuneralWelfare()){
 
-    container.innerHTML=
-      '<p class="empty">No funeral records available.</p>';
+    if(funerals.length===0){
+      container.innerHTML='<p class="empty">No funeral records available.</p>';
+      return;
+    }
 
-    return;
-  }
+    funerals.forEach(funeral=>{
 
-  funerals.forEach(funeral=>{
+      const funeralContributions=contributions.filter(
+        item=>item.funeralId===funeral.id
+      );
 
-    const funeralContributions=contributions.filter(
-      item=>item.funeralId===funeral.id
-    );
+      const funeralExpenses=expenses.filter(
+        item=>item.funeralId===funeral.id
+      );
 
-    const funeralExpenses=expenses.filter(
-      item=>item.funeralId===funeral.id
-    );
+      const collected=funeralContributions.reduce(
+        (sum,item)=>sum+Number(item.amount||0),0
+      );
 
-    const collected=funeralContributions.reduce(
+      const spent=funeralExpenses.reduce(
+        (sum,item)=>sum+Number(item.amount||0),0
+      );
+
+      const card=document.createElement("div");
+      card.className="card";
+
+      card.innerHTML=`
+
+        <h3>🕊️ ${escapeHTML(funeral.deceasedName)}</h3>
+
+        <div class="summary">
+          <p><strong>Total Collections:</strong> ${money(collected)}</p>
+          <p><strong>Total Expenses:</strong> ${money(spent)}</p>
+          <p><strong>Balance:</strong> ${money(collected-spent)}</p>
+          <hr>
+          <p>Contribution records: ${funeralContributions.length}</p>
+          <p>Expense records: ${funeralExpenses.length}</p>
+        </div>
+
+      `;
+
+      container.appendChild(card);
+
+    });
+
+  }else{
+
+    const collected=contributions.reduce(
       (sum,item)=>sum+Number(item.amount||0),0
     );
 
-    const spent=funeralExpenses.reduce(
+    const spent=expenses.reduce(
       (sum,item)=>sum+Number(item.amount||0),0
     );
 
-    const balance=collected-spent;
+    container.innerHTML=`
 
-    const card=document.createElement("div");
-    card.className="card";
-
-    card.innerHTML=`
-
-      <h3>🕊️ ${escapeHTML(funeral.deceasedName)}</h3>
-
-      <div class="summary">
-
-        <p><strong>Total Collections:</strong>
-          ${money(collected)}</p>
-
-        <p><strong>Total Expenses:</strong>
-          ${money(spent)}</p>
-
-        <p><strong>Balance:</strong>
-          ${money(balance)}</p>
-
+      <div class="gold-box">
+        <p>Total Contributions</p>
+        <h2>${money(collected)}</h2>
+        <p>Total Expenses</p>
+        <h2>${money(spent)}</h2>
         <hr>
-
-        <p>Contribution records:
-          ${funeralContributions.length}</p>
-
-        <p>Expense records:
-          ${funeralExpenses.length}</p>
-
+        <p>Overall Balance</p>
+        <h2>${money(collected-spent)}</h2>
+        <p>Contribution records: ${contributions.length}</p>
+        <p>Expense records: ${expenses.length}</p>
       </div>
 
     `;
 
-    container.appendChild(card);
-
-  });
+  }
 
 }
 
@@ -1415,10 +1436,7 @@ function renderContributions(){
   container.innerHTML="";
 
   if(contributions.length===0){
-
-    container.innerHTML=
-      '<p class="empty">No contributions recorded.</p>';
-
+    container.innerHTML='<p class="empty">No contributions recorded.</p>';
     return;
   }
 
@@ -1435,20 +1453,15 @@ function renderContributions(){
 
         <h3>${escapeHTML(item.memberName)}</h3>
 
-        <p><strong>Funeral:</strong>
-          ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
+        ${isFuneralWelfare
+          ? `<p><strong>Funeral:</strong>
+              ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>`
+          : ""}
 
-        <p><strong>Amount:</strong>
-          ${money(item.amount)}</p>
-
-        <p><strong>Phone:</strong>
-          ${escapeHTML(item.phone||"-")}</p>
-
-        <p><strong>Date:</strong>
-          ${formatDate(item.contributionDate)}</p>
-
-        <p><strong>Details:</strong>
-          ${escapeHTML(item.details||"-")}</p>
+        <p><strong>Amount:</strong> ${money(item.amount)}</p>
+        <p><strong>Phone:</strong> ${escapeHTML(item.phone||"-")}</p>
+        <p><strong>Date:</strong> ${formatDate(item.contributionDate)}</p>
+        <p><strong>Details:</strong> ${escapeHTML(item.details||"-")}</p>
 
       `;
 
@@ -1467,10 +1480,7 @@ function renderExpenses(){
   container.innerHTML="";
 
   if(expenses.length===0){
-
-    container.innerHTML=
-      '<p class="empty">No expenses recorded.</p>';
-
+    container.innerHTML='<p class="empty">No expenses recorded.</p>';
     return;
   }
 
@@ -1487,17 +1497,14 @@ function renderExpenses(){
 
         <h3>${escapeHTML(item.category)}</h3>
 
-        <p><strong>Funeral:</strong>
-          ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>
+        ${isFuneralWelfare()
+          ? `<p><strong>Funeral:</strong>
+              ${escapeHTML(funeral?.deceasedName||"Unknown funeral")}</p>`
+          : ""}
 
-        <p><strong>Description:</strong>
-          ${escapeHTML(item.description)}</p>
-
-        <p><strong>Amount:</strong>
-          ${money(item.amount)}</p>
-
-        <p><strong>Date:</strong>
-          ${formatDate(item.expenseDate)}</p>
+        <p><strong>Description:</strong> ${escapeHTML(item.description)}</p>
+        <p><strong>Amount:</strong> ${money(item.amount)}</p>
+        <p><strong>Date:</strong> ${formatDate(item.expenseDate)}</p>
 
       `;
 
@@ -1531,7 +1538,6 @@ $("logoutBtn").addEventListener("click",async()=>{
   if(!confirm("Are you sure you want to logout?"))return;
 
   await signOut(auth);
-
   window.location.href="org-login.html";
 
 });
