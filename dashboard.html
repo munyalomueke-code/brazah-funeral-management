@@ -14,6 +14,8 @@
   --white:#fff;
   --bg:#f5f6fa;
   --text:#26364a;
+  --green:#16834a;
+  --red:#b42318;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
@@ -54,7 +56,37 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 .brand{text-align:center;padding:20px;color:var(--navy)}
 .brand strong{color:#a77b00}
 .delete-warning{background:#fff1f1;border:1px solid #efb4b4;color:#991b1b;padding:12px;border-radius:7px;margin-top:12px}
-@media(max-width:600px){.container{padding:10px}.section{padding:14px}}
+.member-summary{
+  background:#f8fafc;
+  border-left:4px solid var(--gold);
+  padding:12px;
+  border-radius:6px;
+  margin-top:12px;
+}
+.member-summary-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(115px,1fr));
+  gap:8px;
+}
+.member-number{
+  background:white;
+  border:1px solid #e2e8f0;
+  border-radius:6px;
+  padding:10px;
+}
+.member-number strong{
+  display:block;
+  color:var(--navy);
+  font-size:22px;
+  margin-bottom:4px;
+}
+.member-number small{color:#64748b}
+.member-number.active-count{border-left:3px solid var(--green)}
+.member-number.deceased-count{border-left:3px solid var(--red)}
+@media(max-width:600px){
+  .container{padding:10px}
+  .section{padding:14px}
+}
 </style>
 </head>
 
@@ -70,9 +102,13 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 
 <div class="container">
 
+<!-- PLATFORM STATISTICS -->
+
 <div class="stats">
 <div class="stat"><h3 id="orgCount">0</h3><p>Organizations</p></div>
-<div class="stat"><h3 id="memberCount">0</h3><p>Members</p></div>
+<div class="stat"><h3 id="memberCount">0</h3><p>Total Members</p></div>
+<div class="stat"><h3 id="activeMemberCount">0</h3><p>Active Members</p></div>
+<div class="stat"><h3 id="deceasedMemberCount">0</h3><p>Deceased Members</p></div>
 <div class="stat"><h3 id="funeralCount">0</h3><p>Funeral Records</p></div>
 <div class="stat"><h3 id="subscriptionCount">0</h3><p>Subscription Records</p></div>
 <div class="stat"><h3 id="requestCount">0</h3><p>Pending Admin Requests</p></div>
@@ -188,6 +224,7 @@ let organizationCache=[];
 let adminCache=[];
 let requestCache=[];
 let newOrganizationRequestCache=[];
+let memberCache=[];
 let currentAdmin=null;
 
 
@@ -251,28 +288,89 @@ loadRegistrationRequests(),
 loadNewOrganizationRequests()
 ]);
 
+// Render again after member and organization data are loaded.
+renderOrganizations();
+renderPendingOrganizations();
+renderRegistrationRequests();
+
 }
 
 
-// STATISTICS
+// STATISTICS AND MEMBER COUNTS
 
 async function loadStatistics(){
 
 try{
 
-const orgCount=await getCountFromServer(collection(db,"organizations"));
-const memberCount=await getCountFromServer(collection(db,"members"));
-const funeralCount=await getCountFromServer(collection(db,"funerals"));
-const subscriptionCount=await getCountFromServer(collection(db,"subscriptions"));
+const results=await Promise.all([
+
+getCountFromServer(collection(db,"organizations")),
+getDocs(collection(db,"members")),
+getCountFromServer(collection(db,"funerals")),
+getCountFromServer(collection(db,"subscriptions"))
+
+]);
+
+const orgCount=results[0];
+const memberSnapshot=results[1];
+const funeralCount=results[2];
+const subscriptionCount=results[3];
+
+memberCache=[];
+
+memberSnapshot.forEach(item=>{
+memberCache.push({
+id:item.id,
+...item.data()
+});
+});
+
+const totalMembers=memberCache.length;
+
+const activeMembers=memberCache.filter(
+member=>member.status!=="deceased"
+).length;
+
+const deceasedMembers=memberCache.filter(
+member=>member.status==="deceased"
+).length;
 
 document.getElementById("orgCount").textContent=orgCount.data().count;
-document.getElementById("memberCount").textContent=memberCount.data().count;
+document.getElementById("memberCount").textContent=totalMembers;
+document.getElementById("activeMemberCount").textContent=activeMembers;
+document.getElementById("deceasedMemberCount").textContent=deceasedMembers;
 document.getElementById("funeralCount").textContent=funeralCount.data().count;
 document.getElementById("subscriptionCount").textContent=subscriptionCount.data().count;
 
 }catch(error){
 console.error("Statistics error:",error);
+alert("Could not load platform statistics: "+error.message);
 }
+
+}
+
+
+// MEMBER COUNTS PER ORGANIZATION
+
+function getOrganizationMemberCounts(orgId){
+
+const organizationMembers=memberCache.filter(
+member=>member.organizationId===orgId
+);
+
+const active=organizationMembers.filter(
+member=>member.status!=="deceased"
+).length;
+
+const deceased=organizationMembers.filter(
+member=>member.status==="deceased"
+).length;
+
+return {
+total:organizationMembers.length,
+active:active,
+deceased:deceased
+};
 
 }
 
@@ -796,6 +894,8 @@ return;
 
 filtered.forEach(org=>{
 
+const counts=getOrganizationMemberCounts(org.id);
+
 const card=document.createElement("div");
 card.className="card";
 
@@ -813,6 +913,25 @@ card.innerHTML=`
 <p><strong>Last Payment:</strong> ${formatDate(org.lastPaymentDate)}</p>
 <p><strong>Paid Until:</strong> ${formatDate(org.paidUntil)}</p>
 <p><strong>Grace Until:</strong> ${formatDate(org.graceUntil)}</p>
+
+<div class="member-summary">
+<strong>ORGANIZATION MEMBER STATISTICS</strong>
+<div class="member-summary-grid">
+  <div class="member-number">
+    <strong>${counts.total}</strong>
+    <small>Total Members</small>
+  </div>
+  <div class="member-number active-count">
+    <strong>${counts.active}</strong>
+    <small>Active Members</small>
+  </div>
+  <div class="member-number deceased-count">
+    <strong>${counts.deceased}</strong>
+    <small>Deceased Members</small>
+  </div>
+</div>
+</div>
+
 ${renderAdminDetails(org)}
 <div class="actions"></div>
 `;
@@ -839,8 +958,6 @@ addActionButton(actions,"Suspend","suspend",()=>suspendOrganization(org));
 }
 
 }
-
-// REMOVE ORGANISATION BUTTON
 
 addActionButton(
 actions,
