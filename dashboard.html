@@ -64,7 +64,53 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 .setting-card{background:#f8fafc;border:1px solid #dce3ec;padding:14px;border-radius:8px}
 .setting-card h3{color:var(--navy);margin-top:0}
 .hint{font-size:13px;color:#64748b;line-height:1.5}
-@media(max-width:600px){.container{padding:10px}.section{padding:14px}}
+
+.payment-summary{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+gap:12px;
+margin:15px 0;
+}
+.payment-summary .stat{margin:0}
+.payment-record{
+border:1px solid #dce3ec;
+border-left:4px solid var(--gold);
+border-radius:8px;
+padding:15px;
+margin:12px 0;
+background:#fff;
+}
+.payment-record h3{color:var(--navy);margin-top:0}
+.payment-record p{margin:7px 0;overflow-wrap:anywhere}
+.payment-confirmed{background:#d8f5e3;color:#126b38}
+.payment-other{background:#fff1c2;color:#805500}
+
+@media(max-width:600px){
+.container{padding:10px}
+.section{padding:14px}
+}
+
+@media print{
+body{background:white}
+header,.brand,
+body > .container > .section:not(#paymentsReport),
+body > .container > .stats{
+display:none!important;
+}
+body > .container{
+padding:0;
+max-width:100%;
+}
+#paymentsReport{
+display:block!important;
+box-shadow:none;
+margin:0;
+}
+#paymentsReport .no-print{
+display:none!important;
+}
+.payment-record{break-inside:avoid}
+}
 </style>
 </head>
 
@@ -117,7 +163,6 @@ hr{border:0;border-top:1px solid #e2e8f0;margin:15px 0}
 501-999999=2000"></textarea>
 <p class="hint">
 Enter one range per line using the format minimum-maximum=monthly fee.
-Example: 1-100=500 means KSh 500 per month for an organization with 1 to 100 active members.
 Ranges must not overlap.
 </p>
 </div>
@@ -198,6 +243,36 @@ This removes only the selected organization's record. Related records and admin 
 </div>
 </div>
 
+<!-- PAYMENTS AND SUBSCRIPTION HISTORY -->
+<div class="section" id="paymentsReport">
+
+<h2>Payments & Subscription History</h2>
+<p>View all subscription payments recorded by Super Admin.</p>
+
+<div class="payment-summary">
+<div class="stat">
+<h3 id="totalPayments">0</h3>
+<p>Confirmed Payments</p>
+</div>
+<div class="stat">
+<h3 id="totalRevenue">KSh 0</h3>
+<p>Total Subscription Revenue</p>
+</div>
+</div>
+
+<input class="search no-print" id="searchPayments"
+placeholder="Search organization, category or payment reference...">
+
+<button class="no-print" id="printPaymentsBtn">
+Print Payment Report
+</button>
+
+<div id="paymentsList">
+<p class="empty">Loading payments...</p>
+</div>
+
+</div>
+
 <div class="section">
 <h2>Platform Management</h2>
 <p>BRAZAH Welfare Management System</p>
@@ -255,6 +330,8 @@ let adminCache=[];
 let requestCache=[];
 let newOrganizationRequestCache=[];
 let memberCache=[];
+let paymentCache=[];
+let paymentLoadError="";
 let currentAdmin=null;
 
 let rateSettings={
@@ -567,12 +644,14 @@ await Promise.all([
 loadOrganizations(),
 loadStatistics(),
 loadRegistrationRequests(),
-loadNewOrganizationRequests()
+loadNewOrganizationRequests(),
+loadPayments()
 ]);
 
 renderOrganizations();
 renderPendingOrganizations();
 renderRegistrationRequests();
+renderPayments();
 
 }
 
@@ -1348,6 +1427,177 @@ alert("Payment recording failed: "+error.message);
 }
 
 
+// PAYMENTS AND SUBSCRIPTION HISTORY
+
+async function loadPayments(){
+
+paymentLoadError="";
+paymentCache=[];
+
+try{
+
+const snapshot=await getDocs(collection(db,"subscriptions"));
+
+snapshot.forEach(item=>{
+paymentCache.push({
+id:item.id,
+...item.data()
+});
+});
+
+paymentCache.sort((a,b)=>{
+
+const dateA=a.paymentDate?.toMillis?.()||
+(a.paymentDate?new Date(a.paymentDate).getTime():0);
+
+const dateB=b.paymentDate?.toMillis?.()||
+(b.paymentDate?new Date(b.paymentDate).getTime():0);
+
+return dateB-dateA;
+
+});
+
+}catch(error){
+
+console.error("Payment history error:",error);
+paymentLoadError=error.message;
+
+}
+
+}
+
+
+function renderPayments(){
+
+const container=document.getElementById("paymentsList");
+
+if(paymentLoadError){
+
+container.innerHTML=
+'<p class="empty">Could not load payment history: '+
+escapeHTML(paymentLoadError)+'</p>';
+
+document.getElementById("totalPayments").textContent="0";
+document.getElementById("totalRevenue").textContent="KSh 0";
+return;
+
+}
+
+const search=document.getElementById("searchPayments")
+.value.trim().toLowerCase();
+
+const confirmedPayments=paymentCache.filter(payment=>
+payment.paymentStatus==="confirmed"
+);
+
+const totalRevenue=confirmedPayments.reduce(
+(total,payment)=>total+Number(payment.amount||0),0
+);
+
+document.getElementById("totalPayments").textContent=
+confirmedPayments.length;
+
+document.getElementById("totalRevenue").textContent=
+money(totalRevenue);
+
+const filtered=paymentCache.filter(payment=>{
+
+const values=[
+payment.organizationName,
+payment.organizationId,
+payment.welfareCategory,
+payment.paymentReference,
+payment.paymentMethod,
+payment.paymentStatus
+];
+
+return values.some(value=>
+String(value||"").toLowerCase().includes(search)
+);
+
+});
+
+container.innerHTML="";
+
+if(filtered.length===0){
+container.innerHTML='<p class="empty">No payment records found.</p>';
+return;
+}
+
+filtered.forEach(payment=>{
+
+const card=document.createElement("div");
+card.className="payment-record";
+
+const status=payment.paymentStatus||"unknown";
+const statusClass=status==="confirmed"?
+"payment-confirmed":"payment-other";
+
+card.innerHTML=`
+
+<h3>${escapeHTML(payment.organizationName||"Unknown Organization")}</h3>
+
+<p><strong>Welfare Category:</strong>
+${categoryLabel(payment.welfareCategory)}</p>
+
+<p><strong>Organization ID:</strong>
+${escapeHTML(payment.organizationId||"-")}</p>
+
+<p><strong>Amount:</strong>
+<strong>${money(Number(payment.amount||0))}</strong></p>
+
+<p><strong>Payment Reference:</strong>
+${escapeHTML(payment.paymentReference||"-")}</p>
+
+<p><strong>Payment Method:</strong>
+${escapeHTML(payment.paymentMethod||"-")}</p>
+
+<p><strong>Payment Date:</strong>
+${formatDate(payment.paymentDate)}</p>
+
+<p><strong>Paid Until:</strong>
+${formatDate(payment.paidUntil)}</p>
+
+<p><strong>Grace Period Until:</strong>
+${formatDate(payment.graceUntil)}</p>
+
+<p><strong>Active Members at Payment:</strong>
+${Number(payment.activeMembersAtPayment||0)}</p>
+
+<p><strong>Payment Status:</strong>
+<span class="status ${statusClass}">
+${escapeHTML(status.toUpperCase())}
+</span></p>
+
+<p><strong>Recorded By:</strong>
+${escapeHTML(payment.recordedBy||"-")}</p>
+
+`;
+
+container.appendChild(card);
+
+});
+
+}
+
+
+// PAYMENT SEARCH
+
+document.getElementById("searchPayments")
+.addEventListener("input",renderPayments);
+
+
+// PRINT PAYMENT REPORT
+
+document.getElementById("printPaymentsBtn")
+.addEventListener("click",()=>{
+
+renderPayments();
+window.print();
+
+});
+
+
 // SUSPEND ORGANIZATION
 
 async function suspendOrganization(org){
@@ -1416,7 +1666,8 @@ alert("Reactivation failed: "+error.message);
 
 async function deleteOrganization(org){
 
-if(!currentAdmin||currentAdmin.uid!==SUPER_ADMIN_UID)return alert("Super Admin only.");
+if(!currentAdmin||currentAdmin.uid!==SUPER_ADMIN_UID)
+return alert("Super Admin only.");
 
 const name=String(org.name||"").trim();
 
@@ -1447,7 +1698,7 @@ alert("Removal failed: "+error.message);
 }
 
 
-// SEARCH
+// SEARCH ORGANIZATIONS
 
 searchOrg.addEventListener("input",renderOrganizations);
 
