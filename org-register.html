@@ -11,10 +11,6 @@
   --navy:#102744;
   --gold:#d4a017;
   --light:#f5f7fb;
-  --white:#fff;
-  --text:#263445;
-  --red:#c62828;
-  --green:#16803c;
 }
 * { box-sizing:border-box; }
 body {
@@ -22,7 +18,7 @@ body {
   padding:20px 12px;
   background:var(--light);
   font-family:Arial,sans-serif;
-  color:var(--text);
+  color:#263445;
 }
 .container {
   max-width:650px;
@@ -44,17 +40,13 @@ body {
   font-weight:bold;
 }
 .header h2 { margin:8px 0; }
-.header p { margin:5px 0; }
 .watermark {
   color:#f5d77a;
   font-size:12px;
   letter-spacing:2px;
   margin-top:12px;
 }
-.tabs {
-  display:flex;
-  background:#e9edf3;
-}
+.tabs { display:flex; background:#e9edf3; }
 .tabs button {
   flex:1;
   padding:15px 5px;
@@ -66,7 +58,6 @@ body {
 }
 .tabs button.active {
   background:var(--gold);
-  color:#102744;
 }
 .form-area { padding:22px; }
 .form-section { display:none; }
@@ -77,7 +68,7 @@ label {
   font-weight:bold;
   margin:14px 0 6px;
 }
-input, select, textarea {
+input,select,textarea {
   width:100%;
   padding:12px;
   border:1px solid #ccd3dd;
@@ -85,7 +76,7 @@ input, select, textarea {
   font-size:15px;
   background:white;
 }
-textarea { min-height:85px; resize:vertical; }
+textarea { min-height:85px; }
 .submit {
   width:100%;
   border:0;
@@ -98,10 +89,7 @@ textarea { min-height:85px; resize:vertical; }
   font-weight:bold;
   cursor:pointer;
 }
-.submit:disabled {
-  opacity:.6;
-  cursor:not-allowed;
-}
+.submit:disabled { opacity:.6; }
 .message {
   display:none;
   padding:12px;
@@ -113,12 +101,12 @@ textarea { min-height:85px; resize:vertical; }
 .success {
   display:block;
   background:#e6f5eb;
-  color:var(--green);
+  color:#16803c;
 }
 .error {
   display:block;
   background:#fdeaea;
-  color:var(--red);
+  color:#c62828;
 }
 .note {
   background:#fff8e5;
@@ -134,7 +122,6 @@ textarea { min-height:85px; resize:vertical; }
   background:#f2f4f7;
   font-size:12px;
 }
-.footer strong { color:var(--navy); }
 </style>
 </head>
 
@@ -163,14 +150,13 @@ textarea { min-height:85px; resize:vertical; }
 
   <div class="form-area">
 
-    <!-- EXISTING ORGANIZATION -->
     <section id="existingSection" class="form-section active">
 
       <h3>Join Existing Organization</h3>
 
       <div class="note">
-        Enter your organization's ID and your personal details.
-        Your registration will be sent to the Super Admin for approval.
+        Enter your organization's ID and personal details.
+        Your registration will be sent to Super Admin for approval.
       </div>
 
       <form id="existingForm">
@@ -189,11 +175,11 @@ textarea { min-height:85px; resize:vertical; }
 
         <label>Password</label>
         <input id="existingPassword" type="password"
-          minlength="6" placeholder="Create password" required>
+          minlength="6" required>
 
         <label>Confirm Password</label>
         <input id="confirmPassword" type="password"
-          minlength="6" placeholder="Confirm password" required>
+          minlength="6" required>
 
         <button class="submit" id="existingSubmit" type="submit">
           Submit Registration
@@ -204,21 +190,19 @@ textarea { min-height:85px; resize:vertical; }
       </form>
     </section>
 
-    <!-- NEW ORGANIZATION -->
+
     <section id="newSection" class="form-section">
 
       <h3>Register New Organization</h3>
 
       <div class="note">
-        Submit your organization details. The Super Admin will review
-        your application and contact you.
+        Submit your organization details for Super Admin review.
       </div>
 
       <form id="newForm">
 
         <label>Organization Name</label>
-        <input id="organizationName" type="text"
-          placeholder="Organization name" required>
+        <input id="organizationName" type="text" required>
 
         <label>Welfare Category</label>
         <select id="welfareCategory" required>
@@ -233,24 +217,19 @@ textarea { min-height:85px; resize:vertical; }
         </select>
 
         <label>Applicant Full Name</label>
-        <input id="applicantName" type="text"
-          placeholder="Your full name" required>
+        <input id="applicantName" type="text" required>
 
         <label>Phone Number</label>
-        <input id="phone" type="tel"
-          placeholder="Phone number" required>
+        <input id="phone" type="tel" required>
 
         <label>Email Address</label>
-        <input id="newEmail" type="email"
-          placeholder="Email address" required>
+        <input id="newEmail" type="email" required>
 
         <label>Organization Location</label>
-        <input id="location" type="text"
-          placeholder="County / Town / Location" required>
+        <input id="location" type="text" required>
 
         <label>Additional Details</label>
-        <textarea id="details"
-          placeholder="Tell us about your organization"></textarea>
+        <textarea id="details"></textarea>
 
         <button class="submit" id="newSubmit" type="submit">
           Submit Application
@@ -272,6 +251,7 @@ textarea { min-height:85px; resize:vertical; }
 
 </div>
 
+
 <script type="module">
 
 import { auth, db } from "./firebase-config.js";
@@ -292,23 +272,19 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 
-const existingForm = document.getElementById("existingForm");
-const newForm = document.getElementById("newForm");
-
-function showMessage(elementId, message, type) {
-  const element = document.getElementById(elementId);
-  element.textContent = message;
-  element.className = "message " + type;
+function showMessage(id, message, type) {
+  const el = document.getElementById(id);
+  el.textContent = message;
+  el.className = "message " + type;
 }
 
-function clearMessage(elementId) {
-  const element = document.getElementById(elementId);
-  element.textContent = "";
-  element.className = "message";
+function clearMessage(id) {
+  const el = document.getElementById(id);
+  el.textContent = "";
+  el.className = "message";
 }
 
 window.showTab = function(tab) {
-
   document.getElementById("existingSection")
     .classList.toggle("active", tab === "existing");
 
@@ -320,13 +296,15 @@ window.showTab = function(tab) {
 
   document.getElementById("newTab")
     .classList.toggle("active", tab === "new");
-
 };
 
 
+// =====================================
 // EXISTING ORGANIZATION REGISTRATION
+// =====================================
 
-existingForm.addEventListener("submit", async function(event) {
+document.getElementById("existingForm")
+.addEventListener("submit", async function(event) {
 
   event.preventDefault();
 
@@ -368,52 +346,57 @@ existingForm.addEventListener("submit", async function(event) {
   }
 
   button.disabled = true;
-  button.textContent = "Processing...";
+  button.textContent = "Checking organization...";
 
   let createdUser = null;
   let requestSaved = false;
 
   try {
 
-    // Read the public registration lookup document.
-    const lookupRef = doc(
+    // DIRECTLY CHECK THE EXISTING ORGANIZATION
+
+    const organizationRef = doc(
       db,
-      "organizationRegistrationLookup",
+      "organizations",
       organizationId
     );
 
-    const lookupSnap = await getDoc(lookupRef);
+    const organizationSnap = await getDoc(organizationRef);
 
-    if (!lookupSnap.exists()) {
+    if (!organizationSnap.exists()) {
       throw new Error(
-        "Organization ID not found. Check the ID with your organization administrator."
+        "Organization ID not found. Please check the ID."
       );
     }
 
-    const organizationData = lookupSnap.data();
+    const organization = organizationSnap.data();
 
-    if (organizationData.status !== "approved") {
+    if (organization.status !== "approved") {
       throw new Error(
-        "This organization is not approved for registration."
+        "This organization has not been approved by Super Admin."
       );
     }
 
-    if (organizationData.subscriptionStatus === "suspended") {
+    if (organization.subscriptionStatus === "suspended") {
       throw new Error(
-        "This organization's subscription is suspended. Contact Super Admin."
+        "This organization is suspended. Contact Super Admin."
       );
     }
 
-    // Create the user's Firebase Authentication account.
-    const userCredential = await createUserWithEmailAndPassword(
+    button.textContent = "Creating account...";
+
+    // CREATE FIREBASE AUTH ACCOUNT
+
+    const credential = await createUserWithEmailAndPassword(
       auth,
       email,
       password
     );
 
-    createdUser = userCredential.user;
+    createdUser = credential.user;
 
-    // Send registration request for Super Admin approval.
+    // SAVE REGISTRATION REQUEST
+
     await setDoc(
       doc(db, "registrationRequests", createdUser.uid),
       {
@@ -427,41 +410,37 @@ existingForm.addEventListener("submit", async function(event) {
 
     requestSaved = true;
 
-    // Sign out after submitting the request.
     try {
       await signOut(auth);
-    } catch (signOutError) {
-      console.warn("Sign out issue:", signOutError);
+    } catch (error) {
+      console.warn("Sign out warning:", error);
     }
 
     showMessage(
       "existingMessage",
-      "Registration submitted successfully! Your account is awaiting Super Admin approval. You can sign in after approval.",
+      "Registration submitted successfully! Your account is awaiting Super Admin approval. Please wait for approval before logging in.",
       "success"
     );
 
-    existingForm.reset();
+    document.getElementById("existingForm").reset();
 
   } catch (error) {
 
-    console.error("Existing registration error:", error);
+    console.error(error);
 
-    // If the request was not saved, try to remove the new Auth account.
     if (createdUser && !requestSaved) {
       try {
         await deleteUser(createdUser);
-      } catch (deleteError) {
-        console.error("Account cleanup failed:", deleteError);
+      } catch (cleanupError) {
+        console.error(cleanupError);
 
         try {
           await signOut(auth);
-        } catch (e) {
-          console.warn(e);
-        }
+        } catch (e) {}
 
         showMessage(
           "existingMessage",
-          "The request could not be saved and the new account may still exist. Contact Super Admin before trying again with the same email.",
+          "Registration request failed. The account may still exist. Contact Super Admin before trying again with the same email.",
           "error"
         );
 
@@ -473,15 +452,17 @@ existingForm.addEventListener("submit", async function(event) {
 
     if (error.code === "auth/email-already-in-use") {
       message =
-        "This email already has a Firebase account. Contact Super Admin to check its registration status.";
+        "This email already has an account. Contact Super Admin to check its status.";
     } else if (error.code === "auth/invalid-email") {
       message = "Please enter a valid email address.";
     } else if (error.code === "auth/weak-password") {
-      message = "Please choose a stronger password.";
-    } else if (error.code === "permission-denied" ||
-               error.code === "firestore/permission-denied") {
+      message = "Password is too weak.";
+    } else if (
+      error.code === "permission-denied" ||
+      error.code === "firestore/permission-denied"
+    ) {
       message =
-        "Permission denied. Check that the organization lookup document exists and that Firestore Rules are published.";
+        "Firestore permission denied. Check that the organization exists and the new Rules are published.";
     }
 
     showMessage("existingMessage", message, "error");
@@ -496,9 +477,12 @@ existingForm.addEventListener("submit", async function(event) {
 });
 
 
+// =====================================
 // NEW ORGANIZATION APPLICATION
+// =====================================
 
-newForm.addEventListener("submit", async function(event) {
+document.getElementById("newForm")
+.addEventListener("submit", async function(event) {
 
   event.preventDefault();
 
@@ -511,37 +495,31 @@ newForm.addEventListener("submit", async function(event) {
 
   try {
 
-    const organizationName =
-      document.getElementById("organizationName").value.trim();
-
-    const welfareCategory =
-      document.getElementById("welfareCategory").value;
-
-    const applicantName =
-      document.getElementById("applicantName").value.trim();
-
-    const phone =
-      document.getElementById("phone").value.trim();
-
-    const email =
-      document.getElementById("newEmail").value.trim();
-
-    const location =
-      document.getElementById("location").value.trim();
-
-    const details =
-      document.getElementById("details").value.trim();
-
     await addDoc(collection(db, "organizationRequests"), {
 
-      organizationName: organizationName,
-      welfareCategory: welfareCategory,
-      applicantName: applicantName,
-      phone: phone,
-      email: email,
-      location: location,
-      details: details,
+      organizationName:
+        document.getElementById("organizationName").value.trim(),
+
+      welfareCategory:
+        document.getElementById("welfareCategory").value,
+
+      applicantName:
+        document.getElementById("applicantName").value.trim(),
+
+      phone:
+        document.getElementById("phone").value.trim(),
+
+      email:
+        document.getElementById("newEmail").value.trim(),
+
+      location:
+        document.getElementById("location").value.trim(),
+
+      details:
+        document.getElementById("details").value.trim(),
+
       status: "pending",
+
       createdAt: serverTimestamp()
 
     });
@@ -552,15 +530,15 @@ newForm.addEventListener("submit", async function(event) {
       "success"
     );
 
-    newForm.reset();
+    document.getElementById("newForm").reset();
 
   } catch (error) {
 
-    console.error("New organization error:", error);
+    console.error(error);
 
     showMessage(
       "newMessage",
-      "Application failed: " + (error.message || "Please try again."),
+      "Application failed: " + error.message,
       "error"
     );
 
