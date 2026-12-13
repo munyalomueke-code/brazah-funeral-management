@@ -79,12 +79,14 @@ label{font-size:13px;font-weight:bold}
   padding:16px;
   border-radius:10px;
   border-left:4px solid var(--gold);
+  min-width:0;
 }
 .stat strong{
   display:block;
   font-size:23px;
   color:var(--navy);
   margin-top:7px;
+  overflow-wrap:anywhere;
 }
 .tabs{
   display:flex;
@@ -161,7 +163,6 @@ footer{
   color:#172334;
   padding:11px 18px;
 }
-.report-card .stats{margin-top:14px}
 
 @media(max-width:600px){
   header{align-items:flex-start}
@@ -169,15 +170,9 @@ footer{
   .panel{padding:13px}
 }
 
-/* PRINT REPORT */
-@page{
-  size:A4;
-  margin:14mm;
-}
+/* PRINT DASHBOARD */
 @media print{
-  body{background:white}
-  header,footer,.tabs,#loading,#dashboard,
-  .no-print{
+  header,footer,.tabs,#loading,.no-print{
     display:none!important;
   }
 }
@@ -226,7 +221,7 @@ footer{
     <button class="active" data-tab="overview">Overview</button>
     <button data-tab="subscription">Subscription</button>
     <button data-tab="members">Members</button>
-    <button data-tab="funerals" class="funeral-tab funeral-only">Funerals</button>
+    <button data-tab="funerals" class="funeral-only">Funerals</button>
     <button data-tab="contributions">Contributions</button>
     <button data-tab="expenses">Expenses</button>
     <button data-tab="reports">Financial Reports</button>
@@ -247,16 +242,20 @@ footer{
   <section id="subscription" class="tab-content hidden">
     <div class="panel">
       <h3>Subscription Management</h3>
+
       <div class="stats">
         <div class="stat">Monthly Fee<strong id="monthlyFee">Not configured</strong></div>
         <div class="stat">Status<strong id="subStatus">Unknown</strong></div>
         <div class="stat">Paid Until<strong id="paidUntil">—</strong></div>
         <div class="stat">Grace Period Until<strong id="graceUntil">—</strong></div>
       </div>
+
       <div class="notice" id="feeExplanation">
         Subscription fees are configured by Super Admin.
       </div>
+
       <p><b>Last payment:</b> <span id="lastPayment">Not available</span></p>
+
       <a href="https://wa.me/254792050721" target="_blank">
         <button class="green">Contact Super Admin on WhatsApp</button>
       </a>
@@ -268,10 +267,22 @@ footer{
       <h3>Register New Member</h3>
       <form id="memberForm">
         <div class="form-grid">
-          <div><label>Member Full Name</label><input id="memberName" required></div>
-          <div><label>Phone Number</label><input id="memberPhone" required></div>
-          <div><label>Membership Number</label><input id="memberNumber"></div>
-          <div><label>Location</label><input id="memberLocation"></div>
+          <div>
+            <label>Member Full Name</label>
+            <input id="memberName" required>
+          </div>
+          <div>
+            <label>Phone Number</label>
+            <input id="memberPhone" required>
+          </div>
+          <div>
+            <label>Membership Number</label>
+            <input id="memberNumber">
+          </div>
+          <div>
+            <label>Location</label>
+            <input id="memberLocation">
+          </div>
         </div>
         <button class="gold" type="submit">Register Member</button>
       </form>
@@ -413,7 +424,9 @@ footer{
   <section id="reports" class="tab-content hidden">
     <div class="panel">
       <h3>Financial Reports</h3>
-      <p class="muted">Each funeral has its own separate financial report.</p>
+      <p class="muted" id="reportDescription">
+        Financial reports for your organization.
+      </p>
       <div id="financialReports"></div>
     </div>
   </section>
@@ -495,7 +508,7 @@ function setDefaultDates(){
   $("expenseDate").value = today;
 }
 
-// AUTHENTICATION
+// AUTHENTICATION AND ORGANIZATION
 
 async function loadOrganizationData(uid){
 
@@ -749,8 +762,8 @@ function renderMembers(){
       <td>
         ${
           member.status === "deceased"
-          ? `<button class="small green" data-restore="${member.id}">Restore</button>`
-          : `<button class="small red" data-deceased="${member.id}">Mark Deceased</button>`
+          ? `<button class="small green" data-restore="${escapeHTML(member.id)}">Restore</button>`
+          : `<button class="small red" data-deceased="${escapeHTML(member.id)}">Mark Deceased</button>`
         }
       </td>
     </tr>
@@ -1009,6 +1022,9 @@ function renderReports(){
 
   if(isFuneralWelfare()){
 
+    $("reportDescription").textContent =
+      "Each funeral has its own separate financial report.";
+
     report.innerHTML = funerals.map(funeral=>{
 
       const funeralContributions = contributions.filter(
@@ -1031,13 +1047,16 @@ function renderReports(){
         <div class="report-card">
           <h3>${escapeHTML(funeral.deceasedName)}</h3>
           <p>Burial Date: ${escapeHTML(funeral.burialDate || "—")}</p>
+          <p>Burial Location: ${escapeHTML(funeral.burialLocation || "—")}</p>
+
           <div class="stats">
             <div class="stat">Contributions<strong>${money(collected)}</strong></div>
             <div class="stat">Expenses<strong>${money(spent)}</strong></div>
             <div class="stat">Balance<strong>${money(collected-spent)}</strong></div>
           </div>
+
           <div class="report-actions">
-            <button class="print-btn" data-print="${escapeHTML(funeral.id)}">
+            <button class="print-btn" data-print-funeral="${escapeHTML(funeral.id)}">
               PRINT REPORT
             </button>
           </div>
@@ -1046,6 +1065,9 @@ function renderReports(){
     }).join("") || "<p>No funeral records available.</p>";
 
   }else{
+
+    $("reportDescription").textContent =
+      "Print the complete financial report for " + category + ".";
 
     const collected = contributions.reduce(
       (sum,item)=>sum+Number(item.amount || 0),0
@@ -1061,8 +1083,322 @@ function renderReports(){
         <div class="stat">Total Expenses<strong>${money(spent)}</strong></div>
         <div class="stat">Current Balance<strong>${money(collected-spent)}</strong></div>
       </div>
+
+      <div class="report-actions">
+        <button class="print-btn" id="printGeneralReport">
+          PRINT FINANCIAL REPORT
+        </button>
+      </div>
     `;
   }
+}
+
+// COMMON PRINT WINDOW
+
+function openPrintWindow(title,bodyContent){
+
+  const printWindow = window.open("","_blank");
+
+  if(!printWindow){
+    alert("Please allow pop-ups for this website, then try again.");
+    return;
+  }
+
+  const organizationName =
+    organization.organizationName ||
+    organization.name ||
+    "Welfare Organization";
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHTML(title)}</title>
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  color:#263445;
+  margin:0;
+  padding:20px;
+  background:white;
+}
+.report{
+  max-width:900px;
+  margin:auto;
+  position:relative;
+}
+.watermark{
+  position:fixed;
+  top:42%;
+  left:50%;
+  transform:translate(-50%,-50%) rotate(-30deg);
+  font-size:52px;
+  font-weight:bold;
+  color:rgba(16,39,68,.055);
+  white-space:nowrap;
+  pointer-events:none;
+}
+.content{position:relative}
+.top{
+  text-align:center;
+  border-bottom:4px solid #d4a017;
+  padding-bottom:15px;
+}
+.crown{font-size:32px;color:#d4a017}
+.brand{
+  color:#102744;
+  font-size:25px;
+  font-weight:bold;
+  margin:5px 0;
+}
+.tagline{
+  color:#9a7410;
+  font-size:12px;
+  font-weight:bold;
+}
+.heading{
+  text-align:center;
+  margin:22px 0;
+  color:#102744;
+}
+.info{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:18px 0;
+}
+.info div{
+  border:1px solid #dce2ea;
+  padding:10px;
+  border-radius:5px;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.info b{color:#102744}
+h3.section{
+  background:#102744;
+  color:#f5d77a;
+  padding:10px;
+  font-size:14px;
+  margin-top:25px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:8px;
+}
+th,td{
+  border:1px solid #dce2ea;
+  padding:8px;
+  font-size:11px;
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+th{background:#edf1f6;color:#102744}
+.empty{text-align:center;color:#777;padding:14px}
+.summary{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:15px;
+}
+.summary div{
+  border:1px solid #d4a017;
+  padding:12px;
+  border-radius:6px;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.summary small{
+  display:block;
+  color:#687789;
+  margin-bottom:7px;
+}
+.summary strong{
+  color:#102744;
+  font-size:16px;
+}
+.balance{background:#fff5d8}
+.signatures{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:50px;
+  margin-top:65px;
+}
+.signature{
+  border-top:1px solid #263445;
+  padding-top:8px;
+  font-size:12px;
+}
+.print-date{
+  text-align:right;
+  font-size:11px;
+  color:#687789;
+  margin-top:20px;
+}
+.footer{
+  margin-top:35px;
+  border-top:2px solid #d4a017;
+  padding-top:12px;
+  text-align:center;
+  font-size:11px;
+  color:#687789;
+}
+@page{size:A4;margin:12mm}
+@media print{
+  body{padding:0}
+  .report{max-width:none}
+  table{page-break-inside:auto}
+  tr{page-break-inside:avoid}
+  h3.section{break-after:avoid}
+}
+@media(max-width:550px){
+  .info{grid-template-columns:1fr}
+  .summary{grid-template-columns:1fr}
+  .signatures{gap:20px}
+}
+</style>
+</head>
+<body>
+<div class="report">
+<div class="watermark">BRAZAH BRANDING</div>
+<div class="content">
+
+<div class="top">
+  <div class="crown">♛</div>
+  <div class="brand">BRAZAH WELFARE</div>
+  <div class="tagline">BE BOLD. BE YOU.</div>
+  <p>${escapeHTML(organizationName)}</p>
+</div>
+
+<div class="heading">
+  <h2>${escapeHTML(title)}</h2>
+  <p>${escapeHTML(category)}</p>
+</div>
+
+${bodyContent}
+
+<div class="print-date">
+  Report generated: ${new Date().toLocaleString("en-GB")}
+</div>
+
+<div class="footer">
+  <b>BRAZAH BRANDING</b><br>
+  Be Bold. Be You.<br>
+  BRAZAH Welfare Management System
+</div>
+
+</div>
+</div>
+<script>
+window.onload=function(){
+  setTimeout(function(){window.print();},500);
+};
+<\/script>
+</body>
+</html>`;
+
+  printWindow.document.open();
+  printWindow.document.write(html);
+  printWindow.document.close();
+}
+
+// PRINT GENERAL REPORT FOR ALL NON-FUNERAL WELFARES
+
+function printGeneralReport(){
+
+  const collected = contributions.reduce(
+    (sum,item)=>sum+Number(item.amount || 0),0
+  );
+
+  const spent = expenses.reduce(
+    (sum,item)=>sum+Number(item.amount || 0),0
+  );
+
+  const contributionRows = contributions.map(item=>`
+    <tr>
+      <td>${escapeHTML(item.contributionDate || "—")}</td>
+      <td>${escapeHTML(item.memberName || "—")}</td>
+      <td>${escapeHTML(item.phone || "—")}</td>
+      <td>${money(item.amount)}</td>
+      <td>${escapeHTML(item.details || "—")}</td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="5" class="empty">No contributions recorded.</td></tr>
+  `;
+
+  const expenseRows = expenses.map(item=>`
+    <tr>
+      <td>${escapeHTML(item.expenseDate || "—")}</td>
+      <td>${escapeHTML(item.category || "—")}</td>
+      <td>${escapeHTML(item.description || "—")}</td>
+      <td>${money(item.amount)}</td>
+    </tr>
+  `).join("") || `
+    <tr><td colspan="4" class="empty">No expenses recorded.</td></tr>
+  `;
+
+  const content = `
+    <div class="info">
+      <div><b>Organization:</b> ${escapeHTML(organization.organizationName || organization.name || "Welfare Organization")}</div>
+      <div><b>Welfare Category:</b> ${escapeHTML(category)}</div>
+      <div><b>Total Members:</b> ${members.length}</div>
+      <div><b>Active Members:</b> ${getActiveMembers().length}</div>
+    </div>
+
+    <h3 class="section">1. CONTRIBUTIONS RECEIVED</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Contributor</th><th>Phone</th>
+          <th>Amount</th><th>Details</th>
+        </tr>
+      </thead>
+      <tbody>${contributionRows}</tbody>
+    </table>
+
+    <h3 class="section">2. EXPENDITURE DETAILS</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Category</th><th>Description</th><th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>${expenseRows}</tbody>
+    </table>
+
+    <h3 class="section">3. FINANCIAL SUMMARY</h3>
+    <div class="summary">
+      <div>
+        <small>Total Contributions</small>
+        <strong>${money(collected)}</strong>
+      </div>
+      <div>
+        <small>Total Expenses</small>
+        <strong>${money(spent)}</strong>
+      </div>
+      <div class="balance">
+        <small>Remaining Balance</small>
+        <strong>${money(collected-spent)}</strong>
+      </div>
+    </div>
+
+    <div class="signatures">
+      <div class="signature">
+        Treasurer's Name & Signature<br><br>
+        Date: __________________
+      </div>
+      <div class="signature">
+        Chairman's Name & Signature<br><br>
+        Date: __________________
+      </div>
+    </div>
+  `;
+
+  openPrintWindow("FINANCIAL REPORT",content);
 }
 
 // PRINT INDIVIDUAL FUNERAL REPORT
@@ -1092,14 +1428,12 @@ function printFuneralReport(funeralId){
     (sum,item)=>sum+Number(item.amount || 0),0
   );
 
-  const balance = collected-spent;
-
   const contributionRows = funeralContributions.map(item=>`
     <tr>
       <td>${escapeHTML(item.contributionDate || "—")}</td>
       <td>${escapeHTML(item.memberName || "—")}</td>
       <td>${escapeHTML(item.phone || "—")}</td>
-      <td class="amount">${money(item.amount)}</td>
+      <td>${money(item.amount)}</td>
       <td>${escapeHTML(item.details || "—")}</td>
     </tr>
   `).join("") || `
@@ -1111,314 +1445,93 @@ function printFuneralReport(funeralId){
       <td>${escapeHTML(item.expenseDate || "—")}</td>
       <td>${escapeHTML(item.category || "—")}</td>
       <td>${escapeHTML(item.description || "—")}</td>
-      <td class="amount">${money(item.amount)}</td>
+      <td>${money(item.amount)}</td>
     </tr>
   `).join("") || `
     <tr><td colspan="4" class="empty">No expenses recorded.</td></tr>
   `;
 
-  const printWindow = window.open("","_blank");
+  const content = `
+    <div class="info">
+      <div><b>Deceased:</b> ${escapeHTML(funeral.deceasedName)}</div>
+      <div><b>Reported By / Next of Kin:</b> ${escapeHTML(funeral.reportedBy || "—")}</div>
+      <div><b>Reporter Phone:</b> ${escapeHTML(funeral.reporterPhone || "—")}</div>
+      <div><b>Date of Death:</b> ${escapeHTML(funeral.deathDate || "—")}</div>
+      <div><b>Burial Date:</b> ${escapeHTML(funeral.burialDate || "—")}</div>
+      <div><b>Burial Location:</b> ${escapeHTML(funeral.burialLocation || "—")}</div>
+    </div>
 
-  if(!printWindow){
-    alert("Please allow pop-ups for this website, then try again.");
-    return;
-  }
+    <h3 class="section">1. CONTRIBUTIONS RECEIVED</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Contributor</th><th>Phone</th>
+          <th>Amount</th><th>Details</th>
+        </tr>
+      </thead>
+      <tbody>${contributionRows}</tbody>
+    </table>
 
-  const reportHTML = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Funeral Financial Report - ${escapeHTML(funeral.deceasedName)}</title>
+    <h3 class="section">2. EXPENDITURE DETAILS</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th><th>Category</th><th>Description</th><th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>${expenseRows}</tbody>
+    </table>
 
-<style>
-*{box-sizing:border-box}
-body{
-  font-family:Arial,sans-serif;
-  color:#263445;
-  margin:0;
-  padding:20px;
-  background:white;
-  position:relative;
-}
-.report{
-  max-width:900px;
-  margin:auto;
-  position:relative;
-}
-.watermark{
-  position:fixed;
-  top:42%;
-  left:50%;
-  transform:translate(-50%,-50%) rotate(-30deg);
-  font-size:55px;
-  font-weight:bold;
-  color:rgba(16,39,68,.055);
-  white-space:nowrap;
-  pointer-events:none;
-  z-index:0;
-}
-.content{position:relative;z-index:1}
-.top{
-  text-align:center;
-  border-bottom:4px solid #d4a017;
-  padding-bottom:15px;
-}
-.crown{font-size:32px;color:#d4a017}
-.brand{
-  color:#102744;
-  font-size:25px;
-  font-weight:bold;
-  margin:5px 0;
-}
-.tagline{
-  color:#9a7410;
-  font-size:12px;
-  font-weight:bold;
-}
-.heading{
-  text-align:center;
-  margin:22px 0;
-  color:#102744;
-}
-.heading h2{margin-bottom:5px}
-.info{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin:18px 0;
-}
-.info div{
-  border:1px solid #dce2ea;
-  padding:10px;
-  border-radius:5px;
-  font-size:13px;
-}
-.info b{color:#102744}
-h3.section{
-  background:#102744;
-  color:#f5d77a;
-  padding:10px;
-  font-size:14px;
-  margin-top:25px;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:8px;
-}
-th,td{
-  border:1px solid #dce2ea;
-  padding:8px;
-  font-size:11px;
-  text-align:left;
-}
-th{
-  background:#edf1f6;
-  color:#102744;
-}
-.amount{text-align:right;white-space:nowrap}
-.empty{text-align:center;color:#777;padding:14px}
-.summary{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  margin-top:15px;
-}
-.summary div{
-  border:1px solid #d4a017;
-  padding:12px;
-  border-radius:6px;
-  text-align:center;
-}
-.summary small{
-  display:block;
-  color:#687789;
-  margin-bottom:7px;
-}
-.summary strong{
-  color:#102744;
-  font-size:16px;
-}
-.balance{
-  background:#fff5d8;
-}
-.signatures{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:50px;
-  margin-top:65px;
-}
-.signature{
-  border-top:1px solid #263445;
-  padding-top:8px;
-  font-size:12px;
-}
-.footer{
-  margin-top:35px;
-  border-top:2px solid #d4a017;
-  padding-top:12px;
-  text-align:center;
-  font-size:11px;
-  color:#687789;
-}
-.print-date{
-  text-align:right;
-  font-size:11px;
-  color:#687789;
-  margin-top:20px;
-}
-@page{
-  size:A4;
-  margin:12mm;
-}
-@media print{
-  body{padding:0}
-  .no-print{display:none!important}
-  .report{max-width:none}
-  table{page-break-inside:auto}
-  tr{page-break-inside:avoid}
-  h3.section{break-after:avoid}
-}
-@media(max-width:550px){
-  .info{grid-template-columns:1fr}
-  .summary{grid-template-columns:1fr}
-  .signatures{gap:20px}
-}
-</style>
-</head>
+    <h3 class="section">3. FINANCIAL SUMMARY</h3>
+    <div class="summary">
+      <div>
+        <small>Total Contributions</small>
+        <strong>${money(collected)}</strong>
+      </div>
+      <div>
+        <small>Total Expenses</small>
+        <strong>${money(spent)}</strong>
+      </div>
+      <div class="balance">
+        <small>Remaining Balance</small>
+        <strong>${money(collected-spent)}</strong>
+      </div>
+    </div>
 
-<body>
-<div class="report">
-<div class="watermark">BRAZAH BRANDING</div>
+    <p style="font-size:12px;margin-top:18px">
+      <b>Additional Details:</b>
+      ${escapeHTML(funeral.details || "None")}
+    </p>
 
-<div class="content">
+    <div class="signatures">
+      <div class="signature">
+        Treasurer's Name & Signature<br><br>
+        Date: __________________
+      </div>
+      <div class="signature">
+        Chairman's Name & Signature<br><br>
+        Date: __________________
+      </div>
+    </div>
+  `;
 
-<div class="top">
-  <div class="crown">♛</div>
-  <div class="brand">BRAZAH WELFARE</div>
-  <div class="tagline">BE BOLD. BE YOU.</div>
-  <p>${escapeHTML(organization.organizationName || organization.name || "Welfare Organization")}</p>
-</div>
-
-<div class="heading">
-  <h2>FUNERAL FINANCIAL REPORT</h2>
-  <p>Individual Funeral Account Statement</p>
-</div>
-
-<div class="info">
-  <div><b>Deceased:</b> ${escapeHTML(funeral.deceasedName)}</div>
-  <div><b>Reported By / Next of Kin:</b> ${escapeHTML(funeral.reportedBy || "—")}</div>
-  <div><b>Reporter Phone:</b> ${escapeHTML(funeral.reporterPhone || "—")}</div>
-  <div><b>Date of Death:</b> ${escapeHTML(funeral.deathDate || "—")}</div>
-  <div><b>Burial Date:</b> ${escapeHTML(funeral.burialDate || "—")}</div>
-  <div><b>Burial Location:</b> ${escapeHTML(funeral.burialLocation || "—")}</div>
-</div>
-
-<h3 class="section">1. CONTRIBUTIONS RECEIVED</h3>
-
-<table>
-<thead>
-<tr>
-  <th>Date</th>
-  <th>Contributor</th>
-  <th>Phone</th>
-  <th>Amount</th>
-  <th>Details</th>
-</tr>
-</thead>
-<tbody>${contributionRows}</tbody>
-</table>
-
-<h3 class="section">2. EXPENDITURE DETAILS</h3>
-
-<table>
-<thead>
-<tr>
-  <th>Date</th>
-  <th>Category</th>
-  <th>Description</th>
-  <th>Amount</th>
-</tr>
-</thead>
-<tbody>${expenseRows}</tbody>
-</table>
-
-<h3 class="section">3. FINANCIAL SUMMARY</h3>
-
-<div class="summary">
-  <div>
-    <small>Total Contributions</small>
-    <strong>${money(collected)}</strong>
-  </div>
-  <div>
-    <small>Total Expenses</small>
-    <strong>${money(spent)}</strong>
-  </div>
-  <div class="balance">
-    <small>Remaining Balance</small>
-    <strong>${money(balance)}</strong>
-  </div>
-</div>
-
-<p style="font-size:12px;margin-top:18px">
-  <b>Additional Details:</b>
-  ${escapeHTML(funeral.details || "None")}
-</p>
-
-<div class="signatures">
-  <div class="signature">
-    Treasurer's Name & Signature<br><br>
-    Date: __________________
-  </div>
-  <div class="signature">
-    Chairman's Name & Signature<br><br>
-    Date: __________________
-  </div>
-</div>
-
-<div class="print-date">
-  Report generated: ${new Date().toLocaleString("en-GB")}
-</div>
-
-<div class="footer">
-  <b>BRAZAH BRANDING</b><br>
-  Be Bold. Be You.<br>
-  BRAZAH Welfare Management System
-</div>
-
-</div>
-</div>
-
-<script>
-window.onload=function(){
-  setTimeout(function(){
-    window.print();
-  },500);
-};
-<\/script>
-
-</body>
-</html>
-`;
-
-  printWindow.document.open();
-  printWindow.document.write(reportHTML);
-  printWindow.document.close();
+  openPrintWindow("FUNERAL FINANCIAL REPORT",content);
 }
 
-// PRINT BUTTON EVENT
+// PRINT BUTTON EVENTS
 
 $("financialReports").addEventListener("click",event=>{
 
-  const button = event.target.closest("[data-print]");
+  const funeralButton = event.target.closest("[data-print-funeral]");
 
-  if(!button) return;
+  if(funeralButton){
+    printFuneralReport(funeralButton.dataset.printFuneral);
+    return;
+  }
 
-  const funeralId = button.dataset.print;
-
-  printFuneralReport(funeralId);
+  if(event.target.closest("#printGeneralReport")){
+    printGeneralReport();
+  }
 });
 
 // REFRESH DASHBOARD
@@ -1447,7 +1560,10 @@ document.querySelectorAll(".tabs button").forEach(button=>{
     const target = button.dataset.tab;
     const targetSection = $(target);
 
-    if(!targetSection) return;
+    if(!targetSection){
+      console.error("Tab section not found:",target);
+      return;
+    }
 
     document.querySelectorAll(".tabs button").forEach(item=>{
       item.classList.remove("active");
