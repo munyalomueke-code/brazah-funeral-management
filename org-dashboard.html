@@ -48,16 +48,19 @@ button.gold{background:var(--gold);color:#172334}
 button.red{background:var(--red)}
 button.green{background:var(--green)}
 button.small{padding:7px 10px;font-size:12px}
-button:disabled{opacity:.5;cursor:not-allowed}
-.container{max-width:1200px;margin:auto;padding:16px}
-.tabs{
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:12px 0;
+button.active{background:var(--gold);color:#172334}
+input,select,textarea{
+  width:100%;
+  padding:11px;
+  border:1px solid #ccd3dc;
+  border-radius:7px;
+  margin:6px 0 12px;
+  font-size:14px;
+  background:white;
 }
-.tabs button{white-space:nowrap}
-.tabs button.active{background:var(--gold);color:#172334}
+textarea{min-height:80px}
+label{font-size:13px;font-weight:bold}
+.container{max-width:1200px;margin:auto;padding:16px}
 .panel{
   background:white;
   padding:18px;
@@ -78,22 +81,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
   border-left:4px solid var(--gold);
 }
 .stat strong{
-  font-size:23px;
   display:block;
+  font-size:23px;
   color:var(--navy);
   margin-top:7px;
 }
-input,select,textarea{
-  width:100%;
-  padding:11px;
-  border:1px solid #ccd3dc;
-  border-radius:7px;
-  margin:6px 0 12px;
-  font-size:14px;
-  background:white;
+.tabs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px 0;
 }
-textarea{min-height:80px;resize:vertical}
-label{font-size:13px;font-weight:bold}
+.tabs button{white-space:nowrap;flex-shrink:0}
 .form-grid{
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
@@ -118,7 +117,6 @@ th{background:#edf1f6;color:var(--navy)}
 .badge.green{background:#dff4e7;color:#146b3d}
 .badge.red{background:#ffe2e2;color:#a51d1d}
 .badge.gold{background:#fff1c7;color:#755400}
-.hidden{display:none!important}
 .notice{
   padding:12px;
   background:#fff5d8;
@@ -127,10 +125,8 @@ th{background:#edf1f6;color:var(--navy)}
   margin:10px 0;
   font-size:13px;
 }
-.success{color:var(--green)}
-.error{color:var(--red)}
+.hidden{display:none!important}
 .muted{color:#687789;font-size:13px}
-.actions{display:flex;gap:6px;flex-wrap:wrap}
 .section-title{
   display:flex;
   justify-content:space-between;
@@ -145,7 +141,7 @@ footer{
   font-size:12px;
 }
 #loading{text-align:center;padding:40px}
-#loading .error{overflow-wrap:anywhere}
+.error{color:var(--red);overflow-wrap:anywhere}
 @media(max-width:600px){
   header{align-items:flex-start}
   .container{padding:10px}
@@ -166,7 +162,7 @@ footer{
 
 <div class="container">
 
-<div id="loading">Connecting to your organization dashboard...</div>
+<div id="loading">Loading your organization dashboard...</div>
 
 <div id="dashboard" class="hidden">
 
@@ -174,7 +170,7 @@ footer{
     <div class="section-title">
       <div>
         <h3 id="orgName">Organization</h3>
-        <span class="badge gold" id="categoryBadge">Welfare Category</span>
+        <span class="badge gold" id="categoryBadge"></span>
       </div>
       <span class="muted" id="todayDate"></span>
     </div>
@@ -196,7 +192,7 @@ footer{
     <button class="active" data-tab="overview">Overview</button>
     <button data-tab="subscription">Subscription</button>
     <button data-tab="members">Members</button>
-    <button data-tab="funerals" class="funeral-tab">Funerals</button>
+    <button data-tab="funerals" class="funeral-tab funeral-only">Funerals</button>
     <button data-tab="contributions">Contributions</button>
     <button data-tab="expenses">Expenses</button>
     <button data-tab="reports">Financial Reports</button>
@@ -240,7 +236,6 @@ footer{
   <section id="members" class="tab-content hidden">
     <div class="panel">
       <h3>Register New Member</h3>
-
       <form id="memberForm">
         <div class="form-grid">
           <div>
@@ -269,17 +264,12 @@ footer{
         <h3>Members List</h3>
         <input id="memberSearch" placeholder="Search members..." style="max-width:250px">
       </div>
-
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Phone</th>
-              <th>Number</th>
-              <th>Location</th>
-              <th>Status</th>
-              <th>Action</th>
+              <th>Name</th><th>Phone</th><th>Number</th>
+              <th>Location</th><th>Status</th><th>Action</th>
             </tr>
           </thead>
           <tbody id="membersTable"></tbody>
@@ -291,38 +281,17 @@ footer{
   <section id="funerals" class="tab-content hidden funeral-only">
     <div class="panel">
       <h3>Register Funeral</h3>
-
       <form id="funeralForm">
         <div class="form-grid">
-          <div>
-            <label>Deceased Name</label>
-            <input id="deceasedName" required>
-          </div>
-          <div>
-            <label>Reported By / Next of Kin</label>
-            <input id="reportedBy" required>
-          </div>
-          <div>
-            <label>Reporter Phone</label>
-            <input id="reporterPhone" required>
-          </div>
-          <div>
-            <label>Date of Death</label>
-            <input type="date" id="deathDate">
-          </div>
-          <div>
-            <label>Burial Date</label>
-            <input type="date" id="burialDate" required>
-          </div>
-          <div>
-            <label>Burial Location</label>
-            <input id="burialLocation" required>
-          </div>
+          <div><label>Deceased Name</label><input id="deceasedName" required></div>
+          <div><label>Reported By / Next of Kin</label><input id="reportedBy" required></div>
+          <div><label>Reporter Phone</label><input id="reporterPhone" required></div>
+          <div><label>Date of Death</label><input type="date" id="deathDate"></div>
+          <div><label>Burial Date</label><input type="date" id="burialDate" required></div>
+          <div><label>Burial Location</label><input id="burialLocation" required></div>
         </div>
-
         <label>Additional Details</label>
         <textarea id="funeralDetails"></textarea>
-
         <button class="gold" type="submit">Save Funeral Record</button>
       </form>
     </div>
@@ -330,16 +299,12 @@ footer{
     <div class="panel">
       <h3>Funeral Records</h3>
       <input id="funeralSearch" placeholder="Search funeral records...">
-
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Deceased</th>
-              <th>Reported By</th>
-              <th>Death Date</th>
-              <th>Burial Date</th>
-              <th>Location</th>
+              <th>Deceased</th><th>Reported By</th><th>Death Date</th>
+              <th>Burial Date</th><th>Location</th>
             </tr>
           </thead>
           <tbody id="funeralsTable"></tbody>
@@ -351,55 +316,29 @@ footer{
   <section id="contributions" class="tab-content hidden">
     <div class="panel">
       <h3>Record Contribution</h3>
-
       <form id="contributionForm">
         <div class="form-grid">
           <div class="funeral-only">
             <label>Select Funeral</label>
             <select id="contributionFuneral"></select>
           </div>
-
-          <div>
-            <label>Member Name</label>
-            <input id="contributorName" required>
-          </div>
-
-          <div>
-            <label>Phone Number</label>
-            <input id="contributorPhone">
-          </div>
-
-          <div>
-            <label>Amount (KSh)</label>
-            <input type="number" id="contributionAmount" min="1" step="0.01" required>
-          </div>
-
-          <div>
-            <label>Contribution Date</label>
-            <input type="date" id="contributionDate" required>
-          </div>
+          <div><label>Member Name</label><input id="contributorName" required></div>
+          <div><label>Phone Number</label><input id="contributorPhone"></div>
+          <div><label>Amount (KSh)</label><input type="number" id="contributionAmount" min="1" step="0.01" required></div>
+          <div><label>Contribution Date</label><input type="date" id="contributionDate" required></div>
         </div>
-
         <label>Details</label>
         <textarea id="contributionDetails"></textarea>
-
         <button class="gold" type="submit">Save Contribution</button>
       </form>
     </div>
 
     <div class="panel">
       <h3>Contribution History</h3>
-
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Member</th>
-              <th>Funeral</th>
-              <th>Amount</th>
-              <th>Details</th>
-            </tr>
+            <tr><th>Date</th><th>Member</th><th>Funeral</th><th>Amount</th><th>Details</th></tr>
           </thead>
           <tbody id="contributionsTable"></tbody>
         </table>
@@ -410,14 +349,12 @@ footer{
   <section id="expenses" class="tab-content hidden">
     <div class="panel">
       <h3>Record Expense</h3>
-
       <form id="expenseForm">
         <div class="form-grid">
           <div class="funeral-only">
             <label>Select Funeral</label>
             <select id="expenseFuneral"></select>
           </div>
-
           <div>
             <label>Expense Category</label>
             <select id="expenseCategory" required>
@@ -433,38 +370,21 @@ footer{
               <option>Other</option>
             </select>
           </div>
-
-          <div>
-            <label>Amount (KSh)</label>
-            <input type="number" id="expenseAmount" min="1" step="0.01" required>
-          </div>
-
-          <div>
-            <label>Expense Date</label>
-            <input type="date" id="expenseDate" required>
-          </div>
+          <div><label>Amount (KSh)</label><input type="number" id="expenseAmount" min="1" step="0.01" required></div>
+          <div><label>Expense Date</label><input type="date" id="expenseDate" required></div>
         </div>
-
         <label>Description</label>
         <textarea id="expenseDescription" required></textarea>
-
         <button class="gold" type="submit">Save Expense</button>
       </form>
     </div>
 
     <div class="panel">
       <h3>Expense History</h3>
-
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th>Date</th>
-              <th>Funeral</th>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Amount</th>
-            </tr>
+            <tr><th>Date</th><th>Funeral</th><th>Category</th><th>Description</th><th>Amount</th></tr>
           </thead>
           <tbody id="expensesTable"></tbody>
         </table>
@@ -490,38 +410,22 @@ footer{
 
 <script type="module">
 
-// =====================================
-// FIREBASE CONNECTION
-// =====================================
-
 import {
-  onAuthStateChanged,
-  signOut
+  onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 import {
-  doc,
-  getDoc,
-  addDoc,
-  collection,
-  query,
-  where,
-  getDocs,
-  serverTimestamp,
-  updateDoc
+  doc, getDoc, addDoc, collection, query, where,
+  getDocs, serverTimestamp, updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
 import { auth, db } from "./firebase-config.js";
 
-// =====================================
-// GLOBAL VARIABLES
-// =====================================
-
 const $ = id => document.getElementById(id);
 
 const money = amount =>
-  "KSh " + Number(amount || 0).toLocaleString("en-KE", {
-    maximumFractionDigits: 2
+  "KSh " + Number(amount || 0).toLocaleString("en-KE",{
+    maximumFractionDigits:2
   });
 
 const today = new Date().toISOString().slice(0,10);
@@ -535,21 +439,13 @@ let members = [];
 let funerals = [];
 let contributions = [];
 let expenses = [];
-
 let subscriptionRates = {};
 let subscription = {};
 
-// =====================================
-// GENERAL FUNCTIONS
-// =====================================
-
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#039;"
   })[char]);
 }
 
@@ -559,22 +455,11 @@ function isFuneralWelfare(){
 
 function dateText(value){
   if(!value) return "—";
-
   let date;
-
-  if(value.toDate){
-    date = value.toDate();
-  }else if(value.seconds){
-    date = new Date(value.seconds * 1000);
-  }else{
-    date = new Date(value);
-  }
-
-  return isNaN(date) ? "—" : date.toLocaleDateString("en-GB");
-}
-
-function showError(message){
-  alert(message);
+  if(value.toDate) date = value.toDate();
+  else if(value.seconds) date = new Date(value.seconds * 1000);
+  else date = new Date(value);
+  return isNaN(date.getTime()) ? "—" : date.toLocaleDateString("en-GB");
 }
 
 function showLoadingError(message){
@@ -582,7 +467,6 @@ function showLoadingError(message){
     <h3 class="error">Dashboard Error</h3>
     <p>${escapeHTML(message)}</p>
     <button onclick="location.reload()">Try Again</button>
-    <p><a href="index.html">Return to Homepage</a></p>
   `;
 }
 
@@ -593,66 +477,57 @@ function setDefaultDates(){
 }
 
 // =====================================
-// ORGANIZATION AUTHENTICATION
+// AUTHENTICATION AND ORGANIZATION
 // =====================================
 
 async function loadOrganizationData(uid){
 
-  const profileRef = doc(db,"Users",uid);
-  const profileSnap = await getDoc(profileRef);
+  const profileSnap = await getDoc(doc(db,"Users",uid));
 
   if(!profileSnap.exists()){
-    throw new Error(
-      "Your user profile was not found in Firestore Users collection."
-    );
+    throw new Error("Your user profile was not found in Users.");
   }
 
   const profile = profileSnap.data();
 
   if(profile.role !== "orgAdmin" || profile.active !== true){
-    throw new Error(
-      "This account is not an active Organization Admin account."
-    );
+    throw new Error("This account is not an active Organization Admin.");
   }
 
   organizationId = profile.organizationId;
 
   if(!organizationId){
-    throw new Error("Organization ID is missing from your user profile.");
+    throw new Error("Organization ID is missing from your profile.");
   }
 
-  const orgRef = doc(db,"organizations",organizationId);
-  const orgSnap = await getDoc(orgRef);
+  const orgSnap = await getDoc(doc(db,"organizations",organizationId));
 
   if(!orgSnap.exists()){
-    throw new Error("Your organization record was not found.");
+    throw new Error("Organization record was not found.");
   }
 
   organization = orgSnap.data();
 
   if(organization.status !== "approved"){
-    throw new Error("Your organization has not been approved by Super Admin.");
+    throw new Error("Your organization has not been approved.");
   }
 
   if(organization.subscriptionStatus === "suspended"){
-    throw new Error("Your organization subscription is suspended. Contact Super Admin.");
+    throw new Error("Your organization subscription is suspended.");
   }
 
   category = organization.welfareCategory || "Other Welfare";
 
   $("orgName").textContent =
-    organization.organizationName ||
-    organization.name ||
-    "My Organization";
+    organization.organizationName || organization.name || "My Organization";
 
-  $("organizationInfo").textContent =
-    $("orgName").textContent;
-
+  $("organizationInfo").textContent = $("orgName").textContent;
   $("categoryBadge").textContent = category;
 
   if(!isFuneralWelfare()){
-    document.querySelectorAll(".funeral-only,.funeral-tab")
-      .forEach(element => element.classList.add("hidden"));
+    document.querySelectorAll(".funeral-only").forEach(element=>{
+      element.classList.add("hidden");
+    });
   }
 
   await loadAllData();
@@ -662,7 +537,7 @@ async function loadOrganizationData(uid){
 }
 
 // =====================================
-// LOAD ORGANIZATION RECORDS
+// LOAD DATA
 // =====================================
 
 async function getOrganizationCollection(name){
@@ -674,7 +549,7 @@ async function getOrganizationCollection(name){
 
   const snapshot = await getDocs(q);
 
-  return snapshot.docs.map(item => ({
+  return snapshot.docs.map(item=>({
     id:item.id,
     ...item.data()
   }));
@@ -694,14 +569,11 @@ async function loadAllData(){
   contributions = results[2];
   expenses = results[3];
 
-  // Read subscription rates set by Super Admin.
-  const ratesSnapshot = await getDoc(
+  const rateSnap = await getDoc(
     doc(db,"platformSettings","subscriptionRates")
   );
 
-  subscriptionRates = ratesSnapshot.exists()
-    ? ratesSnapshot.data()
-    : {};
+  subscriptionRates = rateSnap.exists() ? rateSnap.data() : {};
 
   subscription = {
     status:organization.subscriptionStatus || "notStarted",
@@ -713,18 +585,12 @@ async function loadAllData(){
   renderEverything();
 }
 
-// =====================================
-// ACTIVE MEMBERS
-// =====================================
-
 function getActiveMembers(){
-  return members.filter(member =>
-    member.status !== "deceased"
-  );
+  return members.filter(member=>member.status !== "deceased");
 }
 
 // =====================================
-// SUBSCRIPTION CALCULATION
+// SUBSCRIPTION
 // =====================================
 
 function calculateMonthlyFee(){
@@ -734,18 +600,13 @@ function calculateMonthlyFee(){
   if(category === "Church Welfare"){
 
     if(subscriptionRates.churchMode === "perMember"){
-
       const rate = Number(subscriptionRates.churchPerMember);
-
-      if(!Number.isFinite(rate) || rate < 0){
-        return null;
-      }
-
-      return activeCount * rate;
+      return Number.isFinite(rate) && rate >= 0
+        ? activeCount * rate
+        : null;
     }
 
     if(subscriptionRates.churchMode === "tiers"){
-
       const tiers = Array.isArray(subscriptionRates.churchTiers)
         ? subscriptionRates.churchTiers
         : [];
@@ -761,23 +622,17 @@ function calculateMonthlyFee(){
     return null;
   }
 
-  const categoryFees = subscriptionRates.categoryFees || {};
-  const fee = categoryFees[category];
+  const fees = subscriptionRates.categoryFees || {};
+  const value = fees[category];
 
-  if(fee === undefined || fee === null || fee === ""){
+  if(value === undefined || value === null || value === ""){
     return null;
   }
 
-  const amount = Number(fee);
+  const fee = Number(value);
 
-  return Number.isFinite(amount) && amount >= 0
-    ? amount
-    : null;
+  return Number.isFinite(fee) && fee >= 0 ? fee : null;
 }
-
-// =====================================
-// SUBSCRIPTION DISPLAY
-// =====================================
 
 function renderSubscription(){
 
@@ -791,26 +646,22 @@ function renderSubscription(){
   $("graceUntil").textContent = dateText(subscription.graceUntil);
   $("lastPayment").textContent = dateText(subscription.lastPaymentDate);
 
-  let explanation =
-    "Subscription fees are controlled by the Super Admin.";
+  let explanation = "Subscription fees are configured by Super Admin.";
 
   if(category === "Church Welfare"){
-    explanation +=
-      " Active members counted: " +
+    explanation += " Active members counted: " +
       getActiveMembers().length +
       ". Deceased members are excluded.";
   }
 
   if(fee === null){
-    explanation +=
-      " The fee for this category has not been configured.";
+    explanation += " Fee for this category has not been configured.";
   }
 
   $("feeExplanation").textContent = explanation;
 
-  const status = String(subscription.status).toLowerCase();
-
   let notice = "";
+  const status = String(subscription.status).toLowerCase();
 
   if(status === "suspended"){
     notice = "Subscription suspended. Contact Super Admin.";
@@ -822,7 +673,7 @@ function renderSubscription(){
       ? subscription.graceUntil.toDate()
       : new Date(subscription.graceUntil);
 
-    if(!isNaN(graceDate) && graceDate >= new Date()){
+    if(!isNaN(graceDate.getTime()) && graceDate >= new Date()){
       notice = "Your organization is within the 7-day grace period.";
     }
   }
@@ -831,24 +682,23 @@ function renderSubscription(){
 }
 
 // =====================================
-// DASHBOARD STATISTICS
+// STATISTICS
 // =====================================
 
 function renderStats(){
 
-  const active = getActiveMembers();
-
   const collected = contributions.reduce(
-    (sum,item) => sum + Number(item.amount || 0),0
+    (sum,item)=>sum + Number(item.amount || 0),0
   );
 
   const spent = expenses.reduce(
-    (sum,item) => sum + Number(item.amount || 0),0
+    (sum,item)=>sum + Number(item.amount || 0),0
   );
 
   $("totalMembers").textContent = members.length;
-  $("activeMembers").textContent = active.length;
-  $("deceasedMembers").textContent = members.length - active.length;
+  $("activeMembers").textContent = getActiveMembers().length;
+  $("deceasedMembers").textContent =
+    members.length - getActiveMembers().length;
 
   $("totalFunerals").textContent = funerals.length;
   $("totalContributions").textContent = contributions.length;
@@ -856,29 +706,25 @@ function renderStats(){
 
   $("totalCollected").textContent = money(collected);
   $("totalSpent").textContent = money(spent);
-  $("totalBalance").textContent = money(collected - spent);
+  $("totalBalance").textContent = money(collected-spent);
 }
 
 // =====================================
-// MEMBERS DISPLAY
+// MEMBERS
 // =====================================
 
 function renderMembers(){
 
   const search = $("memberSearch").value.toLowerCase();
 
-  const filtered = members.filter(member =>
+  const filtered = members.filter(member=>
     [
-      member.name,
-      member.phone,
-      member.memberNumber,
-      member.location
-    ].some(value =>
-      String(value || "").toLowerCase().includes(search)
-    )
+      member.name,member.phone,
+      member.memberNumber,member.location
+    ].some(value=>String(value || "").toLowerCase().includes(search))
   );
 
-  $("membersTable").innerHTML = filtered.map(member => `
+  $("membersTable").innerHTML = filtered.map(member=>`
     <tr>
       <td>${escapeHTML(member.name)}</td>
       <td>${escapeHTML(member.phone)}</td>
@@ -899,14 +745,78 @@ function renderMembers(){
         }
       </td>
     </tr>
-  `).join("") || `
-    <tr><td colspan="6">No members found.</td></tr>
-  `;
+  `).join("") || '<tr><td colspan="6">No members found.</td></tr>';
 }
 
+$("memberForm").addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  try{
+
+    await addDoc(collection(db,"members"),{
+      organizationId,
+      name:$("memberName").value.trim(),
+      phone:$("memberPhone").value.trim(),
+      memberNumber:$("memberNumber").value.trim(),
+      location:$("memberLocation").value.trim(),
+      status:"active",
+      createdAt:serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+
+    event.target.reset();
+    await loadAllData();
+    alert("Member registered successfully.");
+
+  }catch(error){
+    alert("Could not register member: "+error.message);
+  }
+});
+
+$("membersTable").addEventListener("click",async event=>{
+
+  const deceasedId = event.target.dataset.deceased;
+  const restoreId = event.target.dataset.restore;
+  const id = deceasedId || restoreId;
+
+  if(!id) return;
+
+  if(!confirm("Are you sure you want to update this member status?")){
+    return;
+  }
+
+  try{
+
+    await updateDoc(doc(db,"members",id),{
+      status:deceasedId ? "deceased" : "active"
+    });
+
+    await loadAllData();
+
+  }catch(error){
+    alert("Could not update member: "+error.message);
+  }
+});
+
 // =====================================
-// FUNERAL DISPLAY
+// FUNERALS
 // =====================================
+
+function renderFuneralOptions(){
+
+  const options = funerals.map(funeral=>`
+    <option value="${funeral.id}">
+      ${escapeHTML(funeral.deceasedName)}
+    </option>
+  `).join("");
+
+  $("contributionFuneral").innerHTML =
+    '<option value="">Select funeral</option>'+options;
+
+  $("expenseFuneral").innerHTML =
+    '<option value="">Select funeral</option>'+options;
+}
 
 function renderFunerals(){
 
@@ -914,121 +824,179 @@ function renderFunerals(){
 
   const search = $("funeralSearch").value.toLowerCase();
 
-  const filtered = funerals.filter(funeral =>
+  const filtered = funerals.filter(funeral=>
     [
       funeral.deceasedName,
       funeral.reportedBy,
       funeral.burialLocation
-    ].some(value =>
-      String(value || "").toLowerCase().includes(search)
-    )
+    ].some(value=>String(value || "").toLowerCase().includes(search))
   );
 
-  $("funeralsTable").innerHTML = filtered.map(funeral => `
+  $("funeralsTable").innerHTML = filtered.map(funeral=>`
     <tr>
       <td>${escapeHTML(funeral.deceasedName)}</td>
       <td>${escapeHTML(funeral.reportedBy)}</td>
-      <td>${dateText(funeral.deathDate)}</td>
-      <td>${dateText(funeral.burialDate)}</td>
+      <td>${escapeHTML(funeral.deathDate || "—")}</td>
+      <td>${escapeHTML(funeral.burialDate || "—")}</td>
       <td>${escapeHTML(funeral.burialLocation)}</td>
     </tr>
-  `).join("") || `
-    <tr><td colspan="5">No funeral records found.</td></tr>
-  `;
+  `).join("") || '<tr><td colspan="5">No funeral records found.</td></tr>';
 
   renderFuneralOptions();
 }
 
+$("funeralForm").addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  try{
+
+    await addDoc(collection(db,"funerals"),{
+      organizationId,
+      deceasedName:$("deceasedName").value.trim(),
+      reportedBy:$("reportedBy").value.trim(),
+      reporterPhone:$("reporterPhone").value.trim(),
+      deathDate:$("deathDate").value || "",
+      burialDate:$("burialDate").value,
+      burialLocation:$("burialLocation").value.trim(),
+      details:$("funeralDetails").value.trim(),
+      status:"registered",
+      createdAt:serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+
+    event.target.reset();
+    await loadAllData();
+    alert("Funeral record saved successfully.");
+
+  }catch(error){
+    alert("Could not save funeral: "+error.message);
+  }
+});
+
 // =====================================
-// FUNERAL DROPDOWNS
+// CONTRIBUTIONS
 // =====================================
-
-function renderFuneralOptions(){
-
-  const options = funerals.map(funeral => `
-    <option value="${funeral.id}">
-      ${escapeHTML(funeral.deceasedName)}
-    </option>
-  `).join("");
-
-  const defaultOption = '<option value="">Select funeral</option>';
-
-  $("contributionFuneral").innerHTML = defaultOption + options;
-  $("expenseFuneral").innerHTML = defaultOption + options;
-}
 
 function funeralName(id){
-
-  if(!id) return "General";
-
-  const funeral = funerals.find(item => item.id === id);
-
-  return funeral
-    ? funeral.deceasedName
-    : "Funeral record";
+  const funeral = funerals.find(item=>item.id===id);
+  return funeral ? funeral.deceasedName : "General";
 }
-
-// =====================================
-// CONTRIBUTIONS DISPLAY
-// =====================================
 
 function renderContributions(){
 
-  $("contributionsTable").innerHTML = contributions
-    .slice()
-    .sort((a,b) =>
-      String(b.contributionDate || "")
-        .localeCompare(String(a.contributionDate || ""))
-    )
-    .map(item => `
-      <tr>
-        <td>${dateText(item.contributionDate)}</td>
-        <td>${escapeHTML(item.memberName || "—")}</td>
-        <td>
-          ${
-            isFuneralWelfare()
-            ? escapeHTML(funeralName(item.funeralId))
-            : "General"
-          }
-        </td>
-        <td>${money(item.amount)}</td>
-        <td>${escapeHTML(item.details || "—")}</td>
-      </tr>
-    `).join("") || `
-      <tr><td colspan="5">No contributions recorded.</td></tr>
-    `;
+  $("contributionsTable").innerHTML = contributions.map(item=>`
+    <tr>
+      <td>${escapeHTML(item.contributionDate || "—")}</td>
+      <td>${escapeHTML(item.memberName || "—")}</td>
+      <td>${isFuneralWelfare()
+        ? escapeHTML(funeralName(item.funeralId))
+        : "General"}</td>
+      <td>${money(item.amount)}</td>
+      <td>${escapeHTML(item.details || "—")}</td>
+    </tr>
+  `).join("") || '<tr><td colspan="5">No contributions recorded.</td></tr>';
 }
 
+$("contributionForm").addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  const amount = Number($("contributionAmount").value);
+  const funeralId = $("contributionFuneral").value;
+
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert("Enter a valid contribution amount.");
+    return;
+  }
+
+  if(isFuneralWelfare() && !funeralId){
+    alert("Please select the funeral receiving this contribution.");
+    return;
+  }
+
+  try{
+
+    await addDoc(collection(db,"contributions"),{
+      organizationId,
+      funeralId:isFuneralWelfare() ? funeralId : "",
+      memberName:$("contributorName").value.trim(),
+      phone:$("contributorPhone").value.trim(),
+      amount,
+      contributionDate:$("contributionDate").value,
+      details:$("contributionDetails").value.trim(),
+      createdAt:serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+
+    event.target.reset();
+    $("contributionDate").value = today;
+    await loadAllData();
+    alert("Contribution saved successfully.");
+
+  }catch(error){
+    alert("Could not save contribution: "+error.message);
+  }
+});
+
 // =====================================
-// EXPENSES DISPLAY
+// EXPENSES
 // =====================================
 
 function renderExpenses(){
 
-  $("expensesTable").innerHTML = expenses
-    .slice()
-    .sort((a,b) =>
-      String(b.expenseDate || "")
-        .localeCompare(String(a.expenseDate || ""))
-    )
-    .map(item => `
-      <tr>
-        <td>${dateText(item.expenseDate)}</td>
-        <td>
-          ${
-            isFuneralWelfare()
-            ? escapeHTML(funeralName(item.funeralId))
-            : "General"
-          }
-        </td>
-        <td>${escapeHTML(item.category || "—")}</td>
-        <td>${escapeHTML(item.description || "—")}</td>
-        <td>${money(item.amount)}</td>
-      </tr>
-    `).join("") || `
-      <tr><td colspan="5">No expenses recorded.</td></tr>
-    `;
+  $("expensesTable").innerHTML = expenses.map(item=>`
+    <tr>
+      <td>${escapeHTML(item.expenseDate || "—")}</td>
+      <td>${isFuneralWelfare()
+        ? escapeHTML(funeralName(item.funeralId))
+        : "General"}</td>
+      <td>${escapeHTML(item.category || "—")}</td>
+      <td>${escapeHTML(item.description || "—")}</td>
+      <td>${money(item.amount)}</td>
+    </tr>
+  `).join("") || '<tr><td colspan="5">No expenses recorded.</td></tr>';
 }
+
+$("expenseForm").addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  const amount = Number($("expenseAmount").value);
+  const funeralId = $("expenseFuneral").value;
+
+  if(!Number.isFinite(amount) || amount <= 0){
+    alert("Enter a valid expense amount.");
+    return;
+  }
+
+  if(isFuneralWelfare() && !funeralId){
+    alert("Please select the funeral this expense belongs to.");
+    return;
+  }
+
+  try{
+
+    await addDoc(collection(db,"expenses"),{
+      organizationId,
+      funeralId:isFuneralWelfare() ? funeralId : "",
+      category:$("expenseCategory").value,
+      description:$("expenseDescription").value.trim(),
+      amount,
+      expenseDate:$("expenseDate").value,
+      createdAt:serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+
+    event.target.reset();
+    $("expenseDate").value = today;
+    await loadAllData();
+    alert("Expense saved successfully.");
+
+  }catch(error){
+    alert("Could not save expense: "+error.message);
+  }
+});
 
 // =====================================
 // FINANCIAL REPORTS
@@ -1040,45 +1008,32 @@ function renderReports(){
 
   if(isFuneralWelfare()){
 
-    report.innerHTML = funerals.map(funeral => {
+    report.innerHTML = funerals.map(funeral=>{
 
       const funeralContributions = contributions.filter(
-        item => item.funeralId === funeral.id
+        item=>item.funeralId === funeral.id
       );
 
       const funeralExpenses = expenses.filter(
-        item => item.funeralId === funeral.id
+        item=>item.funeralId === funeral.id
       );
 
       const collected = funeralContributions.reduce(
-        (sum,item) => sum + Number(item.amount || 0),0
+        (sum,item)=>sum+Number(item.amount || 0),0
       );
 
       const spent = funeralExpenses.reduce(
-        (sum,item) => sum + Number(item.amount || 0),0
+        (sum,item)=>sum+Number(item.amount || 0),0
       );
 
       return `
         <div class="panel">
           <h3>${escapeHTML(funeral.deceasedName)}</h3>
-
-          <p>Burial Date: ${dateText(funeral.burialDate)}</p>
-
+          <p>Burial Date: ${escapeHTML(funeral.burialDate || "—")}</p>
           <div class="stats">
-            <div class="stat">
-              Contributions
-              <strong>${money(collected)}</strong>
-            </div>
-
-            <div class="stat">
-              Expenses
-              <strong>${money(spent)}</strong>
-            </div>
-
-            <div class="stat">
-              Balance
-              <strong>${money(collected-spent)}</strong>
-            </div>
+            <div class="stat">Contributions<strong>${money(collected)}</strong></div>
+            <div class="stat">Expenses<strong>${money(spent)}</strong></div>
+            <div class="stat">Balance<strong>${money(collected-spent)}</strong></div>
           </div>
         </div>
       `;
@@ -1087,42 +1042,28 @@ function renderReports(){
   }else{
 
     const collected = contributions.reduce(
-      (sum,item) => sum + Number(item.amount || 0),0
+      (sum,item)=>sum+Number(item.amount || 0),0
     );
 
     const spent = expenses.reduce(
-      (sum,item) => sum + Number(item.amount || 0),0
+      (sum,item)=>sum+Number(item.amount || 0),0
     );
 
     report.innerHTML = `
       <div class="stats">
-
-        <div class="stat">
-          Total Contributions
-          <strong>${money(collected)}</strong>
-        </div>
-
-        <div class="stat">
-          Total Expenses
-          <strong>${money(spent)}</strong>
-        </div>
-
-        <div class="stat">
-          Current Balance
-          <strong>${money(collected-spent)}</strong>
-        </div>
-
+        <div class="stat">Total Contributions<strong>${money(collected)}</strong></div>
+        <div class="stat">Total Expenses<strong>${money(spent)}</strong></div>
+        <div class="stat">Current Balance<strong>${money(collected-spent)}</strong></div>
       </div>
     `;
   }
 }
 
 // =====================================
-// RENDER EVERYTHING
+// REFRESH DASHBOARD
 // =====================================
 
 function renderEverything(){
-
   renderStats();
   renderMembers();
   renderFunerals();
@@ -1133,258 +1074,6 @@ function renderEverything(){
 }
 
 // =====================================
-// REGISTER MEMBER
-// =====================================
-
-$("memberForm").addEventListener("submit",async event => {
-
-  event.preventDefault();
-
-  try{
-
-    await addDoc(collection(db,"members"),{
-
-      organizationId:organizationId,
-
-      name:$("memberName").value.trim(),
-      phone:$("memberPhone").value.trim(),
-      memberNumber:$("memberNumber").value.trim(),
-      location:$("memberLocation").value.trim(),
-
-      status:"active",
-
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
-
-    });
-
-    event.target.reset();
-
-    await loadAllData();
-
-    alert("Member registered successfully.");
-
-  }catch(error){
-
-    showError("Could not register member: " + error.message);
-
-  }
-});
-
-// =====================================
-// UPDATE MEMBER STATUS
-// =====================================
-
-$("membersTable").addEventListener("click",async event => {
-
-  const deceasedId = event.target.dataset.deceased;
-  const restoreId = event.target.dataset.restore;
-
-  const id = deceasedId || restoreId;
-
-  if(!id) return;
-
-  const member = members.find(item => item.id === id);
-
-  if(!member) return;
-
-  const action = deceasedId
-    ? "mark this member as deceased"
-    : "restore this member";
-
-  if(!confirm("Are you sure you want to " + action + "?")){
-    return;
-  }
-
-  try{
-
-    const updates = deceasedId
-      ? {
-          status:"deceased",
-          deceasedAt:serverTimestamp(),
-          deceasedBy:currentUser.uid
-        }
-      : {
-          status:"active",
-          restoredAt:serverTimestamp(),
-          restoredBy:currentUser.uid
-        };
-
-    await updateDoc(
-      doc(db,"members",id),
-      updates
-    );
-
-    await loadAllData();
-
-  }catch(error){
-
-    showError("Could not update member: " + error.message);
-
-  }
-});
-
-// =====================================
-// REGISTER FUNERAL
-// =====================================
-
-$("funeralForm").addEventListener("submit",async event => {
-
-  event.preventDefault();
-
-  if(!isFuneralWelfare()) return;
-
-  try{
-
-    await addDoc(collection(db,"funerals"),{
-
-      organizationId:organizationId,
-
-      deceasedName:$("deceasedName").value.trim(),
-      reportedBy:$("reportedBy").value.trim(),
-      reporterPhone:$("reporterPhone").value.trim(),
-
-      deathDate:$("deathDate").value || "",
-      burialDate:$("burialDate").value,
-      burialLocation:$("burialLocation").value.trim(),
-
-      details:$("funeralDetails").value.trim(),
-
-      status:"registered",
-
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
-
-    });
-
-    event.target.reset();
-
-    await loadAllData();
-
-    alert("Funeral record saved successfully.");
-
-  }catch(error){
-
-    showError("Could not save funeral: " + error.message);
-
-  }
-});
-
-// =====================================
-// RECORD CONTRIBUTION
-// =====================================
-
-$("contributionForm").addEventListener("submit",async event => {
-
-  event.preventDefault();
-
-  const amount = Number($("contributionAmount").value);
-
-  if(!Number.isFinite(amount) || amount <= 0){
-    showError("Enter a valid contribution amount.");
-    return;
-  }
-
-  const funeralId = $("contributionFuneral").value;
-
-  if(isFuneralWelfare() && !funeralId){
-    showError("Please select the funeral receiving this contribution.");
-    return;
-  }
-
-  try{
-
-    await addDoc(collection(db,"contributions"),{
-
-      organizationId:organizationId,
-
-      funeralId:isFuneralWelfare() ? funeralId : "",
-
-      memberName:$("contributorName").value.trim(),
-      phone:$("contributorPhone").value.trim(),
-
-      amount:amount,
-
-      contributionDate:$("contributionDate").value,
-      details:$("contributionDetails").value.trim(),
-
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
-
-    });
-
-    event.target.reset();
-
-    $("contributionDate").value = today;
-
-    await loadAllData();
-
-    alert("Contribution saved successfully.");
-
-  }catch(error){
-
-    showError("Could not save contribution: " + error.message);
-
-  }
-});
-
-// =====================================
-// RECORD EXPENSE
-// =====================================
-
-$("expenseForm").addEventListener("submit",async event => {
-
-  event.preventDefault();
-
-  const amount = Number($("expenseAmount").value);
-
-  if(!Number.isFinite(amount) || amount <= 0){
-    showError("Enter a valid expense amount.");
-    return;
-  }
-
-  const funeralId = $("expenseFuneral").value;
-
-  if(isFuneralWelfare() && !funeralId){
-    showError("Please select the funeral this expense belongs to.");
-    return;
-  }
-
-  try{
-
-    await addDoc(collection(db,"expenses"),{
-
-      organizationId:organizationId,
-
-      funeralId:isFuneralWelfare() ? funeralId : "",
-
-      category:$("expenseCategory").value,
-      description:$("expenseDescription").value.trim(),
-
-      amount:amount,
-      expenseDate:$("expenseDate").value,
-
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
-
-    });
-
-    event.target.reset();
-
-    $("expenseDate").value = today;
-
-    await loadAllData();
-
-    alert("Expense saved successfully.");
-
-  }catch(error){
-
-    showError("Could not save expense: " + error.message);
-
-  }
-});
-
-// =====================================
 // SEARCH
 // =====================================
 
@@ -1392,28 +1081,42 @@ $("memberSearch").addEventListener("input",renderMembers);
 $("funeralSearch").addEventListener("input",renderFunerals);
 
 // =====================================
-// NAVIGATION TABS
+// NAVIGATION TABS - FIXED
 // =====================================
 
-document.querySelectorAll(".tabs button").forEach(button => {
+document.querySelectorAll(".tabs button").forEach(button=>{
 
-  button.addEventListener("click",() => {
+  button.addEventListener("click",()=>{
 
     const target = button.dataset.tab;
+    const targetSection = $(target);
 
-    if(!$(target) || $(target).classList.contains("hidden")){
+    if(!targetSection){
+      console.error("Tab section not found:",target);
       return;
     }
 
-    document.querySelectorAll(".tabs button")
-      .forEach(item => item.classList.remove("active"));
+    // Remove active state from all buttons
+    document.querySelectorAll(".tabs button").forEach(item=>{
+      item.classList.remove("active");
+    });
 
+    // Activate selected button
     button.classList.add("active");
 
-    document.querySelectorAll(".tab-content")
-      .forEach(section => section.classList.add("hidden"));
+    // Hide all sections
+    document.querySelectorAll(".tab-content").forEach(section=>{
+      section.classList.add("hidden");
+    });
 
-    $(target).classList.remove("hidden");
+    // Show selected section
+    targetSection.classList.remove("hidden");
+
+    // Scroll selected section into view
+    targetSection.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
 
   });
 
@@ -1423,49 +1126,40 @@ document.querySelectorAll(".tabs button").forEach(button => {
 // LOGOUT
 // =====================================
 
-$("logoutBtn").addEventListener("click",async () => {
+$("logoutBtn").addEventListener("click",async()=>{
 
   try{
     await signOut(auth);
     window.location.href = "index.html";
   }catch(error){
-    showError("Logout failed: " + error.message);
+    alert("Logout failed: "+error.message);
   }
 
 });
 
 // =====================================
-// AUTHENTICATION LISTENER
+// START DASHBOARD
 // =====================================
 
-onAuthStateChanged(auth,async user => {
+onAuthStateChanged(auth,async user=>{
 
   if(!user){
-
     window.location.href = "index.html";
     return;
-
   }
 
   currentUser = user;
 
   try{
-
     setDefaultDates();
-
     await loadOrganizationData(user.uid);
-
   }catch(error){
-
-    console.error("Organization Dashboard Error:",error);
-
+    console.error("Dashboard Error:",error);
     showLoadingError(error.message);
-
   }
 
 });
 
 </script>
-
 </body>
 </html>
